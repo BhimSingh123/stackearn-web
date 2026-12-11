@@ -1,0 +1,551 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StackEarn IT Solutions | Premium Software &amp; Digital Product Engineering</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0666B5',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#055396',
+        'on-primary-hover': '#FFFFFF',
+        'electric-blue': '#079BFA',
+        'on-electric-blue': '#050B19',
+        'bright-blue': '#129FF5',
+        'cyan': '#00C9F2',
+        'on-cyan': '#050B19',
+        'purple-accent': '#6655E9',
+        'on-purple-accent': '#FFFFFF',
+        'primary-container': '#0A1B35',
+        'on-primary-container': '#D6EFFF',
+        'dark-navy': '#07152B',
+        'on-dark-navy': '#FFFFFF',
+        'light-bg': '#F5F7FA',
+        'on-light-bg': '#050B19',
+        'surface': '#050B19',
+        'on-surface': '#FFFFFF',
+        'surface-container-low': '#07152B',
+        'on-surface-container-low': '#FFFFFF',
+        'surface-container': '#0B1C35',
+        'on-surface-container': '#FFFFFF',
+        'surface-container-high': '#102744',
+        'on-surface-container-high': '#FFFFFF',
+        'surface-variant': '#0A1B35',
+        'on-surface-variant': '#A9B8CC',
+        'outline': '#1B3654',
+        'outline-accent': '#28649E',
+        'success': '#22C55E',
+        'warning': '#F59E0B',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '80px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '60px', letterSpacing: '-1.2px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '800' }],
+        'display-md': ['42px', { lineHeight: '50px', letterSpacing: '-0.8px', fontWeight: '800' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['34px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-sm': ['19px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.8px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Mulish:wght@600;700;800&amp;family=Spline+Sans+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .atmospheric-bg {
+      background-color: #050B19;
+      background-image:
+        radial-gradient(circle at 12% 28%, rgba(0, 201, 242, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 50% 45%, rgba(7, 155, 250, 0.10) 0%, transparent 48%),
+        radial-gradient(circle at 88% 30%, rgba(102, 85, 233, 0.14) 0%, transparent 44%),
+        radial-gradient(rgba(100, 170, 230, 0.12) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px;
+    }
+    .glass-card {
+      background: rgba(11, 28, 53, 0.78);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(100, 170, 230, 0.16);
+      box-shadow: 0 18px 40px rgba(2, 8, 20, 0.45);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Dark Sticky Header -->
+    <header class="sticky top-0 z-50 bg-surface/90 backdrop-blur-md border-b border-outline">
+      <div class="max-w-7xl mx-auto px-gutter-lg h-20 flex items-center justify-between gap-8">
+        <a href="Homepage.html" class="flex items-center gap-3 shrink-0" aria-label="StackEarn IT Solutions Home">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBc90i4BXnuQGedbY4HN2tbo4goaGsr9vajceTHPFMBgl1t6fnFaZ68CL20WG_WZElzkuwdtoJq34xd97i_8xKyqrqqsi0naMHBqHD4PPVrFLhKUK2J4SXiHokFZ9amqM80qSyngbf4wez0F8mGm88Mo6m6czn30zdq0KxVznHnEsEMIEIvLaT2wpbWzzQUt6T4ZkTd3bBoc5MgiVo9XRFbXBOPqRSvRWGY4FT8MvSodu-iyYTi3RNT" alt="StackEarn IT Solutions" class="h-10 w-auto object-contain brightness-0 invert">
+        </a>
+        <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-8 font-label text-label-lg text-on-surface-variant">
+          <a href="Homepage.html" class="text-cyan font-semibold">Home</a>
+          <a href="../services-desktop/Services.html" class="hover:text-cyan transition-colors duration-state-change">Services</a>
+          <a href="../portfolio-desktop/Portfolio.html" class="hover:text-cyan transition-colors duration-state-change">Portfolio</a>
+          <a href="../about-desktop/AboutUs.html" class="hover:text-cyan transition-colors duration-state-change">About Us</a>
+          <a href="../blog-desktop/BlogInsights.html" class="hover:text-cyan transition-colors duration-state-change">Blog</a>
+          <a href="../contact-desktop/ContactUs.html" class="hover:text-cyan transition-colors duration-state-change">Contact</a>
+        </nav>
+        <div class="flex items-center gap-4">
+          <a href="#quote-section" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-on-primary px-5 py-2.5 rounded font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">Get a Quote</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+
+      <!-- Hero Section -->
+      <section class="relative overflow-hidden atmospheric-bg border-b border-outline py-section">
+        <div class="max-w-7xl mx-auto px-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div class="lg:col-span-7 flex flex-col gap-6">
+            <div class="inline-flex items-center gap-2.5">
+              <span class="w-2 h-2 rounded-sm bg-cyan inline-block"></span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-cyan uppercase">STACKEARN IT SOLUTIONS · ENTERPRISE ENGINEERING</span>
+              <span class="w-2 h-2 rounded-sm bg-purple-accent inline-block"></span>
+            </div>
+            <h1 data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface text-balance">
+              Building Digital Experiences That <span class="text-cyan">Move Businesses Forward.</span>
+            </h1>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty">
+              StackEarn IT Solutions transforms ideas into powerful digital products through innovative software engineering, mobile applications, custom platforms and scalable technology.
+            </p>
+            <div class="flex flex-wrap items-center gap-4 pt-2">
+              <a href="#quote-section" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-on-primary px-6 py-3.5 rounded font-label text-label-lg transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="label-lg">Start Your Project</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_outward</span>
+              </a>
+              <a href="../portfolio-desktop/Portfolio.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-2 bg-surface-container hover:bg-surface-container-high text-on-surface border border-outline-accent px-6 py-3.5 rounded font-label text-label-lg transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="label-lg">Explore Our Portfolio</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Floating Application UI & Dashboard Visual -->
+          <div class="lg:col-span-5 relative">
+            <div class="glass-card rounded-xl p-4">
+              <div class="flex items-center justify-between pb-3 mb-3 border-b border-outline">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-cyan inline-block"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-electric-blue inline-block"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-purple-accent inline-block"></span>
+                </div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">stackearn / cloud-architecture</span>
+              </div>
+              <div class="aspect-video rounded-lg overflow-hidden bg-surface-container-low border border-outline">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCsnWtlDMNNRAeITSm7Wo53jR-9EtLbEOWyNraZsuMgNO_6DjmUSWMLqlZIe5TU99WK6JMFAjZX_FSiTGiv4T4hGjB1PWKPQlQMdlitdqkS4ZoE_CqD2MgmUdvd1iEWHDnXQ-DZOZ_ANViTgbpkguFuXwpDpb7QX8JKtUwHVbzhF4cCgBmKuwQCo7GrD2XkG8l3I6tc-SUF_vnu0sDkcn-CBFjPXh1TDj-m2WqaoyNFjB1D" alt="StackEarn Real Estate CRM platform interface" class="w-full h-full object-cover">
+              </div>
+              <div class="grid grid-cols-2 gap-3 mt-3">
+                <div class="bg-surface-container-low border border-outline rounded-lg p-3 flex items-center gap-3">
+                  <div class="w-9 h-9 rounded bg-primary-container text-cyan flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-title-lg" aria-hidden="true">devices</span>
+                  </div>
+                  <div>
+                    <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Web &amp; Mobile</p>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Next.js &amp; Flutter</p>
+                  </div>
+                </div>
+                <div class="bg-surface-container-low border border-outline rounded-lg p-3 flex items-center gap-3">
+                  <div class="w-9 h-9 rounded bg-primary-container text-cyan flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-title-lg" aria-hidden="true">hub</span>
+                  </div>
+                  <div>
+                    <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface">CRM &amp; SaaS</p>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Scalable Systems</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Why Choose StackEarn -->
+      <section class="py-section border-b border-outline bg-surface-container-low">
+        <div class="max-w-7xl mx-auto px-gutter-lg">
+          <div class="text-center max-w-3xl mx-auto mb-12 flex flex-col items-center gap-3">
+            <h2 data-design-text-token="display-md" class="font-display text-display-md text-on-surface text-balance">
+              Why Choose <span class="text-cyan">StackEarn IT Solutions</span>
+            </h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+              We combine product strategy, clean UI/UX design, and dependable software engineering to build platforms that perform under real business demands.
+            </p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+            <article class="glass-card rounded-lg p-5 flex items-center gap-4">
+              <div class="w-12 h-12 rounded-lg bg-primary text-on-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">engineering</span>
+              </div>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Senior Engineering Team</h3>
+            </article>
+            <article class="glass-card rounded-lg p-5 flex items-center gap-4">
+              <div class="w-12 h-12 rounded-lg bg-primary text-on-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">architecture</span>
+              </div>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Scalable Architecture</h3>
+            </article>
+            <article class="glass-card rounded-lg p-5 flex items-center gap-4">
+              <div class="w-12 h-12 rounded-lg bg-primary text-on-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">design_services</span>
+              </div>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">User-Focused Design</h3>
+            </article>
+            <article class="glass-card rounded-lg p-5 flex items-center gap-4">
+              <div class="w-12 h-12 rounded-lg bg-primary text-on-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">support_agent</span>
+              </div>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">End-to-End Partnership</h3>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Our Services (9 Services) -->
+      <section class="py-section atmospheric-bg border-b border-outline">
+        <div class="max-w-7xl mx-auto px-gutter-lg">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+            <div class="max-w-2xl flex flex-col gap-3">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-cyan uppercase">OUR SERVICES</span>
+              <h2 data-design-text-token="display-md" class="font-display text-display-md text-on-surface">
+                Full-Cycle <span class="text-cyan">Software &amp; Digital</span> Services
+              </h2>
+            </div>
+            <a href="../services-desktop/Services.html" class="inline-flex items-center gap-2 text-cyan font-label text-label-lg hover:text-on-surface transition-colors duration-state-change shrink-0">
+              <span data-design-text-token="label-lg">Explore All 9 Services</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_outward</span>
+            </a>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <a href="../services-desktop/Services.html" class="glass-card hover:border-outline-accent rounded-lg p-6 flex flex-col gap-4 transition-colors duration-state-change">
+              <header class="flex items-center justify-between">
+                <div class="w-11 h-11 rounded bg-primary-container text-cyan flex items-center justify-center"><span class="material-symbols-outlined text-headline-md" aria-hidden="true">code</span></div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">01</span>
+              </header>
+              <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Website Development</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">High-performance websites and web applications engineered around your business goals.</p>
+              <span data-design-text-token="label-lg" class="mt-auto text-cyan font-label text-label-lg">View Service →</span>
+            </a>
+
+            <a href="../services-desktop/Services.html" class="glass-card hover:border-outline-accent rounded-lg p-6 flex flex-col gap-4 transition-colors duration-state-change">
+              <header class="flex items-center justify-between">
+                <div class="w-11 h-11 rounded bg-primary-container text-cyan flex items-center justify-center"><span class="material-symbols-outlined text-headline-md" aria-hidden="true">smartphone</span></div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">02</span>
+              </header>
+              <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Mobile App Development</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Intuitive Android and iOS applications built with Flutter and modern backend stacks.</p>
+              <span data-design-text-token="label-lg" class="mt-auto text-cyan font-label text-label-lg">View Service →</span>
+            </a>
+
+            <a href="../services-desktop/Services.html" class="glass-card hover:border-outline-accent rounded-lg p-6 flex flex-col gap-4 transition-colors duration-state-change">
+              <header class="flex items-center justify-between">
+                <div class="w-11 h-11 rounded bg-primary-container text-cyan flex items-center justify-center"><span class="material-symbols-outlined text-headline-md" aria-hidden="true">terminal</span></div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">03</span>
+              </header>
+              <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Custom Software Development</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Purpose-built software that streamlines operations and removes manual workflow friction.</p>
+              <span data-design-text-token="label-lg" class="mt-auto text-cyan font-label text-label-lg">View Service →</span>
+            </a>
+
+            <a href="../services-desktop/Services.html" class="glass-card hover:border-outline-accent rounded-lg p-6 flex flex-col gap-4 transition-colors duration-state-change">
+              <header class="flex items-center justify-between">
+                <div class="w-11 h-11 rounded bg-primary-container text-cyan flex items-center justify-center"><span class="material-symbols-outlined text-headline-md" aria-hidden="true">account_tree</span></div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">04</span>
+              </header>
+              <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">CRM &amp; ERP Development</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Centralize leads, teams, permissions, and enterprise resource workflows in one system.</p>
+              <span data-design-text-token="label-lg" class="mt-auto text-cyan font-label text-label-lg">View Service →</span>
+            </a>
+
+            <a href="../services-desktop/Services.html" class="glass-card hover:border-outline-accent rounded-lg p-6 flex flex-col gap-4 transition-colors duration-state-change">
+              <header class="flex items-center justify-between">
+                <div class="w-11 h-11 rounded bg-primary-container text-cyan flex items-center justify-center"><span class="material-symbols-outlined text-headline-md" aria-hidden="true">cloud</span></div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">05</span>
+              </header>
+              <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">SaaS Product Development</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Multi-tenant architecture, subscription billing, and analytics for scalable SaaS products.</p>
+              <span data-design-text-token="label-lg" class="mt-auto text-cyan font-label text-label-lg">View Service →</span>
+            </a>
+
+            <a href="../services-desktop/Services.html" class="glass-card hover:border-outline-accent rounded-lg p-6 flex flex-col gap-4 transition-colors duration-state-change">
+              <header class="flex items-center justify-between">
+                <div class="w-11 h-11 rounded bg-primary-container text-cyan flex items-center justify-center"><span class="material-symbols-outlined text-headline-md" aria-hidden="true">shopping_bag</span></div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">06</span>
+              </header>
+              <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">E-commerce Development</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Conversion-focused storefronts and multi-vendor marketplaces with secure payments.</p>
+              <span data-design-text-token="label-lg" class="mt-auto text-cyan font-label text-label-lg">View Service →</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Featured Portfolio -->
+      <section class="py-section border-b border-outline bg-surface-container-low">
+        <div class="max-w-7xl mx-auto px-gutter-lg">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+            <div class="max-w-2xl flex flex-col gap-3">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-cyan uppercase">FEATURED PROJECTS</span>
+              <h2 data-design-text-token="display-md" class="font-display text-display-md text-on-surface">
+                Engineered For <span class="text-cyan">Real-World Performance</span>
+              </h2>
+            </div>
+            <a href="../portfolio-desktop/Portfolio.html" class="inline-flex items-center gap-2 text-cyan font-label text-label-lg hover:text-on-surface transition-colors duration-state-change shrink-0">
+              <span data-design-text-token="label-lg">View All Case Studies</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_outward</span>
+            </a>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <article class="glass-card rounded-lg overflow-hidden flex flex-col">
+              <div class="aspect-video w-full bg-surface-container overflow-hidden">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAhMWDyV9RXHGPFpC0xH4KvAPamMtJDAHAnlHwcP9WuhL-1DAk45LgVquzAlTbHcX5KL17JFjnjXAdLMSdFuWVGwpQezdEDg0R1HOpfyiEVkXlots1c2juBhPIGPPafq1oG6djZGVoYnVaOXUjoV9KcFivH7KCT_D3ELb02-VtbhDN5Bu0SgvlM3k8EAkfI27T43Wp8WZ-wnEK4Bs96goYkTix55HxUeTqQ_l44-5k6wlOLqAcbYq_sMtFT" alt="VYDO Video Downloader" class="w-full h-full object-cover">
+              </div>
+              <div class="p-6 flex flex-col gap-3 flex-1">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-cyan uppercase">Mobile Application</span>
+                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">VYDO – Video Downloader</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Mobile video utility with a Node.js backend and queue-based processing.</p>
+                <a href="../portfolio-desktop/Portfolio.html" class="mt-auto pt-3 border-t border-outline inline-flex items-center gap-2 text-cyan font-label text-label-lg">
+                  <span data-design-text-token="label-lg">View Case Study</span>
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_outward</span>
+                </a>
+              </div>
+            </article>
+
+            <article class="glass-card rounded-lg overflow-hidden flex flex-col">
+              <div class="aspect-video w-full bg-surface-container overflow-hidden">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrATshV8hn4Ndahy27mk-OvBFHIYOyGgPFjJk748ssnfXCkQv1IvP0ue_IYRk4_lUqBFvNOammyyQFEzcIGM2SCOye3z4j9zzJMl8NlP0zQaBvBjRFoEhzr1BEm1msABlJsX2DIePqOrH67BJ1N_l_0RDI6LVMm2nVmhddZTw5uDeOvs7qIXx9Hute8g_fSglYM3dIFiOOwDurdel1N77tQnj5HEA8yabCqee6P-E3X4kME" alt="Live Streaming Platform" class="w-full h-full object-cover">
+              </div>
+              <div class="p-6 flex flex-col gap-3 flex-1">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-cyan uppercase">Real-time Application</span>
+                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Live Streaming Platform</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Real-time social streaming with interactive rooms and Socket.IO engagement.</p>
+                <a href="../portfolio-desktop/Portfolio.html" class="mt-auto pt-3 border-t border-outline inline-flex items-center gap-2 text-cyan font-label text-label-lg">
+                  <span data-design-text-token="label-lg">View Case Study</span>
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_outward</span>
+                </a>
+              </div>
+            </article>
+
+            <article class="glass-card rounded-lg overflow-hidden flex flex-col">
+              <div class="aspect-video w-full bg-surface-container overflow-hidden">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCsnWtlDMNNRAeITSm7Wo53jR-9EtLbEOWyNraZsuMgNO_6DjmUSWMLqlZIe5TU99WK6JMFAjZX_FSiTGiv4T4hGjB1PWKPQlQMdlitdqkS4ZoE_CqD2MgmUdvd1iEWHDnXQ-DZOZ_ANViTgbpkguFuXwpDpb7QX8JKtUwHVbzhF4cCgBmKuwQCo7GrD2XkG8l3I6tc-SUF_vnu0sDkcn-CBFjPXh1TDj-m2WqaoyNFjB1D" alt="Real Estate CRM" class="w-full h-full object-cover">
+              </div>
+              <div class="p-6 flex flex-col gap-3 flex-1">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-cyan uppercase">Business Software</span>
+                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Real Estate CRM</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Centralized lead pipeline for property teams to organize enquiries and follow-ups.</p>
+                <a href="../portfolio-desktop/Portfolio.html" class="mt-auto pt-3 border-t border-outline inline-flex items-center gap-2 text-cyan font-label text-label-lg">
+                  <span data-design-text-token="label-lg">View Case Study</span>
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_outward</span>
+                </a>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Request A Quote (Matching Reference Screenshot) -->
+      <section id="quote-section" class="py-section atmospheric-bg border-b border-outline">
+        <div class="max-w-5xl mx-auto px-gutter-lg">
+          <div class="glass-card rounded-xl p-8 md:p-12">
+            <div class="text-center max-w-2xl mx-auto mb-10 flex flex-col gap-3">
+              <h2 data-design-text-token="display-md" class="font-display text-display-md text-on-surface">
+                Request A <span class="text-cyan">Quote</span>
+              </h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+                Ready to bring your project to life? Tell us what you need and we&#39;ll get back with a tailored proposal.
+              </p>
+            </div>
+
+            <form class="flex flex-col gap-5">
+              <!-- Row 1: Full Name & Phone Number -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <label class="flex flex-col gap-2">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Full Name</span>
+                  <input type="text" required placeholder="Enter Your Full Name" class="w-full bg-surface/70 border border-outline focus:border-cyan rounded px-4 py-3 text-body-md text-on-surface placeholder:text-on-surface-variant/60 outline-none focus-visible:ring-2 focus-visible:ring-cyan">
+                </label>
+                <label class="flex flex-col gap-2">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Phone Number*</span>
+                  <input type="tel" required placeholder="Enter Phone Number*" class="w-full bg-surface/70 border border-outline focus:border-cyan rounded px-4 py-3 text-body-md text-on-surface placeholder:text-on-surface-variant/60 outline-none focus-visible:ring-2 focus-visible:ring-cyan">
+                </label>
+              </div>
+
+              <!-- Row 2: Email Address & Estimated Project Budget -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <label class="flex flex-col gap-2">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Email Address*</span>
+                  <input type="email" required placeholder="Enter Email Address*" class="w-full bg-surface/70 border border-outline focus:border-cyan rounded px-4 py-3 text-body-md text-on-surface placeholder:text-on-surface-variant/60 outline-none focus-visible:ring-2 focus-visible:ring-cyan">
+                </label>
+                <label class="flex flex-col gap-2">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Estimated Project Budget</span>
+                  <select class="w-full bg-surface/70 border border-outline focus:border-cyan rounded px-4 py-3 text-body-md text-on-surface outline-none focus-visible:ring-2 focus-visible:ring-cyan">
+                    <option value>Select Budget (INR / USD)</option>
+                    <option>₹1,00,000 – ₹3,00,000 ($1,200 – $3,600)</option>
+                    <option>₹3,00,000 – ₹8,00,000 ($3,600 – $10,000)</option>
+                    <option>₹8,00,000 – ₹20,00,000 ($10,000 – $25,000)</option>
+                    <option>₹20,00,000+ ($25,000+)</option>
+                  </select>
+                </label>
+              </div>
+
+              <!-- Row 3: Attach File & Country -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <label class="flex flex-col gap-2">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Attach Project Brief / Reference File</span>
+                  <div class="w-full bg-surface/70 border border-outline rounded px-3 py-2 flex items-center gap-3">
+                    <span class="px-3 py-1.5 rounded bg-purple-accent text-on-purple-accent font-label text-label-md shrink-0">Choose file</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">PDF, DOCX, or ZIP (max 10MB)</span>
+                    <input type="file" accept=".pdf,.doc,.docx,.zip,.png,.jpg" class="sr-only">
+                  </div>
+                </label>
+                <label class="flex flex-col gap-2">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Country</span>
+                  <select class="w-full bg-surface/70 border border-outline focus:border-cyan rounded px-4 py-3 text-body-md text-on-surface outline-none focus-visible:ring-2 focus-visible:ring-cyan">
+                    <option value>Select Country</option>
+                    <option>India</option>
+                    <option>United States</option>
+                    <option>United Kingdom</option>
+                    <option>United Arab Emirates</option>
+                    <option>Canada</option>
+                    <option>Australia</option>
+                    <option>Other</option>
+                  </select>
+                </label>
+              </div>
+
+              <!-- Row 4: Describe Your Requirements -->
+              <label class="flex flex-col gap-2">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Describe Your Requirements</span>
+                <textarea rows="4" required placeholder="Describe Your Requirements" class="w-full bg-surface/70 border border-outline focus:border-cyan rounded px-4 py-3 text-body-md text-on-surface placeholder:text-on-surface-variant/60 outline-none focus-visible:ring-2 focus-visible:ring-cyan"></textarea>
+              </label>
+
+              <!-- Row 5: Anti-spam verification slot -->
+              <div class="bg-surface/70 border border-outline rounded px-4 py-3 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-cyan" aria-hidden="true">verified_user</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Protected by server-side validation &amp; Turnstile/reCAPTCHA verification</span>
+                </div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-cyan uppercase">VERIFIED</span>
+              </div>
+
+              <div class="flex justify-center pt-2">
+                <button type="submit" class="inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-on-primary px-8 py-3.5 rounded font-label text-label-lg transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg">Submit Your Request</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Corporate Dark Footer -->
+    <footer class="bg-dark-navy text-on-surface pt-16 pb-8">
+      <div class="max-w-7xl mx-auto px-gutter-lg">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-outline">
+          <div class="lg:col-span-4 flex flex-col gap-5">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBc90i4BXnuQGedbY4HN2tbo4goaGsr9vajceTHPFMBgl1t6fnFaZ68CL20WG_WZElzkuwdtoJq34xd97i_8xKyqrqqsi0naMHBqHD4PPVrFLhKUK2J4SXiHokFZ9amqM80qSyngbf4wez0F8mGm88Mo6m6czn30zdq0KxVznHnEsEMIEIvLaT2wpbWzzQUt6T4ZkTd3bBoc5MgiVo9XRFbXBOPqRSvRWGY4FT8MvSodu-iyYTi3RNT" alt="StackEarn IT Solutions" class="h-10 w-auto object-contain self-start brightness-0 invert">
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant max-w-xs">
+              StackEarn IT Solutions transforms ideas into reliable digital products across web platforms, mobile apps, CRM/ERP systems, and SaaS.
+            </p>
+          </div>
+          <div class="lg:col-span-2 flex flex-col gap-3">
+            <h4 data-design-text-token="title-md" class="font-title text-title-md text-on-surface mb-1">Quick Links</h4>
+            <a href="../about-desktop/AboutUs.html" class="text-body-sm text-on-surface-variant hover:text-cyan">About Us</a>
+            <a href="../portfolio-desktop/Portfolio.html" class="text-body-sm text-on-surface-variant hover:text-cyan">Portfolio</a>
+            <a href="../blog-desktop/BlogInsights.html" class="text-body-sm text-on-surface-variant hover:text-cyan">Blog</a>
+            <a href="../contact-desktop/ContactUs.html" class="text-body-sm text-on-surface-variant hover:text-cyan">Contact</a>
+          </div>
+          <div class="lg:col-span-3 flex flex-col gap-3">
+            <h4 data-design-text-token="title-md" class="font-title text-title-md text-on-surface mb-1">Services</h4>
+            <a href="../services-desktop/Services.html" class="text-body-sm text-on-surface-variant hover:text-cyan">Website Development</a>
+            <a href="../services-desktop/Services.html" class="text-body-sm text-on-surface-variant hover:text-cyan">Mobile App Development</a>
+            <a href="../services-desktop/Services.html" class="text-body-sm text-on-surface-variant hover:text-cyan">CRM &amp; ERP Development</a>
+            <a href="../services-desktop/Services.html" class="text-body-sm text-on-surface-variant hover:text-cyan">SaaS Product Development</a>
+          </div>
+          <div class="lg:col-span-3 flex flex-col gap-4">
+            <h4 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Contact Us</h4>
+            <a href="mailto:hello@stackearn.com" class="flex items-center gap-2 text-body-sm text-on-surface-variant hover:text-cyan">
+              <span class="material-symbols-outlined text-cyan text-title-md" aria-hidden="true">mail</span>
+              <span>hello@stackearn.com</span>
+            </a>
+            <p class="flex items-center gap-2 text-body-sm text-on-surface-variant">
+              <span class="material-symbols-outlined text-cyan text-title-md" aria-hidden="true">location_on</span>
+              <span>Jaipur, Rajasthan, India</span>
+            </p>
+          </div>
+        </div>
+        <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-body-sm text-on-surface-variant">
+          <span data-design-text-token="body-sm">© 2026 StackEarn IT Solutions. All Rights Reserved.</span>
+          <div class="flex items-center gap-4">
+            <a href="#" class="text-cyan hover:text-on-surface">Privacy Policy</a>
+            <span>|</span>
+            <a href="#" class="text-cyan hover:text-on-surface">Terms and Conditions</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+
+</body></html>

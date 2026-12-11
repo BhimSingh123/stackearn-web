@@ -1,0 +1,8 @@
+{
+  "name": "StackEarn IT Solutions",
+  "description": "StackEarn IT Solutions delivers custom software engineering, mobile applications, web platforms, CRM/ERP systems, e-commerce, and digital growth services.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

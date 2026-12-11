@@ -1,0 +1,215 @@
+import type { Metadata } from 'next';
+import Image from 'next/image';
+import Link from 'next/link';
+import {
+  ArrowRight,
+  Building2,
+  GraduationCap,
+  HeartPulse,
+  Radio,
+  ShoppingBag,
+} from 'lucide-react';
+import Navbar from '@/components/Navbar';
+import Footer from '@/components/Footer';
+import QuoteForm from '@/components/QuoteForm';
+import { COMPANY_INFO } from '@/lib/stackearn-data';
+import { INDUSTRIES, type IndustryIconName } from '@/lib/industries-data';
+
+const INDUSTRY_ICONS: Record<
+  IndustryIconName,
+  React.ComponentType<{ className?: string }>
+> = {
+  HeartPulse,
+  ShoppingBag,
+  Building2,
+  Radio,
+  GraduationCap,
+};
+
+export const metadata: Metadata = {
+  title: 'Industries We Serve',
+  description:
+    'Explore tailored software, web platform, and mobile app solutions by StackEarn IT Solutions across Healthcare, E-commerce, Real Estate, Live Streaming, and Education.',
+  keywords: [
+    'StackEarn Industries',
+    'Healthcare Software Solutions',
+    'E-commerce Website Development',
+    'Real Estate Digital Platforms',
+    'Live Streaming App Development',
+    'Education LMS Development',
+  ],
+  alternates: {
+    canonical: '/industries',
+  },
+  openGraph: {
+    title: `Industries We Serve | ${COMPANY_INFO.name}`,
+    description:
+      'Industry-focused engineering across Healthcare, E-commerce, Real Estate, Live Streaming, and Education.',
+    url: '/industries',
+    type: 'website',
+  },
+};
+
+export default function IndustriesPage() {
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: 'https://stackearn.com/',
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Industries',
+        item: 'https://stackearn.com/industries',
+      },
+    ],
+  };
+
+  return (
+    <div className="flex min-h-screen flex-col bg-[#050816] text-white">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+      <Navbar />
+
+      <main className="flex-1">
+        {/* Hero Header */}
+        <section className="atmospheric-bg border-b border-[#1B2B43] py-16 lg:py-20">
+          <div className="mx-auto max-w-7xl px-6">
+            <nav
+              aria-label="Breadcrumb"
+              className="mb-5 flex items-center gap-2 text-xs text-[#AAB8CC]"
+            >
+              <Link href="/" className="hover:text-[#00C8F0]">
+                Home
+              </Link>
+              <span aria-hidden="true">/</span>
+              <span className="text-[#00C8F0]">Industries</span>
+            </nav>
+
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+              {COMPANY_INFO.name} · Sector Expertise
+            </p>
+            <h1 className="mt-3 max-w-3xl font-display text-[clamp(2rem,3.8vw,3.2rem)] font-extrabold leading-[1.15] tracking-tight text-white [text-wrap:balance]">
+              Digital Products Built Around Real{' '}
+              <span className="text-[#00C8F0]">Industry Workflows</span>
+            </h1>
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#AAB8CC]">
+              {COMPANY_INFO.positioning} Explore how StackEarn IT Solutions adapts
+              web platforms, mobile apps, CRM workflows, and automation across five
+              focused industries.
+            </p>
+          </div>
+        </section>
+
+        {/* Five Industry Cards */}
+        <section className="border-b border-[#1B2B43] bg-[#080E20] py-16 lg:py-20">
+          <div className="mx-auto max-w-7xl px-6">
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+              {INDUSTRIES.map((industry) => {
+                const Icon = INDUSTRY_ICONS[industry.iconName];
+                return (
+                  <article
+                    key={industry.slug}
+                    className="glass-card group flex flex-col overflow-hidden rounded-xl transition-all duration-150 hover:border-[#00C8F0]/55"
+                  >
+                    <Link
+                      href={`/industries/${industry.slug}`}
+                      className="relative block aspect-video w-full overflow-hidden border-b border-[#1B2B43] bg-[#050816]"
+                    >
+                      <Image
+                        src={industry.heroImage.src}
+                        alt={industry.heroImage.alt}
+                        width={industry.heroImage.width}
+                        height={industry.heroImage.height}
+                        loading="lazy"
+                        sizes="(max-width: 1024px) 100vw, 50vw"
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                      />
+                    </Link>
+
+                    <div className="flex flex-1 flex-col gap-4 p-6 sm:p-7">
+                      <div className="flex items-center gap-3">
+                        <span
+                          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white ${
+                            industry.accentVariant === 'cyan'
+                              ? 'service-tile-cyan'
+                              : 'service-tile-blue'
+                          }`}
+                        >
+                          <Icon className="h-5 w-5" />
+                        </span>
+                        <div>
+                          <h2 className="font-display text-xl font-extrabold text-white transition-colors group-hover:text-[#00C8F0]">
+                            <Link href={`/industries/${industry.slug}`}>
+                              {industry.name}
+                            </Link>
+                          </h2>
+                          <p className="text-xs text-[#AAB8CC]">
+                            {industry.shortDescription}
+                          </p>
+                        </div>
+                      </div>
+
+                      <p className="text-sm leading-relaxed text-[#CBD5E1]">
+                        {industry.overview[0]}
+                      </p>
+
+                      <div className="grid grid-cols-1 gap-3 border-t border-[#1B2B43] pt-4 sm:grid-cols-2">
+                        <div>
+                          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#00C8F0]">
+                            Key Challenge
+                          </div>
+                          <p className="mt-1 text-xs leading-relaxed text-[#AAB8CC]">
+                            {industry.businessChallenges[0]}
+                          </p>
+                        </div>
+                        <div>
+                          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#00C8F0]">
+                            StackEarn Solution
+                          </div>
+                          <p className="mt-1 text-xs leading-relaxed text-[#AAB8CC]">
+                            {industry.solutionSummary}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="mt-auto pt-2">
+                        <Link
+                          href={`/industries/${industry.slug}`}
+                          className="inline-flex items-center gap-2 text-sm font-semibold text-[#00C8F0] transition-colors hover:text-white"
+                        >
+                          <span>View Industry Details</span>
+                          <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-1" />
+                        </Link>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* Quote Section */}
+        <section
+          id="quote-section"
+          className="atmospheric-quote-bg border-b border-[#1B2B43] py-20"
+        >
+          <div className="mx-auto max-w-4xl px-6">
+            <QuoteForm />
+          </div>
+        </section>
+      </main>
+
+      <Footer />
+    </div>
+  );
+}

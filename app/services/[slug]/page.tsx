@@ -1,0 +1,572 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound, permanentRedirect } from 'next/navigation';
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  Compass,
+  Cpu,
+  Layers,
+  MessageCircle,
+  ShieldCheck,
+  Target,
+  Users,
+} from 'lucide-react';
+import Navbar from '@/components/Navbar';
+import Footer from '@/components/Footer';
+import PortfolioCard from '@/components/PortfolioCard';
+import QuoteForm from '@/components/QuoteForm';
+import { ServiceHeroVisual } from '@/components/ProjectVisual';
+import {
+  COMPANY_INFO,
+  PORTFOLIO_PROJECTS,
+  SERVICES,
+  resolveServiceBySlug,
+} from '@/lib/stackearn-data';
+
+export function generateStaticParams() {
+  return SERVICES.map((service) => ({ slug: service.slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const { service } = resolveServiceBySlug(slug);
+  if (!service) return { title: 'Service Not Found' };
+
+  return {
+    title: service.seoTitle,
+    description: service.metaDescription,
+    keywords: service.keywords,
+    alternates: {
+      canonical: `/services/${service.slug}`,
+    },
+    openGraph: {
+      title: service.seoTitle,
+      description: service.metaDescription,
+      url: `/services/${service.slug}`,
+      type: 'website',
+    },
+  };
+}
+
+export default async function ServiceDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const { service, canonicalRedirectSlug } = resolveServiceBySlug(slug);
+
+  if (canonicalRedirectSlug) {
+    permanentRedirect(`/services/${canonicalRedirectSlug}`);
+  }
+
+  if (!service) notFound();
+
+  const relatedProjects = PORTFOLIO_PROJECTS.filter((p) =>
+    service.relatedProjectSlugs.includes(p.slug)
+  );
+  const relatedServices = SERVICES.filter((s) => s.slug !== service.slug).slice(
+    0,
+    3
+  );
+
+  const serviceJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: service.title,
+    description: service.metaDescription,
+    url: `https://stackearn.com/services/${service.slug}`,
+    serviceType: service.title,
+    provider: {
+      '@type': 'Organization',
+      name: COMPANY_INFO.name,
+      url: 'https://stackearn.com',
+      email: COMPANY_INFO.email,
+      telephone: COMPANY_INFO.phoneDisplay,
+    },
+  };
+
+  const faqJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: service.faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: f.a,
+      },
+    })),
+  };
+
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: 'https://stackearn.com/',
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Services',
+        item: 'https://stackearn.com/services',
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: service.title,
+        item: `https://stackearn.com/services/${service.slug}`,
+      },
+    ],
+  };
+
+  return (
+    <div className="flex min-h-screen flex-col bg-[#050816] text-white">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify([serviceJsonLd, faqJsonLd, breadcrumbJsonLd]),
+        }}
+      />
+      <Navbar />
+
+      <main className="flex-1">
+        {/* A. Service Hero Section */}
+        <section className="atmospheric-bg border-b border-[#1B2B43] py-16 lg:py-22">
+          <div className="mx-auto max-w-7xl px-6">
+            <nav
+              aria-label="Breadcrumb"
+              className="flex flex-wrap items-center gap-2 text-xs text-[#AAB8CC]"
+            >
+              <Link href="/" className="hover:text-[#00C8F0]">
+                Home
+              </Link>
+              <span aria-hidden="true">/</span>
+              <Link href="/services" className="hover:text-[#00C8F0]">
+                Services
+              </Link>
+              <span aria-hidden="true">/</span>
+              <span className="font-semibold text-[#00C8F0]">{service.title}</span>
+            </nav>
+
+            <div className="mt-6 grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+              <div className="lg:col-span-7">
+                <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+                  SERVICE {service.index} · {service.tagline}
+                </p>
+                <h1 className="mt-3 font-display text-[clamp(2rem,3.6vw,3.15rem)] font-extrabold leading-[1.15] tracking-tight text-white [text-wrap:balance]">
+                  {service.title}
+                </h1>
+                <p className="mt-4 max-w-[62ch] text-base leading-relaxed text-[#AAB8CC]">
+                  {service.overview}
+                </p>
+
+                <div className="mt-7 flex flex-wrap items-center gap-4">
+                  <Link
+                    href="#quote-section"
+                    className="inline-flex items-center gap-2 rounded-lg btn-glow-primary px-6 py-3.5 text-sm font-semibold text-white transition-all"
+                  >
+                    <span>Discuss Your Project</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                  <Link
+                    href={
+                      relatedProjects.length > 0
+                        ? '#relevant-projects'
+                        : '/portfolio'
+                    }
+                    className="inline-flex items-center rounded-lg border border-[#1B2B43] bg-[#0B1428] px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:border-[#00C8F0]"
+                  >
+                    View Our Work
+                  </Link>
+                </div>
+
+                <div className="mt-7 flex flex-wrap items-center gap-6 border-t border-[#1B2B43] pt-5 text-xs text-[#AAB8CC]">
+                  <span className="inline-flex items-center gap-2">
+                    <Users className="h-4 w-4 text-[#00C8F0]" />
+                    <span>Engagement: {service.engagementModel}</span>
+                  </span>
+                  <span className="inline-flex items-center gap-2">
+                    <ShieldCheck className="h-4 w-4 text-[#00C8F0]" />
+                    <span>Tailored Scope &amp; Transparent Delivery</span>
+                  </span>
+                </div>
+              </div>
+
+              <div className="lg:col-span-5">
+                <ServiceHeroVisual
+                  slug={service.slug}
+                  title={service.title}
+                  shortTitle={service.shortTitle}
+                  technologies={service.technologies}
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* B. Service Overview */}
+        <section className="border-b border-[#1B2B43] bg-[#080E20] py-16 lg:py-20">
+          <div className="mx-auto max-w-7xl px-6">
+            <div className="max-w-2xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+                Service Overview
+              </p>
+              <h2 className="mt-2 font-display text-2xl font-extrabold text-white sm:text-3xl">
+                Understanding How {service.shortTitle} Drives Business Value
+              </h2>
+            </div>
+
+            <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
+              <div className="glass-card rounded-xl p-6 sm:p-7">
+                <div className="flex items-center gap-3">
+                  <span className="service-tile-blue flex h-10 w-10 items-center justify-center rounded-lg text-white">
+                    <Layers className="h-5 w-5" />
+                  </span>
+                  <h3 className="font-display text-lg font-bold text-white">
+                    What This Service Covers
+                  </h3>
+                </div>
+                <p className="mt-3 text-sm leading-relaxed text-[#AAB8CC]">
+                  {service.overviewDetails.whatItIs}
+                </p>
+              </div>
+
+              <div className="glass-card rounded-xl p-6 sm:p-7">
+                <div className="flex items-center gap-3">
+                  <span className="service-tile-cyan flex h-10 w-10 items-center justify-center rounded-lg text-white">
+                    <Target className="h-5 w-5" />
+                  </span>
+                  <h3 className="font-display text-lg font-bold text-white">
+                    Why Businesses Need It
+                  </h3>
+                </div>
+                <p className="mt-3 text-sm leading-relaxed text-[#AAB8CC]">
+                  {service.overviewDetails.whyBusinessesNeedIt}
+                </p>
+              </div>
+
+              <div className="glass-card rounded-xl p-6 sm:p-7">
+                <div className="flex items-center gap-3">
+                  <span className="service-tile-cyan flex h-10 w-10 items-center justify-center rounded-lg text-white">
+                    <Compass className="h-5 w-5" />
+                  </span>
+                  <h3 className="font-display text-lg font-bold text-white">
+                    Business Problems It Solves
+                  </h3>
+                </div>
+                <p className="mt-3 text-sm leading-relaxed text-[#AAB8CC]">
+                  {service.overviewDetails.problemsSolved}
+                </p>
+              </div>
+
+              <div className="glass-card rounded-xl p-6 sm:p-7">
+                <div className="flex items-center gap-3">
+                  <span className="service-tile-blue flex h-10 w-10 items-center justify-center rounded-lg text-white">
+                    <Cpu className="h-5 w-5" />
+                  </span>
+                  <h3 className="font-display text-lg font-bold text-white">
+                    How StackEarn Delivers
+                  </h3>
+                </div>
+                <p className="mt-3 text-sm leading-relaxed text-[#AAB8CC]">
+                  {service.overviewDetails.howStackEarnDelivers}
+                </p>
+              </div>
+            </div>
+
+            <div className="glass-card mt-6 rounded-xl p-6 sm:p-7">
+              <h3 className="font-display text-lg font-bold text-white">
+                Organizations &amp; Teams That Benefit Most
+              </h3>
+              <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {service.overviewDetails.idealClients.map((client) => (
+                  <li
+                    key={client}
+                    className="flex items-start gap-2.5 text-sm text-[#AAB8CC]"
+                  >
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#00C8F0]" />
+                    <span>{client}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        {/* C. What We Deliver & E. Technology & Tools */}
+        <section className="atmospheric-bg border-b border-[#1B2B43] py-16 lg:py-20">
+          <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-6 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+                Deliverables
+              </p>
+              <h2 className="mt-2 font-display text-2xl font-extrabold text-white sm:text-3xl">
+                What We Deliver
+              </h2>
+              <ul className="mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                {service.deliverables.map((item) => (
+                  <li
+                    key={item}
+                    className="glass-card flex items-start gap-3 rounded-xl p-4"
+                  >
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#00C8F0]" />
+                    <span className="text-sm leading-relaxed text-white">
+                      {item}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="space-y-6 lg:col-span-5">
+              <div className="glass-card rounded-xl p-6 sm:p-7">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+                  Technology &amp; Tools
+                </p>
+                <h2 className="mt-2 font-display text-xl font-bold text-white">
+                  Technologies Used for {service.shortTitle}
+                </h2>
+                <p className="mt-2 text-xs leading-relaxed text-[#AAB8CC]">
+                  Stack selection is finalized per project based on maintainability,
+                  performance, and integration needs.
+                </p>
+                <div className="mt-5 grid grid-cols-2 gap-2.5">
+                  {service.technologies.map((tech) => (
+                    <div
+                      key={tech}
+                      className="rounded-lg border border-[#1B2B43] bg-[#050816]/80 px-3.5 py-2.5 text-sm font-medium text-[#00C8F0]"
+                    >
+                      {tech}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="glass-card rounded-xl p-6">
+                <h3 className="font-display text-lg font-bold text-white">
+                  Need Architecture Guidance First?
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-[#AAB8CC]">
+                  Speak directly with {COMPANY_INFO.name} via{' '}
+                  <a
+                    href={`mailto:${COMPANY_INFO.email}`}
+                    className="text-[#00C8F0] hover:underline"
+                  >
+                    {COMPANY_INFO.email}
+                  </a>
+                  , call{' '}
+                  <a
+                    href={COMPANY_INFO.phoneHref}
+                    className="text-[#00C8F0] hover:underline"
+                  >
+                    {COMPANY_INFO.phoneDisplay}
+                  </a>
+                  , or explore our{' '}
+                  <Link href="/hire-me" className="text-[#00C8F0] hover:underline">
+                    Hire StackEarn
+                  </Link>{' '}
+                  engagement options.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* D. 7-Step Development Process */}
+        <section className="border-b border-[#1B2B43] bg-[#080E20] py-16 lg:py-20">
+          <div className="mx-auto max-w-7xl px-6">
+            <div className="max-w-2xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+                Structured Workflow
+              </p>
+              <h2 className="mt-2 font-display text-2xl font-extrabold text-white sm:text-3xl">
+                Our 7-Step {service.shortTitle} Process
+              </h2>
+            </div>
+
+            <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {service.processSteps.map((phase) => (
+                <div
+                  key={phase.step}
+                  className="glass-card flex flex-col gap-2.5 rounded-xl p-6"
+                >
+                  <span className="font-mono text-sm font-bold text-[#00C8F0]">
+                    {phase.step}.
+                  </span>
+                  <h3 className="font-display text-base font-bold text-white">
+                    {phase.title}
+                  </h3>
+                  <p className="text-sm leading-relaxed text-[#AAB8CC]">
+                    {phase.description}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* F. Relevant Project Showcase */}
+        {relatedProjects.length > 0 && (
+          <section
+            id="relevant-projects"
+            className="atmospheric-bg border-b border-[#1B2B43] py-16 lg:py-20"
+          >
+            <div className="mx-auto max-w-7xl px-6">
+              <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+                    Relevant Project Showcase
+                  </p>
+                  <h2 className="mt-2 font-display text-2xl font-extrabold text-white sm:text-3xl">
+                    Selected StackEarn Work Related to {service.shortTitle}
+                  </h2>
+                </div>
+                <Link
+                  href="/portfolio"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#00C8F0] hover:text-white shrink-0"
+                >
+                  <span>Explore All Projects</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+
+              <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {relatedProjects.map((project) => (
+                  <PortfolioCard key={project.slug} project={project} />
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* G. FAQs & Related Services */}
+        <section className="border-b border-[#1B2B43] bg-[#080E20] py-16 lg:py-20">
+          <div className="mx-auto max-w-7xl px-6">
+            <div className="max-w-2xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+                Common Questions
+              </p>
+              <h2 className="mt-2 font-display text-2xl font-extrabold text-white sm:text-3xl">
+                {service.shortTitle} Frequently Asked Questions
+              </h2>
+            </div>
+
+            <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
+              {service.faqs.map((faq) => (
+                <div key={faq.q} className="glass-card rounded-xl p-6">
+                  <h3 className="font-display text-base font-bold text-white">
+                    {faq.q}
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-[#AAB8CC]">
+                    {faq.a}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-14 border-t border-[#1B2B43] pt-10">
+              <div className="flex items-center justify-between gap-4">
+                <h3 className="font-display text-lg font-bold text-white">
+                  Explore Related Services
+                </h3>
+                <Link
+                  href="/services"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#00C8F0] hover:text-white"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  <span>All {SERVICES.length} Services</span>
+                </Link>
+              </div>
+              <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-3">
+                {relatedServices.map((rel) => (
+                  <Link
+                    key={rel.slug}
+                    href={`/services/${rel.slug}`}
+                    className="glass-card rounded-xl p-5 transition-colors hover:border-[#00C8F0]/55"
+                  >
+                    <div className="font-mono text-xs text-[#00C8F0]">
+                      {rel.index}
+                    </div>
+                    <div className="mt-1.5 font-display text-base font-bold text-white">
+                      {rel.title}
+                    </div>
+                    <p className="mt-1.5 line-clamp-2 text-xs text-[#AAB8CC]">
+                      {rel.summary}
+                    </p>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* H. Strong Conversion CTA & Quote Form */}
+        <section
+          id="quote-section"
+          className="atmospheric-quote-bg border-b border-[#1B2B43] py-20"
+        >
+          <div className="mx-auto max-w-4xl px-6 space-y-10">
+            <div className="glass-card rounded-xl p-7 text-center sm:p-9">
+              <h2 className="font-display text-2xl font-extrabold text-white sm:text-3xl">
+                Ready to Build Your Next{' '}
+                <span className="text-[#00C8F0]">Digital Solution?</span>
+              </h2>
+              <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-[#AAB8CC]">
+                Discuss your {service.title.toLowerCase()} requirements with{' '}
+                {COMPANY_INFO.name} for an honest technical scope review and
+                tailored milestone proposal.
+              </p>
+
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-3.5">
+                <a
+                  href="#quote-form-anchor"
+                  className="inline-flex items-center gap-2 rounded-lg btn-glow-primary px-5 py-3 text-sm font-semibold text-white"
+                >
+                  <span>Get a Quote</span>
+                  <ArrowRight className="h-4 w-4" />
+                </a>
+                <Link
+                  href="/contact"
+                  className="inline-flex items-center rounded-lg border border-[#1B2B43] bg-[#0B1428] px-5 py-3 text-sm font-semibold text-white transition-colors hover:border-[#00C8F0]"
+                >
+                  Contact StackEarn
+                </Link>
+                <a
+                  href={COMPANY_INFO.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#25D366] px-5 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-95"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  <span>WhatsApp Consultation</span>
+                </a>
+              </div>
+            </div>
+
+            <div id="quote-form-anchor">
+              <QuoteForm
+                headingPrefix="Start Your"
+                headingHighlight={service.shortTitle}
+                defaultService={service.title}
+                subtitle={`Tell us about your ${service.title.toLowerCase()} requirements and our team at ${COMPANY_INFO.name} will prepare a tailored proposal.`}
+              />
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <Footer />
+    </div>
+  );
+}
