@@ -39,8 +39,8 @@ export const APPROVED_PUBLIC_FAQS = [
     a: 'You can share your requirements on /hire-me#hire-form or /contact#quote-section, email sales@stackearn.com, or contact +91 7850972904 (call/WhatsApp).',
   },
   {
-    q: 'Does StackEarn provide fixed pricing or fixed delivery timelines upfront?',
-    a: 'No fixed pricing or fixed timelines are quoted before reviewing your project scope. Availability, commercial terms, and milestones are confirmed after requirement analysis.',
+    q: 'How much does a business website cost at StackEarn?',
+    a: 'Professional business website packages start at ₹9,950* (/website-development) for up to 5 standard pages, mobile responsiveness, WhatsApp & enquiry form integration, Google Maps, social links, basic on-page SEO, and deployment. Final pricing depends on approved project scope; domain, hosting, taxes, e-commerce, and custom features are scoped separately.',
   },
   {
     q: 'Where is StackEarn IT Solutions located?',
@@ -87,10 +87,11 @@ export function buildAssistantKnowledgeContext(): string {
 - Phone & WhatsApp: ${COMPANY_INFO.phoneDisplay} (WhatsApp: https://wa.me/917850972904)
 - Headquarters Address: ${COMPANY_INFO.address}
 - Positioning: ${COMPANY_INFO.positioning}
-- Public Website Routes: Home (/), Services (/services), Industries (/industries), Portfolio (/portfolio), About Us (/about), Hire Me (/hire-me), Blog (/blog), Contact (/contact), Privacy Policy (/privacy-policy), Terms & Conditions (/terms-and-conditions).
+- Public Website Routes: Home (/), Website Development (/website-development), Services (/services), Industries (/industries), Portfolio (/portfolio), About Us (/about), Hire Me (/hire-me), Blog (/blog), Contact (/contact), Privacy Policy (/privacy-policy), Terms & Conditions (/terms-and-conditions).
 
 2. ALL ${SERVICES.length} SERVICES OFFERED
 ${serviceSummary}
+- Starting Business Website Package (/website-development): Starting at ₹9,950* for up to 5 standard pages (Home, About Us, Services/Products, Contact Us), mobile responsive design, enquiry form, WhatsApp integration, Google Maps, social media links, basic on-page SEO setup, and website deployment (domain, hosting, renewals, taxes, e-commerce, and custom functionality scoped separately).
 
 3. ALL ${INDUSTRIES.length} INDUSTRIES SERVED (/industries)
 ${industrySummary}
@@ -100,7 +101,7 @@ ${portfolioSummary}
 
 5. ENGAGEMENT MODELS (/hire-me)
 ${engagementSummary}
-Note: Availability, scope, pricing, and timelines are always confirmed only after requirement analysis.
+Note: Except for the starting business website package (starting at ₹9,950* on /website-development), custom software, mobile app, e-commerce, and enterprise timelines and commercial terms are confirmed only after requirement analysis.
 
 6. APPROVED GENERAL FAQs
 ${faqSummary}`;

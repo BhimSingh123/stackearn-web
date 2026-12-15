@@ -11,6 +11,7 @@ const BASE_URL = process.env.APP_URL || 'https://stackearn.com';
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes = [
     '',
+    '/website-development',
     '/services',
     '/industries',
     '/portfolio',
@@ -24,7 +25,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     url: `${BASE_URL}${route}`,
     lastModified: new Date(),
     changeFrequency: 'weekly' as const,
-    priority: route === '' ? 1 : 0.85,
+    priority: route === '' ? 1 : route === '/website-development' ? 0.9 : 0.85,
   }));
 
   const serviceRoutes = SERVICES.map((s) => ({

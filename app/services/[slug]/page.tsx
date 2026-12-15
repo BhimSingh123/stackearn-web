@@ -189,6 +189,15 @@ export default async function ServiceDetailPage({
                   >
                     View Our Work
                   </Link>
+                  {service.slug === 'website-development' && (
+                    <Link
+                      href="/website-development"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#00C8F0]/45 bg-[#0B1428] px-5 py-3.5 text-sm font-semibold text-[#00C8F0] transition-colors hover:border-[#00C8F0] hover:text-white"
+                    >
+                      <span>Business Package Starting at ₹9,950*</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  )}
                 </div>
 
                 <div className="mt-7 flex flex-wrap items-center gap-6 border-t border-[#1B2B43] pt-5 text-xs text-[#AAB8CC]">
