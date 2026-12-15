@@ -11,6 +11,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
+import { usePathname } from 'next/navigation';
 import { COMPANY_INFO } from '@/lib/stackearn-data';
 
 interface ChatMessage {
@@ -36,6 +37,8 @@ const SUGGESTED_QUESTIONS = [
 ];
 
 export default function AiAssistantWidget() {
+  const pathname = usePathname();
+  const [assistantEnabled, setAssistantEnabled] = useState(true);
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -47,10 +50,36 @@ export default function AiAssistantWidget() {
   const msgSeqRef = useRef(0);
 
   useEffect(() => {
+    if (pathname?.startsWith('/admin')) return;
+    let active = true;
+    fetch('/api/v1/public-bundle')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((res) => {
+        if (!active || !res?.data?.aiSettings) return;
+        setAssistantEnabled(res.data.aiSettings.enabled !== false);
+        if (res.data.aiSettings.welcomeMessage) {
+          setMessages((prev) =>
+            prev.length === 1 && prev[0].id === 'welcome'
+              ? [{ ...prev[0], content: res.data.aiSettings.welcomeMessage }]
+              : prev
+          );
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [pathname]);
+
+  useEffect(() => {
     if (open && scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
   }, [open, messages, loading, errorMsg]);
+
+  if (pathname?.startsWith('/admin') || !assistantEnabled) {
+    return null;
+  }
 
   const clearChat = () => {
     setMessages([WELCOME_MESSAGE]);

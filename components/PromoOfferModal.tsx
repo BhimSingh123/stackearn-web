@@ -50,15 +50,50 @@ const TRUST_STRIP = [
   },
 ];
 
+interface DynamicPopupState {
+  enabled: boolean;
+  badgeText: string;
+  headline: string;
+  priceHighlight: string;
+  description: string;
+  highlights: string[];
+  primaryCtaText: string;
+  primaryCtaUrl: string;
+  whatsappCtaText: string;
+  whatsappUrl: string;
+  delayMs: number;
+}
+
 export default function PromoOfferModal() {
   const [isOpen, setIsOpen] = useState(false);
+  const [popupCfg, setPopupCfg] = useState<DynamicPopupState | null>(null);
 
   useEffect(() => {
     if (dismissedDuringVisit) return;
-    const timer = window.setTimeout(() => {
-      setIsOpen(true);
-    }, 350);
-    return () => window.clearTimeout(timer);
+    let cancelled = false;
+    let timerId: number | undefined;
+
+    fetch('/api/v1/public-bundle', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((res) => {
+        if (cancelled) return;
+        const cfg = res?.data?.popup as DynamicPopupState | undefined;
+        if (cfg && cfg.enabled === false) return;
+        if (cfg) setPopupCfg(cfg);
+        timerId = window.setTimeout(() => {
+          if (!cancelled) setIsOpen(true);
+        }, cfg?.delayMs ?? 350);
+      })
+      .catch(() => {
+        timerId = window.setTimeout(() => {
+          if (!cancelled) setIsOpen(true);
+        }, 350);
+      });
+
+    return () => {
+      cancelled = true;
+      if (timerId) window.clearTimeout(timerId);
+    };
   }, []);
 
   useEffect(() => {
@@ -137,29 +172,19 @@ export default function PromoOfferModal() {
               <div className="flex flex-col gap-4 lg:col-span-7">
                 <div className="inline-flex w-fit items-center gap-2 rounded-full border border-[#FAD8BE] bg-[#FFF1E6] px-3.5 py-1.5 text-xs font-extrabold text-[#FF6C00]">
                   <Rocket className="h-3.5 w-3.5 shrink-0" />
-                  <span>Special Offer for Businesses</span>
+                  <span>{popupCfg?.badgeText || 'Special Offer for Businesses'}</span>
                 </div>
 
                 <h2
                   id="promo-offer-heading"
                   className="font-display text-[clamp(1.75rem,3.4vw,2.65rem)] font-extrabold leading-[1.12] tracking-tight text-[#002060]"
                 >
-                  Create Your Website
-                  <br />
-                  <span className="relative inline-block text-[#1274C0]">
-                    Today!
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute -bottom-1 left-0 right-0 h-2 rounded-[50%] border-t-[4px] border-[#FF6C00] -rotate-[1.5deg]"
-                    />
-                  </span>
+                  {popupCfg?.headline || 'Create Your Website Today!'}
                 </h2>
 
                 <p className="max-w-lg text-sm leading-relaxed text-[#385073] sm:text-base">
-                  Get a{' '}
-                  <span className="font-bold text-[#FF6C00]">professional</span>
-                  , responsive and SEO-friendly business website for your brand,
-                  startup or company.
+                  {popupCfg?.description ||
+                    'Get a professional, responsive and SEO-friendly business website for your brand, startup or company.'}
                 </p>
 
                 {/* Price + Feature Box */}
@@ -168,13 +193,16 @@ export default function PromoOfferModal() {
                     <div className="text-xs font-extrabold text-[#002060] sm:text-sm">
                       Starting From
                     </div>
-                    <div className="mt-0.5 font-display text-4xl font-extrabold tracking-tight text-[#FF6C00] tabular-nums sm:text-[2.6rem] sm:leading-none">
-                      ₹9,950
+                    <div className="mt-0.5 font-display text-3xl font-extrabold tracking-tight text-[#FF6C00] tabular-nums sm:text-[2.2rem] sm:leading-none">
+                      {popupCfg?.priceHighlight || '₹9,950'}
                     </div>
                   </div>
 
                   <ul className="grid grid-cols-1 gap-2 sm:col-span-7 sm:pl-1">
-                    {OFFER_HIGHLIGHTS.map((item) => (
+                    {(popupCfg?.highlights?.length
+                      ? popupCfg.highlights
+                      : OFFER_HIGHLIGHTS
+                    ).map((item) => (
                       <li
                         key={item}
                         className="flex items-center gap-2 text-xs font-bold text-[#002060] sm:text-sm"
@@ -189,22 +217,25 @@ export default function PromoOfferModal() {
                 {/* Action Buttons */}
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                   <Link
-                    href="/website-development#quote-section"
+                    href={
+                      popupCfg?.primaryCtaUrl ||
+                      '/website-development#quote-section'
+                    }
                     onClick={closeModal}
                     className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl btn-orange-primary px-6 py-3 text-sm font-bold text-white transition-all whitespace-nowrap shrink-0"
                   >
-                    <span>Get Started Now</span>
+                    <span>{popupCfg?.primaryCtaText || 'Get Started Now'}</span>
                     <ArrowRight className="h-4 w-4" />
                   </Link>
 
                   <a
-                    href={COMPANY_INFO.whatsappUrl}
+                    href={popupCfg?.whatsappUrl || COMPANY_INFO.whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#8DAED9] bg-white px-5 py-3 text-sm font-bold text-[#002060] transition-colors hover:border-[#1274C0] hover:bg-[#EFF6FE] whitespace-nowrap shrink-0"
                   >
                     <MessageCircle className="h-4 w-4 shrink-0 text-[#25D366]" />
-                    <span>Chat on WhatsApp</span>
+                    <span>{popupCfg?.whatsappCtaText || 'Chat on WhatsApp'}</span>
                   </a>
                 </div>
               </div>

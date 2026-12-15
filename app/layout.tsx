@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Mulish, Instrument_Sans, Spline_Sans_Mono } from 'next/font/google';
 import AiAssistantWidget from '@/components/AiAssistantWidget';
+import SiteTelemetryTracker from '@/components/SiteTelemetryTracker';
 import './globals.css';
 
 const mulish = Mulish({
@@ -122,6 +123,7 @@ export default function RootLayout({
             __html: JSON.stringify([organizationJsonLd, websiteJsonLd]),
           }}
         />
+        <SiteTelemetryTracker />
         {children}
         <AiAssistantWidget />
       </body>

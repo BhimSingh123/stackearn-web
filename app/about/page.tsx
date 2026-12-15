@@ -21,54 +21,81 @@ import {
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import TechStackExplorer from '@/components/TechStackExplorer';
-import { COMPANY_INFO, SERVICES } from '@/lib/stackearn-data';
+import { COMPANY_INFO } from '@/lib/stackearn-data';
+import {
+  getPublicNavigationAndFooter,
+  getPublishedPageBySlug,
+  getPublishedServices,
+  getPublishedTeamMembers,
+} from '@/lib/server/cms-public';
 
-export const metadata: Metadata = {
-  title: 'About Us',
-  description:
-    'Learn about StackEarn IT Solutions, founded by Bhim Singh Saini in Jaipur, Rajasthan, India. Technology-focused leadership delivering scalable websites, mobile apps, CRM/ERP, and digital solutions.',
-  alternates: {
-    canonical: '/about',
-  },
-  openGraph: {
-    title: `About Us | ${COMPANY_INFO.name}`,
+export const dynamic = 'force-dynamic';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getPublishedPageBySlug('about');
+  return {
+    title: page?.seoTitle || 'About Us',
     description:
-      'Meet StackEarn IT Solutions and Founder & CEO Bhim Singh Saini. Delivering custom software, mobile apps, CRM/ERP, e-commerce, and digital marketing from Jaipur, India.',
-  },
-};
+      page?.metaDescription ||
+      'Learn about StackEarn IT Solutions, founded by Bhim Singh Saini in Jaipur, Rajasthan, India.',
+    alternates: {
+      canonical: page?.canonicalUrl || '/about',
+    },
+    openGraph: {
+      title: page?.seoTitle || `About Us | ${COMPANY_INFO.name}`,
+      description:
+        page?.metaDescription ||
+        'Meet StackEarn IT Solutions and Founder & CEO Bhim Singh Saini.',
+    },
+  };
+}
 
-const CORE_PRINCIPLES = [
+const DEFAULT_CORE_PRINCIPLES = [
   {
     title: 'Engineering Clarity',
     description:
       'We recommend practical, maintainable technology stacks fitted directly to your business scope rather than unnecessary complexity.',
-    icon: ShieldCheck,
-    accent: 'blue' as const,
   },
   {
     title: 'Structured Execution',
     description:
       'Every engagement follows clear requirements scoping, responsive cross-device verification, and transparent client checkpoints.',
-    icon: CheckCircle2,
-    accent: 'orange' as const,
   },
   {
     title: 'User-First Craft',
     description:
       'Accessible typography, cohesive UI hierarchies, and dependable performance across smartphones, tablets, and desktops.',
-    icon: Users,
-    accent: 'blue' as const,
   },
   {
     title: 'Long-Term Partnership',
     description:
       'Direct communication from discovery through deployment, ongoing maintenance, SEO alignment, and campaign growth.',
-    icon: Handshake,
-    accent: 'orange' as const,
   },
 ];
 
-export default function AboutPage() {
+const PRINCIPLE_ICONS = [ShieldCheck, CheckCircle2, Users, Handshake];
+
+export default async function AboutPage() {
+  const [aboutPage, services, teamMembers, bundle] = await Promise.all([
+    getPublishedPageBySlug('about'),
+    getPublishedServices(),
+    getPublishedTeamMembers(),
+    getPublicNavigationAndFooter(),
+  ]);
+
+  const about = aboutPage?.aboutContent;
+  const site = bundle.siteSettings;
+  const principles =
+    about?.corePrinciples && about.corePrinciples.length > 0
+      ? about.corePrinciples
+      : DEFAULT_CORE_PRINCIPLES;
+
+  const founderPhoto =
+    about?.founderPhotoUrl &&
+    about.founderPhotoUrl !== '/assets/aistudio/founder-bhim.jpg'
+      ? about.founderPhotoUrl
+      : '/assets/aistudio/WhatsApp_Image_2026-12-12_at_01.31.26_d81661a5.jpeg';
+
   const breadcrumbJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -112,7 +139,7 @@ export default function AboutPage() {
             <div className="lg:col-span-7">
               <div className="flex items-center gap-3">
                 <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#FF6C00]">
-                  About {COMPANY_INFO.name}
+                  {about?.heroBadge || `About ${site.siteName}`}
                 </p>
                 <span
                   aria-hidden="true"
@@ -121,23 +148,25 @@ export default function AboutPage() {
               </div>
 
               <h1 className="mt-3 font-display text-[clamp(2.15rem,4vw,3.35rem)] font-extrabold leading-[1.12] tracking-tight text-[#002060] [text-wrap:balance]">
-                Technology That Moves
-                <br />
-                <span className="text-[#1274C0]">Businesses </span>
-                <span className="relative inline-block text-[#1274C0]">
-                  Forward
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -bottom-1.5 left-0 right-0 h-2.5 rounded-[50%] border-t-[4px] border-[#FF6C00] -rotate-[1.2deg]"
-                  />
-                </span>
+                {about?.heroHeadline || (
+                  <>
+                    Technology That Moves
+                    <br />
+                    <span className="text-[#1274C0]">Businesses </span>
+                    <span className="relative inline-block text-[#1274C0]">
+                      Forward
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -bottom-1.5 left-0 right-0 h-2.5 rounded-[50%] border-t-[4px] border-[#FF6C00] -rotate-[1.2deg]"
+                      />
+                    </span>
+                  </>
+                )}
               </h1>
 
               <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#385073] sm:text-[1.06rem]">
-                A professional technology company delivering scalable websites,
-                mobile applications, custom software, CRM/ERP systems,
-                e-commerce platforms, and digital growth solutions tailored to
-                modern businesses.
+                {about?.heroSummary ||
+                  'A professional technology company delivering scalable websites, mobile applications, custom software, CRM/ERP systems, e-commerce platforms, and digital growth solutions tailored to modern businesses.'}
               </p>
             </div>
 
@@ -160,16 +189,18 @@ export default function AboutPage() {
                   <div className="mt-5 space-y-3.5 text-sm text-[#385073]">
                     <div className="flex items-start gap-3">
                       <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#FF6C00]" />
-                      <span className="leading-relaxed">{COMPANY_INFO.address}</span>
+                      <span className="leading-relaxed">
+                        {site.address || COMPANY_INFO.address}
+                      </span>
                     </div>
 
                     <div className="border-t border-[#E6EEF8] pt-3.5">
                       <a
-                        href={`mailto:${COMPANY_INFO.email}`}
+                        href={`mailto:${site.contactEmail || COMPANY_INFO.email}`}
                         className="flex items-center gap-3 font-bold text-[#002060] transition-colors hover:text-[#1274C0]"
                       >
                         <Mail className="h-4 w-4 shrink-0 text-[#1274C0]" />
-                        <span>{COMPANY_INFO.email}</span>
+                        <span>{site.contactEmail || COMPANY_INFO.email}</span>
                       </a>
                     </div>
 
@@ -178,7 +209,7 @@ export default function AboutPage() {
                       className="flex items-center gap-3 font-bold text-[#002060] transition-colors hover:text-[#1274C0]"
                     >
                       <Phone className="h-4 w-4 shrink-0 text-[#1274C0]" />
-                      <span>{COMPANY_INFO.phoneDisplay}</span>
+                      <span>{site.phoneDisplay || COMPANY_INFO.phoneDisplay}</span>
                     </a>
                   </div>
                 </div>
@@ -190,7 +221,6 @@ export default function AboutPage() {
         {/* 2. Approach, Mission & Vision */}
         <section className="border-b border-[#DCE7F5] bg-white py-14 lg:py-16">
           <div className="mx-auto grid max-w-7xl grid-cols-1 gap-7 px-6 lg:grid-cols-12">
-            {/* Approach Card */}
             <div className="flex flex-col justify-between rounded-2xl border border-[#DCE7F5] border-b-[4px] border-b-[#1274C0] bg-white p-7 shadow-[0_14px_34px_rgba(0,32,96,0.06)] sm:p-9 lg:col-span-6">
               <div>
                 <div className="flex items-center gap-3.5">
@@ -198,26 +228,28 @@ export default function AboutPage() {
                     <Layers className="h-6 w-6" />
                   </span>
                   <h2 className="font-display text-xl font-extrabold text-[#002060] sm:text-2xl">
-                    How We Approach Software Engineering
+                    {about?.approachTitle ||
+                      'How We Approach Software Engineering'}
                   </h2>
                 </div>
 
-                <p className="mt-5 text-sm leading-relaxed text-[#4C6285] sm:text-base">
-                  Businesses deserve technology built cleanly around their real
-                  customers and internal workflows—without brittle shortcuts or
-                  unnecessary complexity.
-                </p>
-                <p className="mt-4 text-sm leading-relaxed text-[#4C6285] sm:text-base">
-                  Across {SERVICES.length} specialized service disciplines—ranging
-                  from Website Development, Mobile App Development, and Custom
-                  Software to CRM &amp; ERP systems, E-commerce, Technical SEO,
-                  and Meta Ads Management—we unite engineering precision with
-                  practical business clarity.
-                </p>
+                {(about?.overviewBody && about.overviewBody.length > 0
+                  ? about.overviewBody
+                  : [
+                      'Businesses deserve technology built cleanly around their real customers and internal workflows—without brittle shortcuts or unnecessary complexity.',
+                      `Across ${services.length} specialized service disciplines—ranging from Website Development, Mobile App Development, and Custom Software to CRM & ERP systems, E-commerce, Technical SEO, and Meta Ads Management—we unite engineering precision with practical business clarity.`,
+                    ]
+                ).map((para) => (
+                  <p
+                    key={para}
+                    className="mt-4 text-sm leading-relaxed text-[#4C6285] sm:text-base"
+                  >
+                    {para}
+                  </p>
+                ))}
               </div>
             </div>
 
-            {/* Mission & Vision Stack */}
             <div className="flex flex-col gap-6 lg:col-span-6">
               <div className="flex-1 rounded-2xl border border-[#DCE7F5] border-b-[4px] border-b-[#1274C0] bg-white p-6 shadow-[0_14px_34px_rgba(0,32,96,0.06)] sm:p-7">
                 <div className="flex items-center gap-3.5">
@@ -225,14 +257,12 @@ export default function AboutPage() {
                     <Target className="h-5 w-5" />
                   </span>
                   <h2 className="font-display text-xl font-extrabold text-[#002060]">
-                    Our Mission
+                    {about?.missionTitle || 'Our Mission'}
                   </h2>
                 </div>
                 <p className="mt-3.5 text-sm leading-relaxed text-[#4C6285]">
-                  To deliver dependable, scalable websites, mobile
-                  applications, and custom business automation platforms that
-                  simplify operations and help organizations serve customers
-                  effectively online.
+                  {about?.missionText ||
+                    'To deliver dependable, scalable websites, mobile applications, and custom business automation platforms that simplify operations and help organizations serve customers effectively online.'}
                 </p>
               </div>
 
@@ -242,13 +272,12 @@ export default function AboutPage() {
                     <Compass className="h-5 w-5" />
                   </span>
                   <h2 className="font-display text-xl font-extrabold text-[#002060]">
-                    Our Vision
+                    {about?.visionTitle || 'Our Vision'}
                   </h2>
                 </div>
                 <p className="mt-3.5 text-sm leading-relaxed text-[#4C6285]">
-                  To stand as a trusted technology partner for growing brands
-                  and enterprises seeking clean engineering, thoughtful UI/UX,
-                  and honest digital execution.
+                  {about?.visionText ||
+                    'To stand as a trusted technology partner for growing brands and enterprises seeking clean engineering, thoughtful UI/UX, and honest digital execution.'}
                 </p>
               </div>
             </div>
@@ -269,8 +298,8 @@ export default function AboutPage() {
                   <div className="overflow-hidden rounded-2xl border border-[#DCE7F5] border-b-[4px] border-b-[#FF6C00] bg-white shadow-[0_14px_32px_rgba(0,32,96,0.08)]">
                     <div className="relative aspect-[4/4.2] w-full overflow-hidden border-b border-[#DCE7F5] bg-[#EEF4FC]">
                       <Image
-                        src="/assets/aistudio/WhatsApp_Image_2026-12-12_at_01.31.26_d81661a5.jpeg"
-                        alt="Bhim Singh Saini, Founder & CEO of StackEarn IT Solutions at StackEarn headquarters in Jaipur"
+                        src={founderPhoto}
+                        alt={`${about?.founderName || COMPANY_INFO.founder}, ${about?.founderTitle || COMPANY_INFO.founderTitle}`}
                         fill
                         sizes="(max-width: 1024px) 100vw, 360px"
                         referrerPolicy="no-referrer"
@@ -279,13 +308,14 @@ export default function AboutPage() {
                     </div>
                     <div className="p-5 sm:p-6">
                       <h2 className="font-display text-xl font-extrabold text-[#002060]">
-                        {COMPANY_INFO.founder}
+                        {about?.founderName || COMPANY_INFO.founder}
                       </h2>
                       <p className="mt-1 text-xs font-bold text-[#1274C0]">
-                        {COMPANY_INFO.founderTitle}, {COMPANY_INFO.name}
+                        {about?.founderTitle ||
+                          `${COMPANY_INFO.founderTitle}, ${site.siteName}`}
                       </p>
                       <p className="mt-2.5 text-xs leading-relaxed text-[#4C6285]">
-                        Guiding {COMPANY_INFO.name} from Jaipur, India with
+                        Guiding {site.siteName} from Jaipur, India with
                         technology-focused leadership and business-driven digital
                         product delivery.
                       </p>
@@ -306,21 +336,49 @@ export default function AboutPage() {
                   <h3 className="mt-3 font-display text-2xl font-extrabold leading-snug text-[#002060] sm:text-3xl">
                     Technology Leadership Grounded in Real Business Needs
                   </h3>
-                  <p className="mt-4 text-sm leading-relaxed text-[#4C6285] sm:text-base">
-                    Under the leadership of {COMPANY_INFO.founder},{' '}
-                    {COMPANY_INFO.name} emphasizes clear technical scoping,
-                    responsive digital platforms, and dependable mobile and web
-                    engineering tailored to each client&rsquo;s operational goals.
-                  </p>
-                  <p className="mt-4 text-sm leading-relaxed text-[#4C6285] sm:text-base">
-                    From branded online stores and real estate web platforms to
-                    live video streaming and voice party room mobile apps, our
-                    team works closely with founders and directors to build
-                    digital products that perform cleanly in production.
-                  </p>
+                  {(about?.founderBio && about.founderBio.length > 0
+                    ? about.founderBio
+                    : [
+                        `Under the leadership of ${COMPANY_INFO.founder}, ${COMPANY_INFO.name} emphasizes clear technical scoping, responsive digital platforms, and dependable mobile and web engineering tailored to each client's operational goals.`,
+                        'From branded online stores and real estate web platforms to live video streaming and voice party room mobile apps, our team works closely with founders and directors to build digital products that perform cleanly in production.',
+                      ]
+                  ).map((p) => (
+                    <p
+                      key={p}
+                      className="mt-4 text-sm leading-relaxed text-[#4C6285] sm:text-base"
+                    >
+                      {p}
+                    </p>
+                  ))}
                 </div>
               </div>
             </div>
+
+            {teamMembers.length > 1 && (
+              <div className="mt-10">
+                <h2 className="font-display text-xl font-extrabold text-[#002060]">
+                  Leadership &amp; Core Team
+                </h2>
+                <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                  {teamMembers.map((member) => (
+                    <div
+                      key={member.id}
+                      className="rounded-2xl border border-[#DCE7F5] bg-white p-5 shadow-xs"
+                    >
+                      <div className="font-display text-base font-extrabold text-[#002060]">
+                        {member.name}
+                      </div>
+                      <div className="text-xs font-semibold text-[#1274C0]">
+                        {member.designation}
+                      </div>
+                      <p className="mt-2 text-xs leading-relaxed text-[#4C6285]">
+                        {member.bio}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </section>
 
@@ -337,9 +395,9 @@ export default function AboutPage() {
             </div>
 
             <div className="mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {CORE_PRINCIPLES.map((principle) => {
-                const Icon = principle.icon;
-                const isOrange = principle.accent === 'orange';
+              {principles.map((principle, idx) => {
+                const Icon = PRINCIPLE_ICONS[idx % PRINCIPLE_ICONS.length];
+                const isOrange = idx % 2 === 1;
                 return (
                   <article
                     key={principle.title}
@@ -365,7 +423,6 @@ export default function AboutPage() {
               })}
             </div>
 
-            {/* Technology Capabilities */}
             <div className="mt-14 border-t border-[#DCE7F5] pt-12">
               <div className="mb-7 flex items-center gap-3">
                 <Code2 className="h-6 w-6 text-[#1274C0]" />
@@ -376,7 +433,6 @@ export default function AboutPage() {
               <TechStackExplorer />
             </div>
 
-            {/* Bottom Contact CTA Banner */}
             <div className="mt-12 flex flex-col items-start justify-between gap-6 rounded-2xl border border-[#DCE7F5] bg-gradient-to-r from-[#EAF3FE] via-[#F7FAFF] to-[#FFF2E8] p-6 shadow-[0_14px_34px_rgba(0,32,96,0.06)] sm:p-8 lg:flex-row lg:items-center">
               <div className="flex items-start gap-4 sm:items-center">
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-[#FF6C00] shadow-xs">
@@ -387,7 +443,7 @@ export default function AboutPage() {
                     Planning a New Website, Mobile App, or Custom Platform?
                   </h3>
                   <p className="mt-1 text-sm text-[#4C6285]">
-                    Connect with {COMPANY_INFO.name} in Jaipur to discuss your
+                    Connect with {site.siteName} in Jaipur to discuss your
                     project requirements.
                   </p>
                 </div>

@@ -1,14 +1,23 @@
 import type { MetadataRoute } from 'next';
 import {
-  BLOG_ARTICLES,
-  PORTFOLIO_PROJECTS,
-  SERVICES,
-} from '@/lib/stackearn-data';
-import { INDUSTRIES } from '@/lib/industries-data';
+  getPublishedBlogs,
+  getPublishedIndustries,
+  getPublishedProjects,
+  getPublishedServices,
+} from '@/lib/server/cms-public';
+
+export const dynamic = 'force-dynamic';
 
 const BASE_URL = process.env.APP_URL || 'https://stackearn.com';
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [services, industries, projects, blogs] = await Promise.all([
+    getPublishedServices(),
+    getPublishedIndustries(),
+    getPublishedProjects(),
+    getPublishedBlogs(),
+  ]);
+
   const staticRoutes = [
     '',
     '/website-development',
@@ -28,30 +37,30 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: route === '' ? 1 : route === '/website-development' ? 0.9 : 0.85,
   }));
 
-  const serviceRoutes = SERVICES.map((s) => ({
+  const serviceRoutes = services.map((s) => ({
     url: `${BASE_URL}/services/${s.slug}`,
-    lastModified: new Date(),
+    lastModified: new Date(s.updatedAt),
     changeFrequency: 'monthly' as const,
     priority: 0.8,
   }));
 
-  const industryRoutes = INDUSTRIES.map((ind) => ({
+  const industryRoutes = industries.map((ind) => ({
     url: `${BASE_URL}/industries/${ind.slug}`,
-    lastModified: new Date(),
+    lastModified: new Date(ind.updatedAt),
     changeFrequency: 'monthly' as const,
     priority: 0.8,
   }));
 
-  const portfolioRoutes = PORTFOLIO_PROJECTS.map((p) => ({
+  const portfolioRoutes = projects.map((p) => ({
     url: `${BASE_URL}/portfolio/${p.slug}`,
-    lastModified: new Date(),
+    lastModified: new Date(p.updatedAt),
     changeFrequency: 'monthly' as const,
     priority: 0.75,
   }));
 
-  const blogRoutes = BLOG_ARTICLES.map((b) => ({
+  const blogRoutes = blogs.map((b) => ({
     url: `${BASE_URL}/blog/${b.slug}`,
-    lastModified: new Date(),
+    lastModified: new Date(b.updatedAt),
     changeFrequency: 'monthly' as const,
     priority: 0.7,
   }));

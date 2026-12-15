@@ -36,34 +36,35 @@ const FILTER_TABS: {
     id: 'ecommerce',
     label: 'E-commerce',
     icon: ShoppingCart,
-    match: (p) => p.category === 'E-commerce / Food & Lifestyle',
+    match: (p) => p.category.toLowerCase().includes('e-commerce') || p.category.toLowerCase().includes('ecommerce'),
   },
   {
     id: 'live-streaming',
     label: 'Live Streaming',
     icon: PlayCircle,
-    match: (p) => p.category === 'Live Streaming Mobile Application',
+    match: (p) => p.category.toLowerCase().includes('live streaming'),
   },
   {
     id: 'voice-chat',
     label: 'Voice Chat',
     icon: Mic,
-    match: (p) => p.category === 'Voice Chat & Party Room Mobile Application',
+    match: (p) => p.category.toLowerCase().includes('voice chat'),
   },
   {
     id: 'real-estate',
     label: 'Real Estate',
     icon: Home,
-    match: (p) => p.category === 'Real Estate Website',
+    match: (p) => p.category.toLowerCase().includes('real estate'),
   },
   {
     id: 'mobile-apps',
     label: 'Mobile Apps',
     icon: Smartphone,
     match: (p) =>
-      p.category === 'Live Streaming Mobile Application' ||
-      p.category === 'Voice Chat & Party Room Mobile Application' ||
-      p.category === 'Mobile Application / Property Management',
+      p.linkType === 'google-play' ||
+      p.category.toLowerCase().includes('mobile') ||
+      p.category.toLowerCase().includes('live streaming') ||
+      p.category.toLowerCase().includes('voice chat'),
   },
 ];
 

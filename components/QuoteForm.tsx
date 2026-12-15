@@ -1,10 +1,9 @@
 'use client';
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   CheckCircle2,
   Loader2,
-  RefreshCw,
   ShieldCheck,
   Upload,
 } from 'lucide-react';
@@ -13,6 +12,10 @@ import {
   COUNTRY_OPTIONS,
   SERVICES,
 } from '@/lib/stackearn-data';
+import {
+  HumanVerificationField,
+  useHumanVerification,
+} from './HumanVerificationField';
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const ALLOWED_EXT_REGEX = /\.(pdf|doc|docx|zip|png|jpe?g)$/i;
@@ -22,6 +25,7 @@ interface QuoteFormProps {
   headingHighlight?: string;
   subtitle?: string;
   defaultService?: string;
+  leadSource?: string;
   compact?: boolean;
 }
 
@@ -30,6 +34,7 @@ export default function QuoteForm({
   headingHighlight = 'Quote',
   subtitle = "Ready to bring your project to life? Tell us what you need and we'll get back with a tailored proposal.",
   defaultService = '',
+  leadSource,
   compact = false,
 }: QuoteFormProps) {
   const [fullName, setFullName] = useState('');
@@ -40,11 +45,9 @@ export default function QuoteForm({
   const [country, setCountry] = useState('');
   const [requirements, setRequirements] = useState('');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [captchaInput, setCaptchaInput] = useState('');
 
-  const [captchaToken, setCaptchaToken] = useState('');
-  const [captchaImageUrl, setCaptchaImageUrl] = useState('');
-  const [captchaLoading, setCaptchaLoading] = useState(true);
+  const verification = useHumanVerification();
+  const serviceOptions = verification.dynamicServices ?? SERVICES.map((s) => s.title);
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -54,48 +57,6 @@ export default function QuoteForm({
   } | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const loadCaptcha = useCallback(async () => {
-    setCaptchaLoading(true);
-    try {
-      const res = await fetch('/api/captcha', { cache: 'no-store' });
-      if (!res.ok) throw new Error('Failed to load verification challenge');
-      const data = (await res.json()) as {
-        token: string;
-        imageUrl: string;
-      };
-      setCaptchaToken(data.token);
-      setCaptchaImageUrl(data.imageUrl);
-      setCaptchaInput('');
-    } catch {
-      setErrorMsg('Unable to initialize anti-spam verification. Please retry.');
-    } finally {
-      setCaptchaLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    fetch('/api/captcha', { cache: 'no-store' })
-      .then((res) => {
-        if (!res.ok) throw new Error('Failed to load verification challenge');
-        return res.json() as Promise<{ token: string; imageUrl: string }>;
-      })
-      .then((data) => {
-        if (cancelled) return;
-        setCaptchaToken(data.token);
-        setCaptchaImageUrl(data.imageUrl);
-        setCaptchaLoading(false);
-      })
-      .catch(() => {
-        if (cancelled) return;
-        setErrorMsg('Unable to initialize anti-spam verification. Please retry.');
-        setCaptchaLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setErrorMsg(null);
@@ -143,13 +104,24 @@ export default function QuoteForm({
       );
       return;
     }
-    if (!captchaInput.trim() || !captchaToken) {
-      setErrorMsg('Please enter the security verification code.');
+    const verifyErr = verification.validateBeforeSubmit();
+    if (verifyErr) {
+      setErrorMsg(verifyErr);
       return;
     }
 
     setSubmitting(true);
     try {
+      const searchParams = new URLSearchParams(window.location.search);
+      const pathName = window.location.pathname || '/';
+      const resolvedSource =
+        leadSource ||
+        (pathName.includes('contact')
+          ? 'contact-us'
+          : pathName.includes('website-development')
+            ? 'website-development'
+            : 'get-a-quote');
+
       const formData = new FormData();
       formData.append('fullName', fullName.trim());
       formData.append('phone', phone.trim());
@@ -158,13 +130,20 @@ export default function QuoteForm({
       formData.append('budget', budget);
       formData.append('country', country);
       formData.append('requirements', requirements.trim());
-      formData.append('captchaToken', captchaToken);
-      formData.append('captchaInput', captchaInput.trim());
+      formData.append('leadSource', resolvedSource);
+      formData.append('landingPageUrl', pathName);
+      formData.append('utmSource', searchParams.get('utm_source') || '');
+      formData.append('utmMedium', searchParams.get('utm_medium') || '');
+      formData.append('utmCampaign', searchParams.get('utm_campaign') || '');
+      formData.append('gclid', searchParams.get('gclid') || '');
+      formData.append('captchaToken', verification.captchaToken);
+      formData.append('captchaInput', verification.captchaInput.trim());
+      formData.append('turnstileToken', verification.turnstileToken);
       if (selectedFile) {
         formData.append('attachment', selectedFile);
       }
 
-      const res = await fetch('/api/enquiries', {
+      const res = await fetch('/api/v1/leads/public', {
         method: 'POST',
         body: formData,
       });
@@ -178,7 +157,7 @@ export default function QuoteForm({
 
       if (!res.ok || !payload.success || !payload.referenceId) {
         setErrorMsg(payload.error ?? 'Submission could not be verified.');
-        await loadCaptcha();
+        await verification.reset();
         return;
       }
 
@@ -188,7 +167,7 @@ export default function QuoteForm({
       });
     } catch {
       setErrorMsg('Network error submitting enquiry. Please try again.');
-      await loadCaptcha();
+      await verification.reset();
     } finally {
       setSubmitting(false);
     }
@@ -206,7 +185,7 @@ export default function QuoteForm({
     setSelectedFile(null);
     if (fileInputRef.current) fileInputRef.current.value = '';
     setErrorMsg(null);
-    void loadCaptcha();
+    void verification.reset();
   };
 
   const inputClassName =
@@ -346,13 +325,13 @@ export default function QuoteForm({
                 <option value="" className="bg-white text-[#4C6285]">
                   Select Service Required
                 </option>
-                {SERVICES.map((s) => (
+                {serviceOptions.map((title) => (
                   <option
-                    key={s.slug}
-                    value={s.title}
+                    key={title}
+                    value={title}
                     className="bg-white text-[#002060]"
                   >
-                    {s.title}
+                    {title}
                   </option>
                 ))}
               </select>
@@ -469,54 +448,8 @@ export default function QuoteForm({
             />
           </div>
 
-          {/* Row 6: Dynamic Server-Verified CAPTCHA */}
-          <div>
-            <label
-              htmlFor="quote-captcha"
-              className="mb-1.5 block text-xs font-semibold text-[#002060]"
-            >
-              Security Verification*
-            </label>
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-stretch">
-              <div className="relative flex-1">
-                <input
-                  id="quote-captcha"
-                  type="text"
-                  required
-                  autoComplete="off"
-                  maxLength={5}
-                  value={captchaInput}
-                  onChange={(e) => setCaptchaInput(e.target.value.toUpperCase())}
-                  placeholder="Enter Captcha code*"
-                  className="h-full w-full rounded-lg border border-[#D4E2F4] bg-[#F7FAFF] px-4 py-3 text-sm uppercase tracking-widest text-[#002060] placeholder:normal-case placeholder:tracking-normal placeholder:text-[#6E84A3] transition-colors focus:border-[#1274C0] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1274C0]"
-                />
-              </div>
-
-              <div className="flex items-center gap-2 shrink-0">
-                <div className="flex h-[46px] w-[134px] items-center justify-center overflow-hidden rounded-lg border border-[#1274C0]/40 bg-[#1274C0]">
-                  {captchaLoading || !captchaImageUrl ? (
-                    <Loader2 className="h-5 w-5 animate-spin text-white" />
-                  ) : (
-                    /* eslint-disable-next-line @next/next/no-img-element */
-                    <img
-                      src={captchaImageUrl}
-                      alt="Security verification code"
-                      className="h-full w-full object-cover select-none"
-                    />
-                  )}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => void loadCaptcha()}
-                  aria-label="Refresh verification code"
-                  title="Refresh verification code"
-                  className="flex h-[46px] w-[46px] items-center justify-center rounded-lg border border-[#D4E2F4] bg-[#F7FAFF] text-[#4C6285] transition-colors hover:border-[#1274C0] hover:text-[#002060]"
-                >
-                  <RefreshCw className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
-          </div>
+          {/* Row 6: Dynamic Server-Verified CAPTCHA or Turnstile */}
+          <HumanVerificationField idPrefix="quote" state={verification} />
 
           <div className="flex items-center gap-2 text-xs text-[#4C6285]">
             <ShieldCheck className="h-4 w-4 shrink-0 text-[#1274C0]" />

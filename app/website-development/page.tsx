@@ -24,6 +24,9 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import QuoteForm from '@/components/QuoteForm';
 import { COMPANY_INFO } from '@/lib/stackearn-data';
+import { getPublishedPageBySlug } from '@/lib/server/cms-public';
+
+export const dynamic = 'force-dynamic';
 
 const PAGE_URL = 'https://stackearn.com/website-development';
 const PAGE_TITLE =
@@ -31,45 +34,50 @@ const PAGE_TITLE =
 const PAGE_DESCRIPTION =
   'Get a professional business website starting at ₹9,950. Mobile responsive design, WhatsApp integration, enquiry forms and basic SEO. Contact StackEarn IT Solutions today.';
 
-export const metadata: Metadata = {
-  title: {
-    absolute: PAGE_TITLE,
-  },
-  description: PAGE_DESCRIPTION,
-  keywords: [
-    'Website Development Company',
-    'Website Development Company Jaipur',
-    'Business Website Development',
-    'Professional Website Developer',
-    'Affordable Website Design',
-    'Website Development Services India',
-    'Custom Website Development',
-  ],
-  alternates: {
-    canonical: '/website-development',
-  },
-  openGraph: {
-    title: PAGE_TITLE,
-    description: PAGE_DESCRIPTION,
-    url: '/website-development',
-    type: 'website',
-    siteName: COMPANY_INFO.name,
-    images: [
-      {
-        url: '/assets/aistudio/image_9bbb4f97.png',
-        width: 1376,
-        height: 768,
-        alt: 'Professional Website Development Company — StackEarn IT Solutions',
-      },
+export async function generateMetadata(): Promise<Metadata> {
+  const pageDoc = await getPublishedPageBySlug('website-development');
+  const title = pageDoc?.seoTitle || PAGE_TITLE;
+  const description = pageDoc?.metaDescription || PAGE_DESCRIPTION;
+  return {
+    title: {
+      absolute: title,
+    },
+    description,
+    keywords: [
+      'Website Development Company',
+      'Website Development Company Jaipur',
+      'Business Website Development',
+      'Professional Website Developer',
+      'Affordable Website Design',
+      'Website Development Services India',
+      'Custom Website Development',
     ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: PAGE_TITLE,
-    description: PAGE_DESCRIPTION,
-    images: ['/assets/aistudio/image_9bbb4f97.png'],
-  },
-};
+    alternates: {
+      canonical: pageDoc?.canonicalUrl || '/website-development',
+    },
+    openGraph: {
+      title,
+      description,
+      url: '/website-development',
+      type: 'website',
+      siteName: COMPANY_INFO.name,
+      images: [
+        {
+          url: pageDoc?.ogImageUrl || '/assets/aistudio/image_9bbb4f97.png',
+          width: 1376,
+          height: 768,
+          alt: 'Professional Website Development Company — StackEarn IT Solutions',
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [pageDoc?.ogImageUrl || '/assets/aistudio/image_9bbb4f97.png'],
+    },
+  };
+}
 
 const HERO_HIGHLIGHTS = [
   'Professional Website Design',
@@ -366,7 +374,8 @@ const WEBSITE_DEV_FAQS = [
   },
 ];
 
-export default function WebsiteDevelopmentLandingPage() {
+export default async function WebsiteDevelopmentLandingPage() {
+  const pageDoc = await getPublishedPageBySlug('website-development');
   const serviceJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Service',
@@ -467,30 +476,43 @@ export default function WebsiteDevelopmentLandingPage() {
             <div className="mt-7 grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
               <div className="flex flex-col gap-5 lg:col-span-7">
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#FF6C00]">
-                  Professional Website Development Services for Your Business
+                  {pageDoc?.heroBadge ||
+                    'Professional Website Development Services for Your Business'}
                 </p>
 
                 <h1 className="font-display text-[clamp(2rem,3.8vw,3.25rem)] font-extrabold leading-[1.13] tracking-tight text-[#002060] [text-wrap:balance]">
-                  Get Your Professional Business Website Starting at Just{' '}
-                  <span className="text-[#1274C0] tabular-nums">₹9,950!</span>
+                  {pageDoc?.heroHeadline ? (
+                    pageDoc.heroHeadline
+                  ) : (
+                    <>
+                      Get Your Professional Business Website Starting at Just{' '}
+                      <span className="text-[#1274C0] tabular-nums">₹9,950!</span>
+                    </>
+                  )}
                 </h1>
 
                 <div className="space-y-3 text-base leading-relaxed text-[#4C6285]">
-                  <p>
-                    Take your business online with a modern, professional and
-                    mobile-responsive website.
-                  </p>
-                  <p>
-                    At {COMPANY_INFO.name}, we help startups, entrepreneurs and
-                    established businesses build powerful websites that showcase
-                    their services, establish credibility and generate customer
-                    enquiries.
-                  </p>
-                  <p>
-                    Whether you need a business website, corporate website,
-                    portfolio website or e-commerce platform, our team delivers
-                    digital solutions tailored to your business requirements.
-                  </p>
+                  {pageDoc?.heroDescription ? (
+                    <p>{pageDoc.heroDescription}</p>
+                  ) : (
+                    <>
+                      <p>
+                        Take your business online with a modern, professional and
+                        mobile-responsive website.
+                      </p>
+                      <p>
+                        At {COMPANY_INFO.name}, we help startups, entrepreneurs and
+                        established businesses build powerful websites that showcase
+                        their services, establish credibility and generate customer
+                        enquiries.
+                      </p>
+                      <p>
+                        Whether you need a business website, corporate website,
+                        portfolio website or e-commerce platform, our team delivers
+                        digital solutions tailored to your business requirements.
+                      </p>
+                    </>
+                  )}
                 </div>
 
                 {/* Starting Package Feature Strip */}

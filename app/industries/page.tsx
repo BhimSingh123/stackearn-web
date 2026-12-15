@@ -13,7 +13,14 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import QuoteForm from '@/components/QuoteForm';
 import { COMPANY_INFO } from '@/lib/stackearn-data';
-import { INDUSTRIES, type IndustryIconName } from '@/lib/industries-data';
+import type { IndustryIconName } from '@/lib/industries-data';
+import {
+  getPublishedIndustries,
+  getPublishedPageBySlug,
+} from '@/lib/server/cms-public';
+import { mapIndustryRecordToItem } from '@/lib/server/public-mappers';
+
+export const dynamic = 'force-dynamic';
 
 const INDUSTRY_ICONS: Record<
   IndustryIconName,
@@ -26,31 +33,34 @@ const INDUSTRY_ICONS: Record<
   GraduationCap,
 };
 
-export const metadata: Metadata = {
-  title: 'Industries We Serve',
-  description:
-    'Explore tailored software, web platform, and mobile app solutions by StackEarn IT Solutions across Healthcare, E-commerce, Real Estate, Live Streaming, and Education.',
-  keywords: [
-    'StackEarn Industries',
-    'Healthcare Software Solutions',
-    'E-commerce Website Development',
-    'Real Estate Digital Platforms',
-    'Live Streaming App Development',
-    'Education LMS Development',
-  ],
-  alternates: {
-    canonical: '/industries',
-  },
-  openGraph: {
-    title: `Industries We Serve | ${COMPANY_INFO.name}`,
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getPublishedPageBySlug('industries');
+  return {
+    title: page?.seoTitle || 'Industries We Serve',
     description:
-      'Industry-focused engineering across Healthcare, E-commerce, Real Estate, Live Streaming, and Education.',
-    url: '/industries',
-    type: 'website',
-  },
-};
+      page?.metaDescription ||
+      'Explore tailored software, web platform, and mobile app solutions by StackEarn IT Solutions across Healthcare, E-commerce, Real Estate, Live Streaming, and Education.',
+    alternates: {
+      canonical: page?.canonicalUrl || '/industries',
+    },
+    openGraph: {
+      title: page?.seoTitle || `Industries We Serve | ${COMPANY_INFO.name}`,
+      description:
+        page?.metaDescription ||
+        'Industry-focused engineering across Healthcare, E-commerce, Real Estate, Live Streaming, and Education.',
+      url: '/industries',
+      type: 'website',
+    },
+  };
+}
 
-export default function IndustriesPage() {
+export default async function IndustriesPage() {
+  const [page, industryRecords] = await Promise.all([
+    getPublishedPageBySlug('industries'),
+    getPublishedIndustries(),
+  ]);
+  const industries = industryRecords.map(mapIndustryRecordToItem);
+
   const breadcrumbJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -79,7 +89,6 @@ export default function IndustriesPage() {
       <Navbar />
 
       <main className="flex-1">
-        {/* Hero Header */}
         <section className="atmospheric-bg border-b border-[#DCE7F5] py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-6">
             <nav
@@ -94,26 +103,28 @@ export default function IndustriesPage() {
             </nav>
 
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#FF6C00]">
-              {COMPANY_INFO.name} · Sector Expertise
+              {page?.heroBadge || `${COMPANY_INFO.name} · Sector Expertise`}
             </p>
             <h1 className="mt-3 max-w-3xl font-display text-[clamp(2rem,3.8vw,3.2rem)] font-extrabold leading-[1.15] tracking-tight text-[#002060] [text-wrap:balance]">
-              Digital Products Built Around Real{' '}
-              <span className="text-[#1274C0]">Industry Workflows</span>
+              {page?.heroHeadline || (
+                <>
+                  Digital Products Built Around Real{' '}
+                  <span className="text-[#1274C0]">Industry Workflows</span>
+                </>
+              )}
             </h1>
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#4C6285]">
-              {COMPANY_INFO.positioning} Explore how StackEarn IT Solutions adapts
-              web platforms, mobile apps, CRM workflows, and automation across five
-              focused industries.
+              {page?.heroDescription ||
+                `${COMPANY_INFO.positioning} Explore how StackEarn IT Solutions adapts web platforms, mobile apps, CRM workflows, and automation across focused industries.`}
             </p>
           </div>
         </section>
 
-        {/* Five Industry Cards */}
         <section className="border-b border-[#DCE7F5] bg-white py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-6">
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-              {INDUSTRIES.map((industry) => {
-                const Icon = INDUSTRY_ICONS[industry.iconName];
+              {industries.map((industry) => {
+                const Icon = INDUSTRY_ICONS[industry.iconName] || Building2;
                 return (
                   <article
                     key={industry.slug}
@@ -198,7 +209,6 @@ export default function IndustriesPage() {
           </div>
         </section>
 
-        {/* Quote Section */}
         <section
           id="quote-section"
           className="atmospheric-quote-bg border-b border-[#DCE7F5] py-20"

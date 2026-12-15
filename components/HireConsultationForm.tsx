@@ -1,13 +1,16 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   CheckCircle2,
   Loader2,
-  RefreshCw,
   ShieldCheck,
 } from 'lucide-react';
 import { BUDGET_OPTIONS, SERVICES } from '@/lib/stackearn-data';
+import {
+  HumanVerificationField,
+  useHumanVerification,
+} from './HumanVerificationField';
 
 const PREFERRED_CONTACT_OPTIONS = [
   'Email',
@@ -25,11 +28,9 @@ export default function HireConsultationForm() {
   const [budget, setBudget] = useState('');
   const [preferredContact, setPreferredContact] = useState('Email');
   const [requirements, setRequirements] = useState('');
-  const [captchaInput, setCaptchaInput] = useState('');
 
-  const [captchaToken, setCaptchaToken] = useState('');
-  const [captchaImageUrl, setCaptchaImageUrl] = useState('');
-  const [captchaLoading, setCaptchaLoading] = useState(true);
+  const verification = useHumanVerification();
+  const serviceOptions = verification.dynamicServices ?? SERVICES.map((s) => s.title);
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -37,48 +38,6 @@ export default function HireConsultationForm() {
     referenceId: string;
     submittedAt: string;
   } | null>(null);
-
-  const loadCaptcha = useCallback(async () => {
-    setCaptchaLoading(true);
-    try {
-      const res = await fetch('/api/captcha', { cache: 'no-store' });
-      if (!res.ok) throw new Error('Failed to load verification challenge');
-      const data = (await res.json()) as {
-        token: string;
-        imageUrl: string;
-      };
-      setCaptchaToken(data.token);
-      setCaptchaImageUrl(data.imageUrl);
-      setCaptchaInput('');
-    } catch {
-      setErrorMsg('Unable to initialize anti-spam verification. Please retry.');
-    } finally {
-      setCaptchaLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    fetch('/api/captcha', { cache: 'no-store' })
-      .then((res) => {
-        if (!res.ok) throw new Error('Failed to load verification challenge');
-        return res.json() as Promise<{ token: string; imageUrl: string }>;
-      })
-      .then((data) => {
-        if (cancelled) return;
-        setCaptchaToken(data.token);
-        setCaptchaImageUrl(data.imageUrl);
-        setCaptchaLoading(false);
-      })
-      .catch(() => {
-        if (cancelled) return;
-        setErrorMsg('Unable to initialize anti-spam verification. Please retry.');
-        setCaptchaLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -106,15 +65,23 @@ export default function HireConsultationForm() {
       );
       return;
     }
-    if (!captchaInput.trim() || !captchaToken) {
-      setErrorMsg('Please enter the security verification code.');
+    const verifyErr = verification.validateBeforeSubmit();
+    if (verifyErr) {
+      setErrorMsg(verifyErr);
       return;
     }
 
     setSubmitting(true);
     try {
+      const searchParams = new URLSearchParams(window.location.search);
       const formData = new FormData();
       formData.append('submissionType', 'hire-consultation');
+      formData.append('leadSource', 'hire-stackearn');
+      formData.append('landingPageUrl', window.location.pathname || '/hire-me');
+      formData.append('utmSource', searchParams.get('utm_source') || '');
+      formData.append('utmMedium', searchParams.get('utm_medium') || '');
+      formData.append('utmCampaign', searchParams.get('utm_campaign') || '');
+      formData.append('gclid', searchParams.get('gclid') || '');
       formData.append('fullName', fullName.trim());
       formData.append('companyName', companyName.trim());
       formData.append('email', email.trim());
@@ -123,10 +90,11 @@ export default function HireConsultationForm() {
       formData.append('budget', budget || 'To be confirmed after scope analysis');
       formData.append('preferredContact', preferredContact);
       formData.append('requirements', requirements.trim());
-      formData.append('captchaToken', captchaToken);
-      formData.append('captchaInput', captchaInput.trim());
+      formData.append('captchaToken', verification.captchaToken);
+      formData.append('captchaInput', verification.captchaInput.trim());
+      formData.append('turnstileToken', verification.turnstileToken);
 
-      const res = await fetch('/api/enquiries', {
+      const res = await fetch('/api/v1/leads/public', {
         method: 'POST',
         body: formData,
       });
@@ -140,7 +108,7 @@ export default function HireConsultationForm() {
 
       if (!res.ok || !payload.success || !payload.referenceId) {
         setErrorMsg(payload.error ?? 'Consultation request could not be verified.');
-        await loadCaptcha();
+        await verification.reset();
         return;
       }
 
@@ -152,7 +120,7 @@ export default function HireConsultationForm() {
       setErrorMsg(
         'Network error submitting your request. Please try again or email sales@stackearn.com.'
       );
-      await loadCaptcha();
+      await verification.reset();
     } finally {
       setSubmitting(false);
     }
@@ -169,7 +137,7 @@ export default function HireConsultationForm() {
     setPreferredContact('Email');
     setRequirements('');
     setErrorMsg(null);
-    void loadCaptcha();
+    void verification.reset();
   };
 
   const inputClassName =
@@ -317,13 +285,13 @@ export default function HireConsultationForm() {
                 <option value="" className="bg-white text-[#4C6285]">
                   Select Service Required
                 </option>
-                {SERVICES.map((s) => (
+                {serviceOptions.map((title) => (
                   <option
-                    key={s.slug}
-                    value={s.title}
+                    key={title}
+                    value={title}
                     className="bg-white text-[#002060]"
                   >
-                    {s.title}
+                    {title}
                   </option>
                 ))}
               </select>
@@ -401,52 +369,7 @@ export default function HireConsultationForm() {
             />
           </div>
 
-          <div>
-            <label
-              htmlFor="hire-captcha"
-              className="mb-1.5 block text-xs font-semibold text-[#002060]"
-            >
-              Security Verification*
-            </label>
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-stretch">
-              <div className="relative flex-1">
-                <input
-                  id="hire-captcha"
-                  type="text"
-                  required
-                  autoComplete="off"
-                  maxLength={5}
-                  value={captchaInput}
-                  onChange={(e) => setCaptchaInput(e.target.value.toUpperCase())}
-                  placeholder="Enter Captcha code*"
-                  className="h-full w-full rounded-lg border border-[#D4E2F4] bg-[#F7FAFF] px-4 py-3 text-sm uppercase tracking-widest text-[#002060] placeholder:normal-case placeholder:tracking-normal placeholder:text-[#6E84A3] transition-colors focus:border-[#1274C0] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1274C0]"
-                />
-              </div>
-
-              <div className="flex items-center gap-2 shrink-0">
-                <div className="flex h-[46px] w-[134px] items-center justify-center overflow-hidden rounded-lg border border-[#1274C0]/40 bg-[#1274C0]">
-                  {captchaLoading || !captchaImageUrl ? (
-                    <Loader2 className="h-5 w-5 animate-spin text-white" />
-                  ) : (
-                    /* eslint-disable-next-line @next/next/no-img-element */
-                    <img
-                      src={captchaImageUrl}
-                      alt="Security verification code"
-                      className="h-full w-full object-cover select-none"
-                    />
-                  )}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => void loadCaptcha()}
-                  aria-label="Refresh verification code"
-                  className="flex h-[46px] w-[46px] items-center justify-center rounded-lg border border-[#D4E2F4] bg-[#F7FAFF] text-[#4C6285] transition-colors hover:border-[#1274C0] hover:text-[#002060]"
-                >
-                  <RefreshCw className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
-          </div>
+          <HumanVerificationField idPrefix="hire" state={verification} />
 
           <div className="flex items-center gap-2 text-xs text-[#4C6285]">
             <ShieldCheck className="h-4 w-4 shrink-0 text-[#1274C0]" />

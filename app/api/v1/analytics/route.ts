@@ -1,0 +1,141 @@
+import { NextRequest } from 'next/server';
+import { requirePermission } from '@/lib/server/auth';
+import { apiError, apiOk } from '@/lib/server/api-helpers';
+import { readDb } from '@/lib/server/db';
+
+export async function GET(req: NextRequest) {
+  const auth = await requirePermission(req, 'analytics:view');
+  if (!auth.ok) return apiError(auth.error, auth.status);
+
+  const sp = req.nextUrl.searchParams;
+  const range = sp.get('range') || '30d';
+  const now = Date.now();
+  let fromMs = now - 30 * 86400000;
+  let toMs = now;
+
+  if (range === 'today') {
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+    fromMs = startOfToday.getTime();
+  } else if (range === '7d') {
+    fromMs = now - 7 * 86400000;
+  } else if (range === '90d') {
+    fromMs = now - 90 * 86400000;
+  } else if (range === 'custom') {
+    const f = sp.get('from') ? new Date(sp.get('from')!).getTime() : fromMs;
+    const t = sp.get('to') ? new Date(sp.get('to')!).getTime() + 86400000 : now;
+    if (!Number.isNaN(f)) fromMs = f;
+    if (!Number.isNaN(t)) toMs = t;
+  }
+
+  const db = await readDb();
+  const leadsInRange = db.leads.filter((l) => {
+    const t = new Date(l.submittedAt).getTime();
+    return t >= fromMs && t <= toMs;
+  });
+
+  const eventsInRange = db.analyticsEvents.filter((ev) => {
+    const t = new Date(ev.createdAt).getTime();
+    return t >= fromMs && t <= toMs;
+  });
+
+  const pageViewEvents = eventsInRange.filter((e) => e.eventType === 'page_view');
+  const whatsappClicks = eventsInRange.filter((e) => e.eventType === 'whatsapp_click').length;
+
+  const newLeads = leadsInRange.filter((l) => l.status === 'New').length;
+  const qualifiedLeads = leadsInRange.filter((l) =>
+    ['Qualified', 'Proposal Sent', 'Negotiation'].includes(l.status)
+  ).length;
+  const convertedLeads = leadsInRange.filter((l) => l.status === 'Won').length;
+  const conversionRate =
+    leadsInRange.length > 0
+      ? Number(((convertedLeads / leadsInRange.length) * 100).toFixed(1))
+      : 0;
+
+  // Daily series over the selected window (up to 14 buckets for clean chart rendering)
+  const dayCount = Math.min(30, Math.max(7, Math.ceil((toMs - fromMs) / 86400000)));
+  const dailySeries: Array<{
+    date: string;
+    label: string;
+    enquiries: number;
+    converted: number;
+    pageViews: number;
+  }> = [];
+
+  for (let i = dayCount - 1; i >= 0; i--) {
+    const d = new Date(toMs - i * 86400000);
+    const key = d.toISOString().slice(0, 10);
+    const label = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    const dayLeads = leadsInRange.filter((l) => l.submittedAt.startsWith(key));
+    const dayViews = pageViewEvents.filter((e) => e.createdAt.startsWith(key));
+    dailySeries.push({
+      date: key,
+      label,
+      enquiries: dayLeads.length,
+      converted: dayLeads.filter((l) => l.status === 'Won').length,
+      pageViews: dayViews.length,
+    });
+  }
+
+  // Enquiries by service
+  const serviceMap = new Map<string, number>();
+  for (const lead of leadsInRange) {
+    const name = lead.serviceRequired || 'Other Services';
+    serviceMap.set(name, (serviceMap.get(name) || 0) + 1);
+  }
+  const enquiriesByService = Array.from(serviceMap.entries())
+    .map(([name, count]) => ({
+      name,
+      count,
+      percentage:
+        leadsInRange.length > 0
+          ? Math.round((count / leadsInRange.length) * 100)
+          : 0,
+    }))
+    .sort((a, b) => b.count - a.count);
+
+  // Popular pages & traffic sources from real events
+  const pageMap = new Map<string, number>();
+  const sourceMap = new Map<string, number>();
+  for (const ev of pageViewEvents) {
+    pageMap.set(ev.path, (pageMap.get(ev.path) || 0) + 1);
+    const src = ev.utmSource || ev.source || 'Direct';
+    sourceMap.set(src, (sourceMap.get(src) || 0) + 1);
+  }
+
+  const popularPages = Array.from(pageMap.entries())
+    .map(([path, views]) => ({ path, views }))
+    .sort((a, b) => b.views - a.views)
+    .slice(0, 8);
+
+  const trafficSources = Array.from(sourceMap.entries())
+    .map(([source, count]) => ({ source, count }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 8);
+
+  return apiOk({
+    range,
+    kpis: {
+      totalEnquiries: leadsInRange.length,
+      allTimeEnquiries: db.leads.length,
+      newEnquiries: newLeads,
+      qualifiedLeads,
+      convertedLeads,
+      conversionRate,
+      totalProjects: db.projects.length,
+      publishedProjects: db.projects.filter((p) => p.status === 'published').length,
+      totalBlogPosts: db.blogs.length,
+      publishedBlogs: db.blogs.filter((b) => b.status === 'published').length,
+      publishedPages: db.pages.filter((p) => p.status === 'published').length,
+      totalServices: db.services.filter((s) => s.status === 'published').length,
+      pageViews: pageViewEvents.length,
+      whatsappClicks,
+      externalGaConfigured: Boolean(db.seoSettings.googleAnalyticsId),
+    },
+    dailySeries,
+    enquiriesByService,
+    popularPages,
+    trafficSources,
+    recentEnquiries: db.leads.slice(0, 6),
+  });
+}

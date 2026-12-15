@@ -6,23 +6,41 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import PortfolioGridClient from '@/components/PortfolioGridClient';
 import QuoteForm from '@/components/QuoteForm';
-import { COMPANY_INFO, PORTFOLIO_PROJECTS } from '@/lib/stackearn-data';
+import { COMPANY_INFO } from '@/lib/stackearn-data';
+import {
+  getPublishedPageBySlug,
+  getPublishedProjects,
+} from '@/lib/server/cms-public';
+import { mapProjectRecordToPortfolio } from '@/lib/server/public-mappers';
 
-export const metadata: Metadata = {
-  title: 'Portfolio',
-  description:
-    'Explore real StackEarn IT Solutions projects: Tirthankara e-commerce, Beego Live, Bindash Voice / Bindas Family Agency, Rihanta Estates, Jeeva Estates, and Property & Visitor Management.',
-  alternates: {
-    canonical: '/portfolio',
-  },
-  openGraph: {
-    title: `Portfolio | ${COMPANY_INFO.name}`,
+export const dynamic = 'force-dynamic';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getPublishedPageBySlug('portfolio');
+  return {
+    title: page?.seoTitle || 'Portfolio',
     description:
-      'Real websites and mobile applications delivered by StackEarn IT Solutions across e-commerce, live streaming, voice rooms, and real estate.',
-  },
-};
+      page?.metaDescription ||
+      'Explore real StackEarn IT Solutions projects: Tirthankara e-commerce, Beego Live, Bindash Voice / Bindas Family Agency, Rihanta Estates, Jeeva Estates, and Property & Visitor Management.',
+    alternates: {
+      canonical: page?.canonicalUrl || '/portfolio',
+    },
+    openGraph: {
+      title: page?.seoTitle || `Portfolio | ${COMPANY_INFO.name}`,
+      description:
+        page?.metaDescription ||
+        'Real websites and mobile applications delivered by StackEarn IT Solutions across e-commerce, live streaming, voice rooms, and real estate.',
+    },
+  };
+}
 
-export default function PortfolioPage() {
+export default async function PortfolioPage() {
+  const [page, projectRecords] = await Promise.all([
+    getPublishedPageBySlug('portfolio'),
+    getPublishedProjects(),
+  ]);
+  const projects = projectRecords.map(mapProjectRecordToPortfolio);
+
   const breadcrumbJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -62,7 +80,7 @@ export default function PortfolioPage() {
             <div className="lg:col-span-6">
               <div className="flex items-center gap-3">
                 <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#FF6C00]">
-                  Portfolio &amp; Case Studies
+                  {page?.heroBadge || 'Portfolio & Case Studies'}
                 </p>
                 <span
                   aria-hidden="true"
@@ -71,15 +89,18 @@ export default function PortfolioPage() {
               </div>
 
               <h1 className="mt-3 font-display text-[clamp(2.1rem,3.8vw,3.25rem)] font-extrabold leading-[1.12] tracking-tight text-[#002060] [text-wrap:balance]">
-                Real Websites &amp;
-                <br />
-                <span className="text-[#1274C0]">Mobile Applications</span>
+                {page?.heroHeadline || (
+                  <>
+                    Real Websites &amp;
+                    <br />
+                    <span className="text-[#1274C0]">Mobile Applications</span>
+                  </>
+                )}
               </h1>
 
               <p className="mt-4 max-w-xl text-base leading-relaxed text-[#385073]">
-                Explore verified websites and Google Play mobile applications
-                associated with {COMPANY_INFO.name} across e-commerce, live
-                streaming, voice party rooms, and real estate.
+                {page?.heroDescription ||
+                  `Explore verified websites and Google Play mobile applications associated with ${COMPANY_INFO.name} across e-commerce, live streaming, voice party rooms, and real estate.`}
               </p>
             </div>
 
@@ -104,7 +125,7 @@ export default function PortfolioPage() {
         {/* 2. Category Filters & 3-Column Portfolio Grid */}
         <section className="border-b border-[#DCE7F5] bg-white py-12 lg:py-16">
           <div className="mx-auto max-w-7xl px-6">
-            <PortfolioGridClient projects={PORTFOLIO_PROJECTS} />
+            <PortfolioGridClient projects={projects} />
 
             {/* Dark Navy-to-Blue Bottom CTA Banner */}
             <div className="mt-14 flex flex-col items-start justify-between gap-6 rounded-2xl bg-gradient-to-r from-[#002060] via-[#0B3C8D] to-[#1274C0] p-6 text-white shadow-[0_20px_48px_rgba(0,32,96,0.2)] sm:p-8 lg:flex-row lg:items-center">

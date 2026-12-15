@@ -6,14 +6,6 @@ import { ArrowRight, Search } from 'lucide-react';
 import type { ComputedBlogArticle } from '@/lib/stackearn-data';
 import { BlogArticleVisual } from './ProjectVisual';
 
-const BLOG_CATEGORIES = [
-  'All Articles',
-  'Website & SEO',
-  'Mobile & Flutter',
-  'Software & CRM',
-  'Project Spotlights',
-] as const;
-
 const ITEMS_PER_PAGE = 6;
 
 export default function BlogExplorerClient({
@@ -21,8 +13,14 @@ export default function BlogExplorerClient({
 }: {
   articles: ComputedBlogArticle[];
 }) {
-  const [category, setCategory] =
-    useState<(typeof BLOG_CATEGORIES)[number]>('All Articles');
+  const categories = useMemo(() => {
+    const unique = Array.from(
+      new Set(articles.map((a) => a.category).filter(Boolean))
+    );
+    return ['All Articles', ...unique];
+  }, [articles]);
+
+  const [category, setCategory] = useState<string>('All Articles');
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
 
@@ -52,7 +50,7 @@ export default function BlogExplorerClient({
     safePage * ITEMS_PER_PAGE
   );
 
-  const handleCategoryChange = (cat: (typeof BLOG_CATEGORIES)[number]) => {
+  const handleCategoryChange = (cat: string) => {
     setCategory(cat);
     setPage(1);
   };
@@ -137,7 +135,7 @@ export default function BlogExplorerClient({
           aria-label="Filter articles by category"
           className="inline-flex flex-wrap gap-1.5 rounded-xl border border-[#DCE7F5] bg-white p-1.5 shadow-[0_6px_18px_rgba(0,32,96,0.04)]"
         >
-          {BLOG_CATEGORIES.map((cat) => {
+          {categories.map((cat) => {
             const active = category === cat;
             return (
               <button

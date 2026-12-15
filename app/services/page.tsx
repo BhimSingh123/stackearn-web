@@ -5,21 +5,33 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import ServiceCard from '@/components/ServiceCard';
 import QuoteForm from '@/components/QuoteForm';
-import { COMPANY_INFO, SERVICES } from '@/lib/stackearn-data';
+import { COMPANY_INFO } from '@/lib/stackearn-data';
+import {
+  getPublishedPageBySlug,
+  getPublishedServices,
+} from '@/lib/server/cms-public';
+import { mapServiceRecordToItem } from '@/lib/server/public-mappers';
 
-export const metadata: Metadata = {
-  title: 'Services',
-  description:
-    'Explore all 11 StackEarn IT Solutions services: Website Development, Mobile Apps, Custom Software, CRM & ERP, E-commerce, UI/UX Design, SEO & Digital Marketing, Meta Ads Management, IT Consulting, Cloud & Backend Solutions, and AI Development & Automation.',
-  alternates: {
-    canonical: '/services',
-  },
-  openGraph: {
-    title: 'Services | StackEarn IT Solutions',
+export const dynamic = 'force-dynamic';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getPublishedPageBySlug('services');
+  return {
+    title: page?.seoTitle || 'Services',
     description:
-      'End-to-end software development, mobile applications, CRM/ERP systems, e-commerce platforms, SEO, Meta Ads, cloud consulting, and AI automation from StackEarn IT Solutions.',
-  },
-};
+      page?.metaDescription ||
+      'Explore all StackEarn IT Solutions services: Website Development, Mobile Apps, Custom Software, CRM & ERP, E-commerce, UI/UX Design, SEO & Digital Marketing, Meta Ads Management, IT Consulting, Cloud & Backend Solutions, and AI Development & Automation.',
+    alternates: {
+      canonical: page?.canonicalUrl || '/services',
+    },
+    openGraph: {
+      title: page?.seoTitle || 'Services | StackEarn IT Solutions',
+      description:
+        page?.metaDescription ||
+        'End-to-end software development, mobile applications, CRM/ERP systems, e-commerce platforms, SEO, Meta Ads, cloud consulting, and AI automation from StackEarn IT Solutions.',
+    },
+  };
+}
 
 const ENGAGEMENT_MODELS = [
   {
@@ -54,7 +66,13 @@ const ENGAGEMENT_MODELS = [
   },
 ];
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const [page, serviceRecords] = await Promise.all([
+    getPublishedPageBySlug('services'),
+    getPublishedServices(),
+  ]);
+  const services = serviceRecords.map(mapServiceRecordToItem);
+
   const breadcrumbJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -83,36 +101,37 @@ export default function ServicesPage() {
       <Navbar />
 
       <main className="flex-1">
-        {/* Header */}
         <section className="atmospheric-bg border-b border-[#DCE7F5] py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-6">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#FF6C00]">
-              {COMPANY_INFO.name} · Capabilities
+              {page?.heroBadge || `${COMPANY_INFO.name} · Capabilities`}
             </p>
             <h1 className="mt-3 max-w-3xl font-display text-[clamp(2rem,3.6vw,3.1rem)] font-extrabold leading-[1.15] tracking-tight text-[#002060] [text-wrap:balance]">
-              Full-Cycle <span className="text-[#1274C0]">IT &amp; Software</span>{' '}
-              Services Built for Modern Businesses
+              {page?.heroHeadline || (
+                <>
+                  Full-Cycle{' '}
+                  <span className="text-[#1274C0]">IT &amp; Software</span>{' '}
+                  Services Built for Modern Businesses
+                </>
+              )}
             </h1>
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#4C6285]">
-              {COMPANY_INFO.positioning} Explore our {SERVICES.length} core
-              service disciplines across web, mobile, custom software, AI
-              automation, digital growth, and cloud infrastructure.
+              {page?.heroDescription ||
+                `${COMPANY_INFO.positioning} Explore our ${services.length} core service disciplines across web, mobile, custom software, AI automation, digital growth, and cloud infrastructure.`}
             </p>
           </div>
         </section>
 
-        {/* All Services Grid */}
         <section className="border-b border-[#DCE7F5] bg-white py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-6">
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {SERVICES.map((service) => (
+              {services.map((service) => (
                 <ServiceCard key={service.slug} service={service} />
               ))}
             </div>
           </div>
         </section>
 
-        {/* Engagement Models */}
         <section className="atmospheric-bg border-b border-[#DCE7F5] py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-6">
             <div className="max-w-2xl">
@@ -165,7 +184,6 @@ export default function ServicesPage() {
           </div>
         </section>
 
-        {/* Quote Section */}
         <section
           id="quote-section"
           className="atmospheric-quote-bg border-b border-[#DCE7F5] py-20"
