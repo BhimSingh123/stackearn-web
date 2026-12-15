@@ -11,6 +11,7 @@ import {
   HeartPulse,
   Menu,
   Radio,
+  Send,
   ShoppingBag,
   X,
 } from 'lucide-react';
@@ -72,29 +73,41 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-[#1B2B43] bg-[#050816]/92 backdrop-blur-md">
+    <header className="sticky top-0 z-50 w-full border-b border-[#DCE7F5] bg-white/95 backdrop-blur-md shadow-[0_2px_18px_rgba(0,32,96,0.04)]">
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-6">
-        {/* Approved StackEarn Logo */}
-        <Link
-          href="/"
-          className="flex items-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00C8F0] rounded-md"
-          aria-label="StackEarn IT Solutions Home"
-        >
-          <BrandLogo variant="header" />
-        </Link>
+        {/* Original StackEarn Logo on Light Surface + Subtle Divider */}
+        <div className="flex items-center gap-5 shrink-0">
+          <Link
+            href="/"
+            className="flex items-center shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1274C0]"
+            aria-label="StackEarn IT Solutions Home"
+          >
+            <BrandLogo variant="header" surface="light" />
+          </Link>
+          <span
+            aria-hidden="true"
+            className="hidden h-7 w-px bg-[#DCE7F5] xl:block"
+          />
+        </div>
 
         {/* Desktop Navigation */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden lg:flex items-center gap-3.5 xl:gap-4.5 text-[13px] xl:text-sm font-semibold text-[#AAB8CC]"
+          className="hidden lg:flex items-center gap-4 xl:gap-5 text-[13px] xl:text-sm font-semibold text-[#002060]"
         >
           <Link
             href="/"
-            className={`whitespace-nowrap shrink-0 transition-colors duration-150 hover:text-[#00C8F0] ${
-              isActive('/') ? 'text-[#00C8F0]' : ''
+            className={`relative py-2 whitespace-nowrap shrink-0 transition-colors duration-150 hover:text-[#1274C0] ${
+              isActive('/') ? 'text-[#1274C0] font-bold' : ''
             }`}
           >
-            Home
+            <span>Home</span>
+            {isActive('/') && (
+              <span
+                aria-hidden="true"
+                className="absolute bottom-0 left-0 right-0 h-[2.5px] rounded-full bg-[#FF6C00]"
+              />
+            )}
           </Link>
 
           {/* Services Dropdown (11 Services) */}
@@ -115,46 +128,58 @@ export default function Navbar() {
               }}
               aria-expanded={servicesOpen}
               aria-haspopup="true"
-              className={`inline-flex items-center gap-1 whitespace-nowrap shrink-0 py-2 transition-colors duration-150 hover:text-[#00C8F0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00C8F0] rounded ${
-                isActive('/services') ? 'text-[#00C8F0]' : ''
+              className={`relative inline-flex items-center gap-1 whitespace-nowrap shrink-0 py-2 transition-colors duration-150 hover:text-[#1274C0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1274C0] rounded ${
+                isActive('/services') || isActive('/website-development')
+                  ? 'text-[#1274C0] font-bold'
+                  : ''
               }`}
             >
               <span>Services</span>
               <ChevronDown
                 className={`h-3.5 w-3.5 transition-transform duration-150 ${
-                  servicesOpen ? 'rotate-180 text-[#00C8F0]' : ''
+                  servicesOpen ? 'rotate-180 text-[#FF6C00]' : ''
                 }`}
               />
+              {(isActive('/services') || isActive('/website-development')) && (
+                <span
+                  aria-hidden="true"
+                  className="absolute bottom-0 left-0 right-0 h-[2.5px] rounded-full bg-[#FF6C00]"
+                />
+              )}
             </button>
 
             {servicesOpen && (
-              <div className="absolute left-1/2 top-full w-[620px] -translate-x-1/2 pt-2">
-                <div className="glass-card-elevated rounded-xl p-4">
+              <div className="absolute left-1/2 top-full w-[640px] -translate-x-1/2 pt-2">
+                <div className="glass-card-elevated rounded-2xl p-4">
                   <div className="grid grid-cols-2 gap-1.5">
                     {SERVICES.map((service) => (
                       <Link
                         key={service.slug}
                         href={`/services/${service.slug}`}
                         onClick={() => setServicesOpen(false)}
-                        className="group rounded-lg px-3.5 py-2.5 transition-colors hover:bg-[#080E20] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00C8F0]"
+                        className="group rounded-xl px-3.5 py-2.5 transition-colors hover:bg-[#EFF6FE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1274C0]"
                       >
-                        <div className="text-sm font-semibold text-white group-hover:text-[#00C8F0] transition-colors">
+                        <div className="text-sm font-bold text-[#002060] group-hover:text-[#1274C0] transition-colors">
                           {service.title}
                         </div>
-                        <div className="mt-0.5 line-clamp-1 text-xs text-[#AAB8CC]">
+                        <div className="mt-0.5 line-clamp-1 text-xs text-[#4C6285]">
                           {service.tagline}
                         </div>
                       </Link>
                     ))}
                   </div>
-                  <div className="mt-3 flex items-center justify-between border-t border-[#1B2B43] pt-3 px-2">
-                    <span className="text-xs text-[#AAB8CC]">
-                      Full-cycle web, mobile, software, AI &amp; digital growth
-                    </span>
+                  <div className="mt-3 flex items-center justify-between border-t border-[#E1EBF7] pt-3 px-2">
+                    <Link
+                      href="/website-development"
+                      onClick={() => setServicesOpen(false)}
+                      className="text-xs font-bold text-[#FF6C00] hover:underline"
+                    >
+                      Business Websites Starting at ₹9,950* →
+                    </Link>
                     <Link
                       href="/services"
                       onClick={() => setServicesOpen(false)}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#00C8F0] hover:text-white transition-colors"
+                      className="inline-flex items-center gap-1 text-xs font-bold text-[#1274C0] hover:text-[#002060] transition-colors"
                     >
                       <span>View All {SERVICES.length} Services</span>
                       <ArrowRight className="h-3.5 w-3.5" />
@@ -183,21 +208,27 @@ export default function Navbar() {
               }}
               aria-expanded={industriesOpen}
               aria-haspopup="true"
-              className={`inline-flex items-center gap-1 whitespace-nowrap shrink-0 py-2 transition-colors duration-150 hover:text-[#00C8F0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00C8F0] rounded ${
-                isActive('/industries') ? 'text-[#00C8F0]' : ''
+              className={`relative inline-flex items-center gap-1 whitespace-nowrap shrink-0 py-2 transition-colors duration-150 hover:text-[#1274C0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1274C0] rounded ${
+                isActive('/industries') ? 'text-[#1274C0] font-bold' : ''
               }`}
             >
               <span>Industries</span>
               <ChevronDown
                 className={`h-3.5 w-3.5 transition-transform duration-150 ${
-                  industriesOpen ? 'rotate-180 text-[#00C8F0]' : ''
+                  industriesOpen ? 'rotate-180 text-[#FF6C00]' : ''
                 }`}
               />
+              {isActive('/industries') && (
+                <span
+                  aria-hidden="true"
+                  className="absolute bottom-0 left-0 right-0 h-[2.5px] rounded-full bg-[#FF6C00]"
+                />
+              )}
             </button>
 
             {industriesOpen && (
               <div className="absolute left-1/2 top-full w-[580px] -translate-x-1/2 pt-2">
-                <div className="glass-card-elevated rounded-xl p-4">
+                <div className="glass-card-elevated rounded-2xl p-4">
                   <div className="grid grid-cols-1 gap-1.5">
                     {INDUSTRIES.map((industry) => {
                       const Icon = INDUSTRY_ICONS[industry.iconName];
@@ -206,28 +237,28 @@ export default function Navbar() {
                           key={industry.slug}
                           href={`/industries/${industry.slug}`}
                           onClick={() => setIndustriesOpen(false)}
-                          className="group flex items-start justify-between gap-4 rounded-lg px-3.5 py-2.5 transition-colors hover:bg-[#080E20] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00C8F0]"
+                          className="group flex items-start justify-between gap-4 rounded-xl px-3.5 py-2.5 transition-colors hover:bg-[#EFF6FE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1274C0]"
                         >
                           <div className="flex items-start gap-3">
                             <span
-                              className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-white ${
+                              className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
                                 industry.accentVariant === 'cyan'
-                                  ? 'service-tile-cyan'
-                                  : 'service-tile-blue'
+                                  ? 'bg-[#FFF1E6] text-[#FF6C00]'
+                                  : 'bg-[#E9F3FE] text-[#1274C0]'
                               }`}
                             >
                               <Icon className="h-4 w-4" />
                             </span>
                             <div>
-                              <div className="text-sm font-semibold text-white transition-colors group-hover:text-[#00C8F0]">
+                              <div className="text-sm font-bold text-[#002060] transition-colors group-hover:text-[#1274C0]">
                                 {industry.name}
                               </div>
-                              <div className="mt-0.5 line-clamp-1 text-xs text-[#AAB8CC]">
+                              <div className="mt-0.5 line-clamp-1 text-xs text-[#4C6285]">
                                 {industry.shortDescription}
                               </div>
                             </div>
                           </div>
-                          <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#00C8F0] whitespace-nowrap shrink-0 group-hover:text-white">
+                          <span className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-[#1274C0] whitespace-nowrap shrink-0 group-hover:text-[#FF6C00]">
                             <span>View Details</span>
                             <ArrowRight className="h-3.5 w-3.5" />
                           </span>
@@ -235,14 +266,14 @@ export default function Navbar() {
                       );
                     })}
                   </div>
-                  <div className="mt-3 flex items-center justify-between border-t border-[#1B2B43] pt-3 px-2">
-                    <span className="text-xs text-[#AAB8CC]">
+                  <div className="mt-3 flex items-center justify-between border-t border-[#E1EBF7] pt-3 px-2">
+                    <span className="text-xs text-[#4C6285]">
                       Tailored software, web &amp; mobile solutions by sector
                     </span>
                     <Link
                       href="/industries"
                       onClick={() => setIndustriesOpen(false)}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#00C8F0] hover:text-white transition-colors"
+                      className="inline-flex items-center gap-1 text-xs font-bold text-[#1274C0] hover:text-[#002060] transition-colors"
                     >
                       <span>Explore All Industries</span>
                       <ArrowRight className="h-3.5 w-3.5" />
@@ -255,61 +286,88 @@ export default function Navbar() {
 
           <Link
             href="/portfolio"
-            className={`whitespace-nowrap shrink-0 transition-colors duration-150 hover:text-[#00C8F0] ${
-              isActive('/portfolio') ? 'text-[#00C8F0]' : ''
+            className={`relative py-2 whitespace-nowrap shrink-0 transition-colors duration-150 hover:text-[#1274C0] ${
+              isActive('/portfolio') ? 'text-[#1274C0] font-bold' : ''
             }`}
           >
-            Portfolio
+            <span>Portfolio</span>
+            {isActive('/portfolio') && (
+              <span
+                aria-hidden="true"
+                className="absolute bottom-0 left-0 right-0 h-[2.5px] rounded-full bg-[#FF6C00]"
+              />
+            )}
           </Link>
 
           <Link
             href="/about"
-            className={`whitespace-nowrap shrink-0 transition-colors duration-150 hover:text-[#00C8F0] ${
-              isActive('/about') ? 'text-[#00C8F0]' : ''
+            className={`relative py-2 whitespace-nowrap shrink-0 transition-colors duration-150 hover:text-[#1274C0] ${
+              isActive('/about') ? 'text-[#1274C0] font-bold' : ''
             }`}
           >
-            About Us
+            <span>About Us</span>
+            {isActive('/about') && (
+              <span
+                aria-hidden="true"
+                className="absolute bottom-0 left-0 right-0 h-[2.5px] rounded-full bg-[#FF6C00]"
+              />
+            )}
           </Link>
 
           <Link
             href="/hire-me"
-            className={`whitespace-nowrap shrink-0 transition-colors duration-150 hover:text-[#00C8F0] ${
-              isActive('/hire-me') ? 'text-[#00C8F0]' : ''
+            className={`relative py-2 whitespace-nowrap shrink-0 transition-colors duration-150 hover:text-[#1274C0] ${
+              isActive('/hire-me') ? 'text-[#1274C0] font-bold' : ''
             }`}
           >
-            Hire Me
+            <span>Hire Me</span>
+            {isActive('/hire-me') && (
+              <span
+                aria-hidden="true"
+                className="absolute bottom-0 left-0 right-0 h-[2.5px] rounded-full bg-[#FF6C00]"
+              />
+            )}
           </Link>
 
           <Link
             href="/blog"
-            className={`whitespace-nowrap shrink-0 transition-colors duration-150 hover:text-[#00C8F0] ${
-              isActive('/blog') ? 'text-[#00C8F0]' : ''
+            className={`relative py-2 whitespace-nowrap shrink-0 transition-colors duration-150 hover:text-[#1274C0] ${
+              isActive('/blog') ? 'text-[#1274C0] font-bold' : ''
             }`}
           >
-            Blog
+            <span>Blog</span>
+            {isActive('/blog') && (
+              <span
+                aria-hidden="true"
+                className="absolute bottom-0 left-0 right-0 h-[2.5px] rounded-full bg-[#FF6C00]"
+              />
+            )}
           </Link>
 
           <Link
             href="/contact"
-            className={`whitespace-nowrap shrink-0 transition-colors duration-150 hover:text-[#00C8F0] ${
-              isActive('/contact') ? 'text-[#00C8F0]' : ''
+            className={`relative py-2 whitespace-nowrap shrink-0 transition-colors duration-150 hover:text-[#1274C0] ${
+              isActive('/contact') ? 'text-[#1274C0] font-bold' : ''
             }`}
           >
-            Contact
+            <span>Contact</span>
+            {isActive('/contact') && (
+              <span
+                aria-hidden="true"
+                className="absolute bottom-0 left-0 right-0 h-[2.5px] rounded-full bg-[#FF6C00]"
+              />
+            )}
           </Link>
         </nav>
 
-        {/* Right Actions: Socials (2xl) + CTA + Mobile Menu */}
+        {/* Right Actions: Orange Get a Quote CTA + Mobile Menu */}
         <div className="flex items-center gap-3 shrink-0">
-          <div className="hidden 2xl:flex">
-            <SocialLinks size="sm" />
-          </div>
-
           <Link
             href="/#quote-section"
-            className="hidden sm:inline-flex items-center justify-center rounded-lg btn-glow-primary px-4 xl:px-5 py-2.5 text-sm font-semibold text-white transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00C8F0]"
+            className="hidden sm:inline-flex items-center justify-center gap-2 rounded-lg btn-orange-primary px-4 xl:px-5 py-2.5 text-sm font-bold text-white transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1274C0]"
           >
-            Get a Quote
+            <Send className="h-3.5 w-3.5" />
+            <span>Get a Quote</span>
           </Link>
 
           <button
@@ -317,7 +375,7 @@ export default function Navbar() {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="inline-flex lg:hidden items-center justify-center rounded-lg border border-[#1B2B43] bg-[#0B1428] p-2 text-white hover:border-[#00C8F0] transition-colors min-h-[42px] min-w-[42px]"
+            className="inline-flex lg:hidden items-center justify-center rounded-lg border border-[#DCE7F5] bg-[#F4F8FE] p-2 text-[#002060] hover:border-[#1274C0] transition-colors min-h-[42px] min-w-[42px]"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -326,13 +384,15 @@ export default function Navbar() {
 
       {/* Mobile Navigation Drawer */}
       {mobileOpen && (
-        <div className="lg:hidden max-h-[82vh] overflow-y-auto border-t border-[#1B2B43] bg-[#080E20] px-6 py-5">
-          <nav className="flex flex-col gap-2 text-sm font-semibold text-white">
+        <div className="lg:hidden max-h-[82vh] overflow-y-auto border-t border-[#DCE7F5] bg-white px-6 py-5 shadow-lg">
+          <nav className="flex flex-col gap-1.5 text-sm font-semibold text-[#002060]">
             <Link
               href="/"
               onClick={() => setMobileOpen(false)}
               className={`rounded-lg px-3 py-2.5 ${
-                isActive('/') ? 'bg-[#0B1428] text-[#00C8F0]' : 'hover:bg-[#0B1428]'
+                isActive('/')
+                  ? 'bg-[#EAF2FE] text-[#1274C0] font-bold'
+                  : 'hover:bg-[#F4F8FE]'
               }`}
             >
               Home
@@ -342,32 +402,45 @@ export default function Navbar() {
               <button
                 type="button"
                 onClick={() => setMobileServicesOpen((prev) => !prev)}
-                className="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left hover:bg-[#0B1428]"
+                className="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left hover:bg-[#F4F8FE]"
               >
-                <span className={isActive('/services') ? 'text-[#00C8F0]' : ''}>
+                <span
+                  className={
+                    isActive('/services') || isActive('/website-development')
+                      ? 'text-[#1274C0] font-bold'
+                      : ''
+                  }
+                >
                   Services
                 </span>
                 <ChevronDown
                   className={`h-4 w-4 transition-transform ${
-                    mobileServicesOpen ? 'rotate-180 text-[#00C8F0]' : ''
+                    mobileServicesOpen ? 'rotate-180 text-[#FF6C00]' : ''
                   }`}
                 />
               </button>
               {mobileServicesOpen && (
-                <div className="mt-1 ml-3 flex flex-col gap-1 border-l border-[#1B2B43] pl-3">
+                <div className="mt-1 ml-3 flex flex-col gap-1 border-l-2 border-[#DCE7F5] pl-3">
                   <Link
                     href="/services"
                     onClick={() => setMobileOpen(false)}
-                    className="py-1.5 text-xs font-semibold text-[#00C8F0]"
+                    className="py-1.5 text-xs font-bold text-[#1274C0]"
                   >
                     All {SERVICES.length} Services
+                  </Link>
+                  <Link
+                    href="/website-development"
+                    onClick={() => setMobileOpen(false)}
+                    className="py-1.5 text-xs font-bold text-[#FF6C00]"
+                  >
+                    Business Website Package (₹9,950*)
                   </Link>
                   {SERVICES.map((s) => (
                     <Link
                       key={s.slug}
                       href={`/services/${s.slug}`}
                       onClick={() => setMobileOpen(false)}
-                      className="py-1.5 text-xs font-medium text-[#AAB8CC] hover:text-white"
+                      className="py-1.5 text-xs font-medium text-[#4C6285] hover:text-[#1274C0]"
                     >
                       {s.title}
                     </Link>
@@ -380,23 +453,27 @@ export default function Navbar() {
               <button
                 type="button"
                 onClick={() => setMobileIndustriesOpen((prev) => !prev)}
-                className="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left hover:bg-[#0B1428]"
+                className="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left hover:bg-[#F4F8FE]"
               >
-                <span className={isActive('/industries') ? 'text-[#00C8F0]' : ''}>
+                <span
+                  className={
+                    isActive('/industries') ? 'text-[#1274C0] font-bold' : ''
+                  }
+                >
                   Industries
                 </span>
                 <ChevronDown
                   className={`h-4 w-4 transition-transform ${
-                    mobileIndustriesOpen ? 'rotate-180 text-[#00C8F0]' : ''
+                    mobileIndustriesOpen ? 'rotate-180 text-[#FF6C00]' : ''
                   }`}
                 />
               </button>
               {mobileIndustriesOpen && (
-                <div className="mt-1 ml-3 flex flex-col gap-1 border-l border-[#1B2B43] pl-3">
+                <div className="mt-1 ml-3 flex flex-col gap-1 border-l-2 border-[#DCE7F5] pl-3">
                   <Link
                     href="/industries"
                     onClick={() => setMobileOpen(false)}
-                    className="py-1.5 text-xs font-semibold text-[#00C8F0]"
+                    className="py-1.5 text-xs font-bold text-[#1274C0]"
                   >
                     All {INDUSTRIES.length} Industries
                   </Link>
@@ -405,7 +482,7 @@ export default function Navbar() {
                       key={ind.slug}
                       href={`/industries/${ind.slug}`}
                       onClick={() => setMobileOpen(false)}
-                      className="py-1.5 text-xs font-medium text-[#AAB8CC] hover:text-white"
+                      className="py-1.5 text-xs font-medium text-[#4C6285] hover:text-[#1274C0]"
                     >
                       {ind.name}
                     </Link>
@@ -419,8 +496,8 @@ export default function Navbar() {
               onClick={() => setMobileOpen(false)}
               className={`rounded-lg px-3 py-2.5 ${
                 isActive('/portfolio')
-                  ? 'bg-[#0B1428] text-[#00C8F0]'
-                  : 'hover:bg-[#0B1428]'
+                  ? 'bg-[#EAF2FE] text-[#1274C0] font-bold'
+                  : 'hover:bg-[#F4F8FE]'
               }`}
             >
               Portfolio
@@ -430,8 +507,8 @@ export default function Navbar() {
               onClick={() => setMobileOpen(false)}
               className={`rounded-lg px-3 py-2.5 ${
                 isActive('/about')
-                  ? 'bg-[#0B1428] text-[#00C8F0]'
-                  : 'hover:bg-[#0B1428]'
+                  ? 'bg-[#EAF2FE] text-[#1274C0] font-bold'
+                  : 'hover:bg-[#F4F8FE]'
               }`}
             >
               About Us
@@ -441,8 +518,8 @@ export default function Navbar() {
               onClick={() => setMobileOpen(false)}
               className={`rounded-lg px-3 py-2.5 ${
                 isActive('/hire-me')
-                  ? 'bg-[#0B1428] text-[#00C8F0]'
-                  : 'hover:bg-[#0B1428]'
+                  ? 'bg-[#EAF2FE] text-[#1274C0] font-bold'
+                  : 'hover:bg-[#F4F8FE]'
               }`}
             >
               Hire Me
@@ -452,8 +529,8 @@ export default function Navbar() {
               onClick={() => setMobileOpen(false)}
               className={`rounded-lg px-3 py-2.5 ${
                 isActive('/blog')
-                  ? 'bg-[#0B1428] text-[#00C8F0]'
-                  : 'hover:bg-[#0B1428]'
+                  ? 'bg-[#EAF2FE] text-[#1274C0] font-bold'
+                  : 'hover:bg-[#F4F8FE]'
               }`}
             >
               Blog
@@ -463,8 +540,8 @@ export default function Navbar() {
               onClick={() => setMobileOpen(false)}
               className={`rounded-lg px-3 py-2.5 ${
                 isActive('/contact')
-                  ? 'bg-[#0B1428] text-[#00C8F0]'
-                  : 'hover:bg-[#0B1428]'
+                  ? 'bg-[#EAF2FE] text-[#1274C0] font-bold'
+                  : 'hover:bg-[#F4F8FE]'
               }`}
             >
               Contact
@@ -477,9 +554,10 @@ export default function Navbar() {
             <Link
               href="/#quote-section"
               onClick={() => setMobileOpen(false)}
-              className="mt-3 inline-flex items-center justify-center rounded-lg btn-glow-primary px-5 py-3 text-sm font-semibold text-white"
+              className="mt-3 inline-flex items-center justify-center gap-2 rounded-lg btn-orange-primary px-5 py-3 text-sm font-bold text-white"
             >
-              Get a Quote
+              <Send className="h-4 w-4" />
+              <span>Get a Quote</span>
             </Link>
           </nav>
         </div>

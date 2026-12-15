@@ -213,7 +213,7 @@ export default function TermsAndConditionsPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#050816] text-white">
+    <div className="flex min-h-screen flex-col bg-[#F7FAFF] text-[#002060]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
@@ -221,19 +221,19 @@ export default function TermsAndConditionsPage() {
       <Navbar />
 
       <main className="flex-1">
-        <section className="atmospheric-bg border-b border-[#1B2B43] py-14 lg:py-18">
+        <section className="atmospheric-bg border-b border-[#DCE7F5] py-14 lg:py-18">
           <div className="mx-auto max-w-4xl px-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#FF6C00]">
               Legal &amp; Engagement Guidelines
             </p>
-            <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+            <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-[#002060] sm:text-4xl">
               Terms &amp; Conditions
             </h1>
-            <p className="mt-3 text-sm leading-relaxed text-[#AAB8CC]">
+            <p className="mt-3 text-sm leading-relaxed text-[#4C6285]">
               Applies to {COMPANY_INFO.name} (stackearn.com) · Last updated
               December 11, 2026
             </p>
-            <div className="mt-5 rounded-xl border border-[#1B2B43] bg-[#0B1428]/80 px-4 py-3 text-xs leading-relaxed text-[#AAB8CC]">
+            <div className="mt-5 rounded-xl border border-[#DCE7F5] bg-white px-4 py-3 text-xs leading-relaxed text-[#4C6285] shadow-xs">
               Note: Commercial terms, payment percentages, refund provisions, and
               warranty periods are not fabricated here and are finalized solely in
               mutually signed client Statements of Work. Review by qualified legal
@@ -242,20 +242,20 @@ export default function TermsAndConditionsPage() {
           </div>
         </section>
 
-        <section className="border-b border-[#1B2B43] bg-[#080E20] py-14 lg:py-16">
+        <section className="border-b border-[#DCE7F5] bg-white py-14 lg:py-16">
           <div className="mx-auto max-w-4xl space-y-6 px-6">
             {TERMS_SECTIONS.map((sec) => (
               <article
                 key={sec.number}
                 className="glass-card rounded-xl p-6 sm:p-7"
               >
-                <h2 className="font-display text-lg font-bold text-white sm:text-xl">
-                  <span className="mr-2 font-mono text-[#00C8F0]">
+                <h2 className="font-display text-lg font-bold text-[#002060] sm:text-xl">
+                  <span className="mr-2 font-mono text-[#1274C0]">
                     {sec.number}.
                   </span>
                   {sec.title}
                 </h2>
-                <div className="mt-3 space-y-3 text-sm leading-relaxed text-[#CBD5E1]">
+                <div className="mt-3 space-y-3 text-sm leading-relaxed text-[#385073]">
                   {sec.paragraphs.map((p) => (
                     <p key={p}>{p}</p>
                   ))}
@@ -263,16 +263,16 @@ export default function TermsAndConditionsPage() {
               </article>
             ))}
 
-            <div className="flex flex-wrap items-center justify-between gap-4 pt-4 text-xs text-[#AAB8CC]">
+            <div className="flex flex-wrap items-center justify-between gap-4 pt-4 text-xs text-[#4C6285]">
               <Link
                 href="/privacy-policy"
-                className="font-semibold text-[#00C8F0] hover:text-white"
+                className="font-semibold text-[#1274C0] hover:text-[#FF6C00]"
               >
                 Read Privacy Policy →
               </Link>
               <Link
                 href="/hire-me"
-                className="font-semibold text-[#00C8F0] hover:text-white"
+                className="font-semibold text-[#1274C0] hover:text-[#FF6C00]"
               >
                 Explore Hire StackEarn →
               </Link>

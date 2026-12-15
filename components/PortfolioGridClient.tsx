@@ -1,16 +1,70 @@
 'use client';
 
 import React, { useState } from 'react';
+import {
+  Home,
+  LayoutGrid,
+  Mic,
+  PlayCircle,
+  ShoppingCart,
+  Smartphone,
+} from 'lucide-react';
 import PortfolioCard from './PortfolioCard';
-import type { PortfolioCategory, PortfolioProject } from '@/lib/stackearn-data';
+import type { PortfolioProject } from '@/lib/stackearn-data';
 
-const FILTER_CATEGORIES: PortfolioCategory[] = [
-  'All Projects',
-  'E-commerce / Food & Lifestyle',
-  'Live Streaming Mobile Application',
-  'Voice Chat & Party Room Mobile Application',
-  'Real Estate Website',
-  'Mobile Application / Property Management',
+type FilterId =
+  | 'all'
+  | 'ecommerce'
+  | 'live-streaming'
+  | 'voice-chat'
+  | 'real-estate'
+  | 'mobile-apps';
+
+const FILTER_TABS: {
+  id: FilterId;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  match: (p: PortfolioProject) => boolean;
+}[] = [
+  {
+    id: 'all',
+    label: 'All Projects',
+    icon: LayoutGrid,
+    match: () => true,
+  },
+  {
+    id: 'ecommerce',
+    label: 'E-commerce',
+    icon: ShoppingCart,
+    match: (p) => p.category === 'E-commerce / Food & Lifestyle',
+  },
+  {
+    id: 'live-streaming',
+    label: 'Live Streaming',
+    icon: PlayCircle,
+    match: (p) => p.category === 'Live Streaming Mobile Application',
+  },
+  {
+    id: 'voice-chat',
+    label: 'Voice Chat',
+    icon: Mic,
+    match: (p) => p.category === 'Voice Chat & Party Room Mobile Application',
+  },
+  {
+    id: 'real-estate',
+    label: 'Real Estate',
+    icon: Home,
+    match: (p) => p.category === 'Real Estate Website',
+  },
+  {
+    id: 'mobile-apps',
+    label: 'Mobile Apps',
+    icon: Smartphone,
+    match: (p) =>
+      p.category === 'Live Streaming Mobile Application' ||
+      p.category === 'Voice Chat & Party Room Mobile Application' ||
+      p.category === 'Mobile Application / Property Management',
+  },
 ];
 
 export default function PortfolioGridClient({
@@ -18,45 +72,56 @@ export default function PortfolioGridClient({
 }: {
   projects: PortfolioProject[];
 }) {
-  const [selectedCategory, setSelectedCategory] =
-    useState<PortfolioCategory>('All Projects');
+  const [selectedId, setSelectedId] = useState<FilterId>('all');
 
-  const filtered =
-    selectedCategory === 'All Projects'
-      ? projects
-      : projects.filter((p) => p.category === selectedCategory);
+  const activeTab =
+    FILTER_TABS.find((tab) => tab.id === selectedId) ?? FILTER_TABS[0];
+  const filtered = projects.filter(activeTab.match);
 
   return (
     <div>
-      {/* Filter Bar */}
+      {/* Category Filter Bar */}
       <div
         role="tablist"
         aria-label="Filter projects by category"
-        className="inline-flex flex-wrap gap-1.5 rounded-xl border border-[#1B2B43] bg-[#050816]/85 p-1.5"
+        className="flex flex-wrap items-center gap-2.5 rounded-2xl border border-[#DCE7F5] bg-[#F3F8FE] p-2"
       >
-        {FILTER_CATEGORIES.map((category) => {
-          const active = selectedCategory === category;
+        {FILTER_TABS.map((tab) => {
+          const active = selectedId === tab.id;
+          const Icon = tab.icon;
+          const label =
+            tab.id === 'all' ? `${tab.label} (${projects.length})` : tab.label;
+
           return (
             <button
-              key={category}
+              key={tab.id}
               type="button"
               role="tab"
               aria-selected={active}
-              onClick={() => setSelectedCategory(category)}
-              className={`rounded-lg px-4 py-2 text-xs font-semibold transition-all duration-150 whitespace-nowrap shrink-0 sm:text-sm ${
+              onClick={() => setSelectedId(tab.id)}
+              className={`inline-flex min-h-[40px] items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all duration-150 whitespace-nowrap shrink-0 sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1274C0] ${
                 active
-                  ? 'bg-[#0866D5] text-white shadow-[0_6px_18px_-4px_rgba(0,200,240,0.45)]'
-                  : 'text-[#AAB8CC] hover:text-white'
+                  ? 'bg-[#1274C0] text-white shadow-[0_8px_20px_-4px_rgba(18,116,192,0.45)]'
+                  : 'border border-[#DCE7F5] bg-white text-[#385073] hover:border-[#1274C0]/55 hover:text-[#002060]'
               }`}
             >
-              {category}
+              <Icon
+                className={`h-4 w-4 shrink-0 ${
+                  active
+                    ? 'text-white'
+                    : tab.id === 'ecommerce' || tab.id === 'real-estate'
+                      ? 'text-[#FF6C00]'
+                      : 'text-[#1274C0]'
+                }`}
+              />
+              <span>{label}</span>
             </button>
           );
         })}
       </div>
 
-      {/* Grid */}
-      <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {/* Responsive 3-Column Project Grid */}
+      <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {filtered.map((project) => (
           <PortfolioCard key={project.slug} project={project} />
         ))}

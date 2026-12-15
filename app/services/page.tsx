@@ -75,7 +75,7 @@ export default function ServicesPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#050816] text-white">
+    <div className="flex min-h-screen flex-col bg-[#F7FAFF] text-[#002060]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
@@ -84,16 +84,16 @@ export default function ServicesPage() {
 
       <main className="flex-1">
         {/* Header */}
-        <section className="atmospheric-bg border-b border-[#1B2B43] py-16 lg:py-20">
+        <section className="atmospheric-bg border-b border-[#DCE7F5] py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#FF6C00]">
               {COMPANY_INFO.name} · Capabilities
             </p>
-            <h1 className="mt-3 max-w-3xl font-display text-[clamp(2rem,3.6vw,3.1rem)] font-extrabold leading-[1.15] tracking-tight text-white [text-wrap:balance]">
-              Full-Cycle <span className="text-[#00C8F0]">IT &amp; Software</span>{' '}
+            <h1 className="mt-3 max-w-3xl font-display text-[clamp(2rem,3.6vw,3.1rem)] font-extrabold leading-[1.15] tracking-tight text-[#002060] [text-wrap:balance]">
+              Full-Cycle <span className="text-[#1274C0]">IT &amp; Software</span>{' '}
               Services Built for Modern Businesses
             </h1>
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#AAB8CC]">
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#4C6285]">
               {COMPANY_INFO.positioning} Explore our {SERVICES.length} core
               service disciplines across web, mobile, custom software, AI
               automation, digital growth, and cloud infrastructure.
@@ -102,7 +102,7 @@ export default function ServicesPage() {
         </section>
 
         {/* All Services Grid */}
-        <section className="border-b border-[#1B2B43] bg-[#080E20] py-16 lg:py-20">
+        <section className="border-b border-[#DCE7F5] bg-white py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-6">
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
               {SERVICES.map((service) => (
@@ -113,37 +113,39 @@ export default function ServicesPage() {
         </section>
 
         {/* Engagement Models */}
-        <section className="atmospheric-bg border-b border-[#1B2B43] py-16 lg:py-20">
+        <section className="atmospheric-bg border-b border-[#DCE7F5] py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-6">
             <div className="max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#1274C0]">
                 Engagement Models
               </p>
-              <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-white">
+              <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-[#002060]">
                 Structured Delivery Around Your Business Goals
               </h2>
             </div>
 
             <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3">
-              {ENGAGEMENT_MODELS.map((model) => (
+              {ENGAGEMENT_MODELS.map((model, idx) => (
                 <div
                   key={model.name}
-                  className="glass-card flex flex-col justify-between rounded-xl p-6"
+                  className={`glass-card flex flex-col justify-between rounded-xl border-b-4 p-6 ${
+                    idx % 2 === 0 ? 'border-b-[#1274C0]' : 'border-b-[#FF6C00]'
+                  }`}
                 >
                   <div>
-                    <h3 className="font-display text-lg font-bold text-white">
+                    <h3 className="font-display text-lg font-bold text-[#002060]">
                       {model.name}
                     </h3>
-                    <p className="mt-1.5 text-xs text-[#00C8F0]">
+                    <p className="mt-1.5 text-xs font-semibold text-[#1274C0]">
                       {model.idealFor}
                     </p>
                     <ul className="mt-5 space-y-2.5">
                       {model.details.map((detail) => (
                         <li
                           key={detail}
-                          className="flex items-start gap-2.5 text-sm text-[#AAB8CC]"
+                          className="flex items-start gap-2.5 text-sm text-[#4C6285]"
                         >
-                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#00C8F0]" />
+                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#1274C0]" />
                           <span>{detail}</span>
                         </li>
                       ))}
@@ -152,7 +154,7 @@ export default function ServicesPage() {
 
                   <Link
                     href="#quote-section"
-                    className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-[#00C8F0] hover:text-white"
+                    className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-[#1274C0] transition-colors hover:text-[#FF6C00]"
                   >
                     <span>Discuss This Model</span>
                     <ArrowRight className="h-4 w-4" />
@@ -166,7 +168,7 @@ export default function ServicesPage() {
         {/* Quote Section */}
         <section
           id="quote-section"
-          className="atmospheric-quote-bg border-b border-[#1B2B43] py-20"
+          className="atmospheric-quote-bg border-b border-[#DCE7F5] py-20"
         >
           <div className="mx-auto max-w-4xl px-6">
             <QuoteForm />

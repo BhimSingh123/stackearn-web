@@ -172,39 +172,43 @@ export default function HireConsultationForm() {
     void loadCaptcha();
   };
 
+  const inputClassName =
+    'w-full rounded-lg border border-[#D4E2F4] bg-[#F7FAFF] px-4 py-3 text-sm text-[#002060] placeholder:text-[#6E84A3] transition-colors focus:border-[#1274C0] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1274C0]';
+
   return (
     <div className="glass-card-elevated rounded-xl p-7 sm:p-10">
       <div className="mb-8 text-center">
-        <h2 className="font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+        <h2 className="font-display text-2xl font-extrabold tracking-tight text-[#002060] sm:text-3xl">
           Hire StackEarn /{' '}
-          <span className="text-[#00C8F0]">Project Consultation</span>
+          <span className="text-[#1274C0]">Project Consultation</span>
         </h2>
-        <p className="mx-auto mt-2.5 max-w-2xl text-sm leading-relaxed text-[#AAB8CC]">
+        <p className="mx-auto mt-2.5 max-w-2xl text-sm leading-relaxed text-[#4C6285]">
           Share your project scope, target platform, and preferred contact method.
           Availability, timeline, and pricing are confirmed after requirement analysis.
         </p>
       </div>
 
       {receipt ? (
-        <div className="rounded-xl border border-[#00C8F0]/35 bg-[#050816]/80 p-8 text-center">
+        <div className="rounded-xl border border-[#1274C0]/30 bg-[#F2F7FE] p-8 text-center">
           <div className="glow-tile mx-auto flex h-14 w-14 items-center justify-center rounded-xl text-white">
             <CheckCircle2 className="h-7 w-7" />
           </div>
-          <h3 className="mt-5 font-display text-2xl font-bold text-white">
+          <h3 className="mt-5 font-display text-2xl font-bold text-[#002060]">
             Consultation Request Logged
           </h3>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[#AAB8CC]">
-            Thank you, <span className="font-semibold text-white">{fullName}</span>.
+          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[#4C6285]">
+            Thank you,{' '}
+            <span className="font-semibold text-[#002060]">{fullName}</span>.
             StackEarn IT Solutions has recorded your hiring consultation request
             and will follow up via{' '}
-            <span className="font-semibold text-[#00C8F0]">
+            <span className="font-semibold text-[#FF6C00]">
               {preferredContact}
             </span>{' '}
-            or <span className="font-semibold text-[#00C8F0]">{email}</span>.
+            or <span className="font-semibold text-[#1274C0]">{email}</span>.
           </p>
-          <div className="mx-auto mt-6 inline-flex flex-wrap items-center justify-center gap-3 rounded-lg border border-[#1B2B43] bg-[#0B1428] px-5 py-3 text-xs">
-            <span className="text-[#AAB8CC]">Reference ID:</span>
-            <span className="font-mono font-semibold text-white">
+          <div className="mx-auto mt-6 inline-flex flex-wrap items-center justify-center gap-3 rounded-lg border border-[#DCE7F5] bg-white px-5 py-3 text-xs">
+            <span className="text-[#4C6285]">Reference ID:</span>
+            <span className="font-mono font-semibold text-[#002060]">
               {receipt.referenceId}
             </span>
           </div>
@@ -212,7 +216,7 @@ export default function HireConsultationForm() {
             <button
               type="button"
               onClick={resetForm}
-              className="inline-flex items-center justify-center rounded-lg border border-[#1B2B43] bg-[#0B1428] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:border-[#00C8F0]"
+              className="inline-flex items-center justify-center rounded-lg border border-[#DCE7F5] bg-white px-5 py-2.5 text-sm font-semibold text-[#002060] transition-colors hover:border-[#1274C0] hover:text-[#1274C0]"
             >
               Submit Another Consultation
             </button>
@@ -224,7 +228,7 @@ export default function HireConsultationForm() {
             <div>
               <label
                 htmlFor="hire-full-name"
-                className="mb-1.5 block text-xs font-semibold text-[#AAB8CC]"
+                className="mb-1.5 block text-xs font-semibold text-[#002060]"
               >
                 Full Name*
               </label>
@@ -235,14 +239,14 @@ export default function HireConsultationForm() {
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Enter Your Full Name"
-                className="w-full rounded-lg border border-[#1B2B43] bg-[#050816]/75 px-4 py-3 text-sm text-white placeholder:text-[#AAB8CC]/60 focus:border-[#00C8F0] focus:outline-none focus:ring-1 focus:ring-[#00C8F0]"
+                className={inputClassName}
               />
             </div>
 
             <div>
               <label
                 htmlFor="hire-company-name"
-                className="mb-1.5 block text-xs font-semibold text-[#AAB8CC]"
+                className="mb-1.5 block text-xs font-semibold text-[#002060]"
               >
                 Company Name
               </label>
@@ -252,7 +256,7 @@ export default function HireConsultationForm() {
                 value={companyName}
                 onChange={(e) => setCompanyName(e.target.value)}
                 placeholder="Company / Organization Name (Optional)"
-                className="w-full rounded-lg border border-[#1B2B43] bg-[#050816]/75 px-4 py-3 text-sm text-white placeholder:text-[#AAB8CC]/60 focus:border-[#00C8F0] focus:outline-none focus:ring-1 focus:ring-[#00C8F0]"
+                className={inputClassName}
               />
             </div>
           </div>
@@ -261,7 +265,7 @@ export default function HireConsultationForm() {
             <div>
               <label
                 htmlFor="hire-email"
-                className="mb-1.5 block text-xs font-semibold text-[#AAB8CC]"
+                className="mb-1.5 block text-xs font-semibold text-[#002060]"
               >
                 Email*
               </label>
@@ -272,14 +276,14 @@ export default function HireConsultationForm() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@company.com"
-                className="w-full rounded-lg border border-[#1B2B43] bg-[#050816]/75 px-4 py-3 text-sm text-white placeholder:text-[#AAB8CC]/60 focus:border-[#00C8F0] focus:outline-none focus:ring-1 focus:ring-[#00C8F0]"
+                className={inputClassName}
               />
             </div>
 
             <div>
               <label
                 htmlFor="hire-phone"
-                className="mb-1.5 block text-xs font-semibold text-[#AAB8CC]"
+                className="mb-1.5 block text-xs font-semibold text-[#002060]"
               >
                 Phone*
               </label>
@@ -290,7 +294,7 @@ export default function HireConsultationForm() {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+91 98XXXXXXXX"
-                className="w-full rounded-lg border border-[#1B2B43] bg-[#050816]/75 px-4 py-3 text-sm text-white placeholder:text-[#AAB8CC]/60 focus:border-[#00C8F0] focus:outline-none focus:ring-1 focus:ring-[#00C8F0]"
+                className={inputClassName}
               />
             </div>
           </div>
@@ -299,7 +303,7 @@ export default function HireConsultationForm() {
             <div>
               <label
                 htmlFor="hire-service"
-                className="mb-1.5 block text-xs font-semibold text-[#AAB8CC]"
+                className="mb-1.5 block text-xs font-semibold text-[#002060]"
               >
                 Service Required*
               </label>
@@ -308,16 +312,16 @@ export default function HireConsultationForm() {
                 required
                 value={service}
                 onChange={(e) => setService(e.target.value)}
-                className="w-full rounded-lg border border-[#1B2B43] bg-[#050816]/75 px-4 py-3 text-sm text-white focus:border-[#00C8F0] focus:outline-none focus:ring-1 focus:ring-[#00C8F0]"
+                className={inputClassName}
               >
-                <option value="" className="bg-[#080E20] text-[#AAB8CC]">
+                <option value="" className="bg-white text-[#4C6285]">
                   Select Service Required
                 </option>
                 {SERVICES.map((s) => (
                   <option
                     key={s.slug}
                     value={s.title}
-                    className="bg-[#080E20] text-white"
+                    className="bg-white text-[#002060]"
                   >
                     {s.title}
                   </option>
@@ -328,7 +332,7 @@ export default function HireConsultationForm() {
             <div>
               <label
                 htmlFor="hire-budget"
-                className="mb-1.5 block text-xs font-semibold text-[#AAB8CC]"
+                className="mb-1.5 block text-xs font-semibold text-[#002060]"
               >
                 Project Budget
               </label>
@@ -336,13 +340,17 @@ export default function HireConsultationForm() {
                 id="hire-budget"
                 value={budget}
                 onChange={(e) => setBudget(e.target.value)}
-                className="w-full rounded-lg border border-[#1B2B43] bg-[#050816]/75 px-4 py-3 text-sm text-white focus:border-[#00C8F0] focus:outline-none focus:ring-1 focus:ring-[#00C8F0]"
+                className={inputClassName}
               >
-                <option value="" className="bg-[#080E20] text-[#AAB8CC]">
+                <option value="" className="bg-white text-[#4C6285]">
                   Discuss After Scope Analysis
                 </option>
                 {BUDGET_OPTIONS.map((opt) => (
-                  <option key={opt} value={opt} className="bg-[#080E20] text-white">
+                  <option
+                    key={opt}
+                    value={opt}
+                    className="bg-white text-[#002060]"
+                  >
                     {opt}
                   </option>
                 ))}
@@ -352,7 +360,7 @@ export default function HireConsultationForm() {
             <div>
               <label
                 htmlFor="hire-preferred-contact"
-                className="mb-1.5 block text-xs font-semibold text-[#AAB8CC]"
+                className="mb-1.5 block text-xs font-semibold text-[#002060]"
               >
                 Preferred Contact Method
               </label>
@@ -360,13 +368,13 @@ export default function HireConsultationForm() {
                 id="hire-preferred-contact"
                 value={preferredContact}
                 onChange={(e) => setPreferredContact(e.target.value)}
-                className="w-full rounded-lg border border-[#1B2B43] bg-[#050816]/75 px-4 py-3 text-sm text-white focus:border-[#00C8F0] focus:outline-none focus:ring-1 focus:ring-[#00C8F0]"
+                className={inputClassName}
               >
                 {PREFERRED_CONTACT_OPTIONS.map((method) => (
                   <option
                     key={method}
                     value={method}
-                    className="bg-[#080E20] text-white"
+                    className="bg-white text-[#002060]"
                   >
                     {method}
                   </option>
@@ -378,7 +386,7 @@ export default function HireConsultationForm() {
           <div>
             <label
               htmlFor="hire-description"
-              className="mb-1.5 block text-xs font-semibold text-[#AAB8CC]"
+              className="mb-1.5 block text-xs font-semibold text-[#002060]"
             >
               Project Description*
             </label>
@@ -389,14 +397,14 @@ export default function HireConsultationForm() {
               value={requirements}
               onChange={(e) => setRequirements(e.target.value)}
               placeholder="Outline your project goals, features, platform expectations, or engagement type..."
-              className="w-full rounded-lg border border-[#1B2B43] bg-[#050816]/75 px-4 py-3 text-sm text-white placeholder:text-[#AAB8CC]/60 focus:border-[#00C8F0] focus:outline-none focus:ring-1 focus:ring-[#00C8F0]"
+              className={inputClassName}
             />
           </div>
 
           <div>
             <label
               htmlFor="hire-captcha"
-              className="mb-1.5 block text-xs font-semibold text-[#AAB8CC]"
+              className="mb-1.5 block text-xs font-semibold text-[#002060]"
             >
               Security Verification*
             </label>
@@ -411,12 +419,12 @@ export default function HireConsultationForm() {
                   value={captchaInput}
                   onChange={(e) => setCaptchaInput(e.target.value.toUpperCase())}
                   placeholder="Enter Captcha code*"
-                  className="h-full w-full rounded-lg border border-[#1B2B43] bg-[#050816]/75 px-4 py-3 text-sm uppercase tracking-widest text-white placeholder:normal-case placeholder:tracking-normal placeholder:text-[#AAB8CC]/60 focus:border-[#00C8F0] focus:outline-none focus:ring-1 focus:ring-[#00C8F0]"
+                  className="h-full w-full rounded-lg border border-[#D4E2F4] bg-[#F7FAFF] px-4 py-3 text-sm uppercase tracking-widest text-[#002060] placeholder:normal-case placeholder:tracking-normal placeholder:text-[#6E84A3] transition-colors focus:border-[#1274C0] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1274C0]"
                 />
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
-                <div className="flex h-[46px] w-[134px] items-center justify-center overflow-hidden rounded-lg border border-[#0866D5]/60 bg-[#0866D5]">
+                <div className="flex h-[46px] w-[134px] items-center justify-center overflow-hidden rounded-lg border border-[#1274C0]/40 bg-[#1274C0]">
                   {captchaLoading || !captchaImageUrl ? (
                     <Loader2 className="h-5 w-5 animate-spin text-white" />
                   ) : (
@@ -432,7 +440,7 @@ export default function HireConsultationForm() {
                   type="button"
                   onClick={() => void loadCaptcha()}
                   aria-label="Refresh verification code"
-                  className="flex h-[46px] w-[46px] items-center justify-center rounded-lg border border-[#1B2B43] bg-[#050816]/75 text-[#AAB8CC] transition-colors hover:border-[#00C8F0] hover:text-white"
+                  className="flex h-[46px] w-[46px] items-center justify-center rounded-lg border border-[#D4E2F4] bg-[#F7FAFF] text-[#4C6285] transition-colors hover:border-[#1274C0] hover:text-[#002060]"
                 >
                   <RefreshCw className="h-4 w-4" />
                 </button>
@@ -440,8 +448,8 @@ export default function HireConsultationForm() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 text-xs text-[#AAB8CC]">
-            <ShieldCheck className="h-4 w-4 shrink-0 text-[#00C8F0]" />
+          <div className="flex items-center gap-2 text-xs text-[#4C6285]">
+            <ShieldCheck className="h-4 w-4 shrink-0 text-[#1274C0]" />
             <span>
               Protected by server-side validation and single-use cryptographic
               anti-spam verification.
@@ -451,7 +459,7 @@ export default function HireConsultationForm() {
           {errorMsg && (
             <p
               role="alert"
-              className="rounded-lg border border-red-500/45 bg-red-950/50 px-4 py-2.5 text-sm text-red-200"
+              className="rounded-lg border border-red-300 bg-red-50 px-4 py-2.5 text-sm font-medium text-red-700"
             >
               {errorMsg}
             </p>
@@ -461,7 +469,7 @@ export default function HireConsultationForm() {
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex min-w-[220px] items-center justify-center gap-2 rounded-lg btn-glow-primary px-8 py-3.5 text-sm font-semibold text-white transition-all disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex min-w-[220px] items-center justify-center gap-2 rounded-lg btn-orange-primary px-8 py-3.5 text-sm font-semibold text-white transition-all disabled:cursor-not-allowed disabled:opacity-60"
             >
               {submitting ? (
                 <>

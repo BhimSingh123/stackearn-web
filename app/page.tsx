@@ -7,20 +7,24 @@ import {
   Compass,
   ExternalLink,
   Handshake,
+  Headphones,
   Laptop,
   Layers,
-  MessageCircle,
+  LayoutGrid,
+  MapPin,
+  Megaphone,
+  Play,
+  ShoppingBag,
   Smartphone,
-  TrendingUp,
   Users,
 } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
-import BrandLogo from '@/components/BrandLogo';
 import QuoteForm from '@/components/QuoteForm';
 import ServiceCard from '@/components/ServiceCard';
 import PortfolioCard from '@/components/PortfolioCard';
 import TechStackExplorer from '@/components/TechStackExplorer';
+import PromoOfferModal from '@/components/PromoOfferModal';
 import { BlogArticleVisual } from '@/components/ProjectVisual';
 import {
   BLOG_ARTICLES,
@@ -40,26 +44,41 @@ const WHY_ICONS = {
   Handshake,
 };
 
-const HERO_FEATURES = [
+const HERO_SERVICE_STRIP = [
   {
+    title: 'Website Development',
+    description: 'Professional, responsive and SEO-friendly websites.',
+    href: '/website-development',
     icon: Laptop,
-    label: 'Professional Website Design',
-    iconColor: 'text-[#0B6EFD]',
+    accent: 'blue' as const,
   },
   {
+    title: 'Mobile App Development',
+    description: 'Scalable Android & iOS mobile applications.',
+    href: '/services/mobile-app-development',
     icon: Smartphone,
-    label: 'Mobile Responsive',
-    iconColor: 'text-[#0B6EFD]',
+    accent: 'orange' as const,
   },
   {
-    icon: TrendingUp,
-    label: 'SEO Ready',
-    iconColor: 'text-[#0B6EFD]',
+    title: 'CRM & SaaS Solutions',
+    description: 'Custom software to manage your business efficiently.',
+    href: '/services/crm-erp-development',
+    icon: Layers,
+    accent: 'blue' as const,
   },
   {
-    icon: MessageCircle,
-    label: 'WhatsApp Integration',
-    iconColor: 'text-[#25D366]',
+    title: 'E-commerce Development',
+    description: 'Online stores with secure payment and order management.',
+    href: '/services/ecommerce-development',
+    icon: ShoppingBag,
+    accent: 'orange' as const,
+  },
+  {
+    title: 'Digital Marketing',
+    description: 'SEO, Meta Ads, Google Ads and online growth solutions.',
+    href: '/services/seo-digital-marketing',
+    icon: Megaphone,
+    accent: 'blue' as const,
   },
 ];
 
@@ -67,175 +86,201 @@ export default function HomePage() {
   const latestBlogs = BLOG_ARTICLES.slice(0, 3);
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#050816] text-white">
+    <div className="flex min-h-screen flex-col bg-[#F7FAFF] text-[#002060]">
       <Navbar />
+      <PromoOfferModal />
 
       <main className="flex-1">
-        {/* 1. Hero Section — Exact Reference Corporate Studio Layout */}
-        <section className="relative overflow-hidden border-b border-[#1B2B43] bg-gradient-to-r from-[#F6F9FE] via-[#F1F6FD] to-[#16366B] text-[#07183B]">
-          <div className="relative mx-auto max-w-[1560px] bg-gradient-to-r from-[#F6F9FE] via-[#F2F6FD] to-[#DDE8F8]">
-            {/* Subtle Bottom-Left Corner Accent */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-20 -left-20 h-56 w-56 rounded-full bg-[#D9E8FF]/70 blur-xl"
-            />
+        {/* 1. Hero Section — Matching Reference image_9bbb4f97.png */}
+        <section className="relative overflow-hidden border-b border-[#DCE7F5] bg-gradient-to-br from-[#FFFFFF] via-[#F2F7FE] to-[#DCE8FA] pb-12 pt-8 lg:pb-16 lg:pt-10">
+          {/* Subtle Ambient Studio Glows */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 right-1/3 h-80 w-80 rounded-full bg-[#1274C0]/8 blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-0 left-0 h-56 w-56 rounded-full bg-[#DCE9FA]/80 blur-2xl"
+          />
 
-            {/* Top-Left Curved Dark-Navy Crest with Original StackEarn Logo */}
-            <div className="relative z-20 inline-flex items-center rounded-br-[88px] bg-[#06183A] px-6 py-3.5 shadow-[0_10px_30px_rgba(6,24,58,0.18)] sm:rounded-br-[110px] sm:px-9 sm:py-4 lg:absolute lg:left-0 lg:top-0">
-              <Link
-                href="/"
-                aria-label="StackEarn IT Solutions"
-                className="rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00C8F0]"
-              >
-                <BrandLogo variant="footer" />
-              </Link>
-            </div>
+          <div className="relative z-10 mx-auto max-w-7xl px-6">
+            <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-8">
+              {/* Left Column Copy & Actions */}
+              <div className="flex flex-col gap-5 lg:col-span-6">
+                <div className="inline-flex w-fit items-center gap-2 rounded-full border border-[#D4E3F6] bg-[#EBF3FE] px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#1274C0]">
+                  <MapPin className="h-3.5 w-3.5 shrink-0 text-[#FF6C00]" />
+                  <span>{COMPANY_INFO.name} · Jaipur, India</span>
+                </div>
 
-            {/* Desktop Right-Side Laptop, Mobile & Blurred Office Studio Visual */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none hidden lg:block absolute inset-y-0 right-0 w-[56%] xl:w-[55%] overflow-hidden"
-            >
-              <Image
-                src="/images/hero-stackearn-laptop-mobile.png"
-                alt="StackEarn IT Solutions business website displayed on laptop and smartphone"
-                fill
-                priority
-                sizes="58vw"
-                referrerPolicy="no-referrer"
-                className="object-cover object-[72%_46%] xl:object-[right_46%]"
-              />
-              {/* Seamless Left Frost Blend into Content Column */}
-              <div className="absolute inset-y-0 left-0 w-32 xl:w-44 bg-gradient-to-r from-[#F4F8FD] via-[#F4F8FD]/75 to-transparent" />
-              {/* Ultrawide Right Edge Feather */}
-              <div className="hidden 2xl:block absolute inset-y-0 right-0 w-20 bg-gradient-to-l from-[#16366B] to-transparent" />
-            </div>
-
-            {/* Main Foreground Content Container */}
-            <div className="relative z-10 mx-auto max-w-7xl px-6 pb-12 pt-6 sm:pb-14 sm:pt-8 lg:min-h-[600px] lg:pb-16 lg:pt-24 xl:min-h-[640px] xl:pt-26">
-            <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-              <div className="flex flex-col gap-5 sm:gap-6 lg:col-span-6">
-                <h1 className="font-display text-[clamp(2.25rem,4.3vw,3.85rem)] font-extrabold leading-[1.06] tracking-tight text-[#07183B]">
-                  Grow Your
+                <h1 className="font-display text-[clamp(2.1rem,3.9vw,3.35rem)] font-extrabold leading-[1.1] tracking-tight text-[#002060] [text-wrap:balance]">
+                  Build Digital
                   <br />
-                  Business{' '}
-                  <span className="relative inline-block text-[#0B6EFD]">
-                    Online
+                  Experiences That
+                  <br />
+                  <span className="text-[#1274C0]">Grow Your </span>
+                  <span className="relative inline-block text-[#FF6C00]">
+                    Business
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute -bottom-1.5 left-0 right-0 h-2.5 rounded-[50%] border-t-[4px] border-[#FF7A00] -rotate-[1.2deg]"
+                      className="pointer-events-none absolute -bottom-1.5 left-0 right-0 h-2.5 rounded-[50%] border-t-[4px] border-[#FF6C00] -rotate-[1.2deg]"
                     />
                   </span>
                 </h1>
 
-                <p className="max-w-[44ch] text-base font-medium leading-relaxed text-[#14274E] sm:text-[1.15rem]">
-                  Get a professional website for your business and reach more
-                  customers, build trust, and generate real enquiries.
+                <p className="max-w-[50ch] text-base leading-relaxed text-[#385073] sm:text-[1.06rem]">
+                  We design and develop websites, mobile apps, CRM &amp; SaaS
+                  solutions, e-commerce platforms, and provide digital marketing
+                  services to help businesses grow online.
                 </p>
 
-                {/* 4 Feature Highlights with Hairline Dividers */}
-                <div className="grid max-w-xl grid-cols-2 gap-4 py-1 sm:grid-cols-4 sm:gap-0 sm:divide-x sm:divide-[#C8D6EA]">
-                  {HERO_FEATURES.map((feat, idx) => {
-                    const Icon = feat.icon;
-                    return (
-                      <div
-                        key={feat.label}
-                        className={`flex flex-col items-center text-center gap-1.5 ${
-                          idx === 0
-                            ? 'sm:pr-3'
-                            : idx === HERO_FEATURES.length - 1
-                              ? 'sm:pl-3'
-                              : 'sm:px-3'
-                        }`}
-                      >
-                        <Icon
-                          className={`h-7 w-7 stroke-[2] ${feat.iconColor}`}
-                        />
-                        <span className="text-xs font-bold leading-snug text-[#07183B] sm:text-[13px]">
-                          {feat.label}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {/* Functional CTA Buttons */}
-                <div className="flex flex-wrap items-center gap-3.5 pt-1 sm:gap-4">
+                {/* Primary & Secondary CTAs */}
+                <div className="flex flex-wrap items-center gap-3.5 pt-1">
                   <Link
                     href="#quote-section"
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#FF7300] px-6 py-3.5 text-sm font-bold text-white shadow-[0_12px_28px_-8px_rgba(255,115,0,0.52)] transition-all duration-150 hover:bg-[#EA6500] sm:text-[15px] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B6EFD]"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl btn-glow-primary px-6 py-3.5 text-sm font-bold text-white transition-all duration-150 whitespace-nowrap shrink-0"
                   >
-                    <span>Get Your Website Today</span>
+                    <span>Start Your Project</span>
                     <ArrowRight className="h-4 w-4" />
                   </Link>
-
-                  <a
-                    href={COMPANY_INFO.whatsappUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2.5 rounded-xl border-2 border-[#07183B] bg-white px-6 py-3 text-sm font-bold text-[#07183B] transition-colors duration-150 hover:bg-[#ECF3FC] sm:text-[15px] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B6EFD]"
+                  <Link
+                    href="/portfolio"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#9BB6D9] bg-white px-6 py-3.5 text-sm font-bold text-[#002060] shadow-xs transition-colors duration-150 hover:border-[#1274C0] hover:bg-[#EFF6FE] whitespace-nowrap shrink-0"
                   >
-                    <MessageCircle className="h-5 w-5 text-[#25D366]" />
-                    <span>Chat on WhatsApp</span>
-                  </a>
+                    <Play className="h-3.5 w-3.5 fill-[#1274C0] text-[#1274C0]" />
+                    <span>Explore Our Work</span>
+                  </Link>
                 </div>
 
-                {/* Starting Price Callout */}
-                <div className="flex flex-wrap items-baseline gap-2.5 pt-1">
-                  <span className="font-display text-lg font-extrabold text-[#07183B] sm:text-xl">
-                    Starting at Just
-                  </span>
-                  <span className="relative inline-block font-display text-3xl font-extrabold leading-none text-[#FF7A00] tabular-nums sm:text-[2.4rem]">
-                    ₹9,950
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute -bottom-2 left-0 right-0 h-2.5 rounded-[50%] border-t-[4px] border-[#FF7A00] -rotate-[1.5deg]"
-                    />
-                  </span>
+                {/* 3 Trust Pillars */}
+                <div className="grid max-w-xl grid-cols-1 gap-3 pt-2 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-[#D0DEEF]">
+                  <div className="flex items-center gap-2.5 sm:pr-4">
+                    <Users className="h-5 w-5 shrink-0 text-[#FF6C00]" />
+                    <span className="text-xs font-bold leading-snug text-[#002060]">
+                      Business Focused Solutions
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2.5 sm:px-4">
+                    <Layers className="h-5 w-5 shrink-0 text-[#1274C0]" />
+                    <span className="text-xs font-bold leading-snug text-[#002060]">
+                      Modern Technologies
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2.5 sm:pl-4">
+                    <Headphones className="h-5 w-5 shrink-0 text-[#FF6C00]" />
+                    <span className="text-xs font-bold leading-snug text-[#002060]">
+                      Dedicated Project Support
+                    </span>
+                  </div>
                 </div>
               </div>
 
-              {/* Tablet & Mobile Right-Side Laptop/Mobile Visual */}
-              <div className="lg:hidden">
-                <div className="relative overflow-hidden rounded-2xl border border-[#CBD8EC] bg-white shadow-[0_18px_46px_rgba(7,24,59,0.14)]">
-                  <Image
-                    src="/images/hero-stackearn-laptop-mobile.png"
-                    alt="StackEarn IT Solutions business website displayed on laptop and smartphone"
-                    width={974}
-                    height={887}
-                    priority
-                    sizes="(max-width: 1024px) 100vw, 55vw"
-                    referrerPolicy="no-referrer"
-                    className="h-auto w-full object-cover"
-                  />
+              {/* Right Column — Reference Interactive Studio Showcase (image_9bbb4f97.png) */}
+              <div className="lg:col-span-6">
+                <div className="relative overflow-hidden rounded-2xl border border-[#DCE7F5] bg-white/75 p-2 shadow-[0_22px_52px_rgba(0,32,96,0.09)] backdrop-blur-sm">
+                  <div className="relative aspect-[948/625] w-full overflow-hidden rounded-xl">
+                    <Image
+                      src="/images/hero-stackearn-light-showcase.png"
+                      alt="StackEarn IT Solutions web development, mobile app development, CRM and SaaS dashboards, e-commerce, and digital marketing showcase"
+                      width={948}
+                      height={625}
+                      priority
+                      sizes="(max-width: 1024px) 100vw, 50vw"
+                      referrerPolicy="no-referrer"
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
+
+            {/* Bottom 5 Service Highlights Strip */}
+            <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+              {HERO_SERVICE_STRIP.map((card) => {
+                const Icon = card.icon;
+                const isOrange = card.accent === 'orange';
+                return (
+                  <Link
+                    key={card.title}
+                    href={card.href}
+                    className="group flex flex-col justify-between gap-3 rounded-2xl border border-[#DCE7F5] bg-white p-4 shadow-[0_12px_30px_rgba(0,32,96,0.06)] transition-all duration-150 hover:-translate-y-0.5 hover:border-[#1274C0]/55 hover:shadow-[0_18px_36px_rgba(18,116,192,0.12)]"
+                  >
+                    <div className="flex items-start gap-3">
+                      <span
+                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                          isOrange
+                            ? 'bg-[#FFF1E6] text-[#FF6C00]'
+                            : 'bg-[#EAF3FE] text-[#1274C0]'
+                        }`}
+                      >
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      <h2 className="font-display text-sm font-extrabold leading-snug text-[#002060] group-hover:text-[#1274C0]">
+                        {card.title}
+                      </h2>
+                    </div>
+
+                    <div className="flex items-end justify-between gap-2">
+                      <p className="text-xs leading-relaxed text-[#4C6285]">
+                        {card.description}
+                      </p>
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#EAF3FE] text-[#1274C0] transition-colors group-hover:bg-[#1274C0] group-hover:text-white">
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </span>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
           </div>
         </section>
 
-        {/* 2. Services Overview (All 11 Services) */}
-        <section className="border-b border-[#1B2B43] bg-[#080E20] py-20">
-          <div className="mx-auto max-w-7xl px-6">
-            <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+        {/* 2. Services Overview (Matching Reference image_d964f33e.png) */}
+        <section className="relative overflow-hidden border-b border-[#DCE7F5] bg-gradient-to-b from-[#FFFFFF] via-[#F7FAFF] to-[#EEF5FE] py-20">
+          {/* Decorative Soft Waves matching Reference */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-16 right-0 h-64 w-1/2 rounded-bl-[160px] bg-[#EBF3FE]/70 blur-2xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-16 -right-10 h-44 w-96 rounded-tl-[140px] bg-gradient-to-tr from-[#FF6C00]/18 to-[#FF6C00]/5 blur-xl"
+          />
+
+          <div className="relative z-10 mx-auto max-w-7xl px-6">
+            <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
               <div className="max-w-2xl">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
-                  Our Services
-                </p>
-                <h2 className="mt-2 font-display text-[clamp(1.75rem,3vw,2.6rem)] font-extrabold tracking-tight text-white [text-wrap:balance]">
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#D4E3F6] bg-[#EAF2FE] px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#1274C0]">
+                  <LayoutGrid className="h-3.5 w-3.5 text-[#FF6C00]" />
+                  <span>Our Services</span>
+                </div>
+                <h2 className="mt-3 font-display text-[clamp(1.85rem,3.2vw,2.75rem)] font-extrabold leading-[1.15] tracking-tight text-[#002060]">
                   End-to-End{' '}
-                  <span className="text-[#00C8F0]">Engineering &amp; Digital</span>{' '}
-                  Services
+                  <span className="text-[#1274C0]">Engineering &amp;</span>
+                  <br />
+                  <span className="text-[#FF6C00]">Digital </span>
+                  <span className="relative inline-block text-[#002060]">
+                    Services
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -bottom-1.5 left-0 right-0 h-2.5 rounded-[50%] border-t-[4px] border-[#FF6C00] -rotate-[1.2deg]"
+                    />
+                  </span>
                 </h2>
               </div>
-              <Link
-                href="/services"
-                className="inline-flex items-center gap-2 text-sm font-semibold text-[#00C8F0] transition-colors hover:text-white shrink-0"
-              >
-                <span>Explore All {SERVICES.length} Services</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
+
+              <div className="flex flex-col items-start gap-4 lg:max-w-md lg:items-end lg:text-right">
+                <p className="text-sm leading-relaxed text-[#4C6285]">
+                  We offer a complete range of technology and digital services
+                  to help businesses build, scale and grow online.
+                </p>
+                <Link
+                  href="/services"
+                  className="inline-flex items-center gap-2 rounded-xl border-[1.5px] border-[#FF6C00] bg-white px-5 py-2.5 text-sm font-bold text-[#FF6C00] transition-colors hover:bg-[#FF6C00] hover:text-white shrink-0"
+                >
+                  <span>Explore All {SERVICES.length} Services</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
             </div>
 
             <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -247,14 +292,17 @@ export default function HomePage() {
         </section>
 
         {/* 3. Why Choose StackEarn */}
-        <section className="atmospheric-bg border-b border-[#1B2B43] py-20">
+        <section className="atmospheric-bg border-b border-[#DCE7F5] py-20">
           <div className="mx-auto max-w-7xl px-6">
             <div className="mx-auto max-w-3xl text-center">
-              <h2 className="font-display text-[clamp(1.75rem,3vw,2.6rem)] font-extrabold tracking-tight text-white [text-wrap:balance]">
+              <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#FF6C00]">
+                Why Partner With Us
+              </p>
+              <h2 className="mt-2 font-display text-[clamp(1.75rem,3vw,2.6rem)] font-extrabold tracking-tight text-[#002060] [text-wrap:balance]">
                 Why Choose{' '}
-                <span className="text-[#00C8F0]">{COMPANY_INFO.name}</span>
+                <span className="text-[#1274C0]">{COMPANY_INFO.name}</span>
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-[#AAB8CC] sm:text-base">
+              <p className="mt-3 text-sm leading-relaxed text-[#4C6285] sm:text-base">
                 We combine practical product design, reliable software
                 architecture, and responsive client communication from initial
                 scoping through production deployment.
@@ -262,22 +310,27 @@ export default function HomePage() {
             </div>
 
             <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {WHY_CHOOSE_PILLARS.map((pillar) => {
+              {WHY_CHOOSE_PILLARS.map((pillar, idx) => {
                 const Icon = WHY_ICONS[pillar.iconName];
+                const isOrange = idx % 2 === 1;
                 return (
                   <article
                     key={pillar.title}
-                    className="glass-card flex flex-col gap-4 rounded-xl p-6 transition-colors hover:border-[#00C8F0]/55"
+                    className="glass-card flex flex-col gap-4 rounded-2xl p-6 transition-all hover:-translate-y-0.5 hover:border-[#1274C0]/45"
                   >
                     <div className="flex items-center gap-4">
-                      <span className="glow-tile flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-white">
+                      <span
+                        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-white ${
+                          isOrange ? 'service-tile-cyan' : 'service-tile-blue'
+                        }`}
+                      >
                         <Icon className="h-6 w-6" />
                       </span>
-                      <h3 className="font-display text-base font-bold leading-snug text-white">
+                      <h3 className="font-display text-base font-extrabold leading-snug text-[#002060]">
                         {pillar.title}
                       </h3>
                     </div>
-                    <p className="text-sm leading-relaxed text-[#AAB8CC]">
+                    <p className="text-sm leading-relaxed text-[#4C6285]">
                       {pillar.description}
                     </p>
                   </article>
@@ -288,15 +341,15 @@ export default function HomePage() {
         </section>
 
         {/* 4. Technology Expertise */}
-        <section className="border-b border-[#1B2B43] bg-[#080E20] py-20">
+        <section className="border-b border-[#DCE7F5] bg-white py-20">
           <div className="mx-auto max-w-7xl px-6">
             <div className="mb-10 max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+              <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#FF6C00]">
                 Technology Expertise
               </p>
-              <h2 className="mt-2 font-display text-[clamp(1.75rem,3vw,2.5rem)] font-extrabold tracking-tight text-white">
+              <h2 className="mt-2 font-display text-[clamp(1.75rem,3vw,2.5rem)] font-extrabold tracking-tight text-[#002060]">
                 Modern Proven{' '}
-                <span className="text-[#00C8F0]">Technologies</span>
+                <span className="text-[#1274C0]">Technologies</span>
               </h2>
             </div>
 
@@ -305,21 +358,21 @@ export default function HomePage() {
         </section>
 
         {/* 5. Featured Portfolio (All 6 Real Projects with Project-Specific Visuals) */}
-        <section className="atmospheric-bg border-b border-[#1B2B43] py-20">
+        <section className="atmospheric-bg border-b border-[#DCE7F5] py-20">
           <div className="mx-auto max-w-7xl px-6">
             <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
               <div className="max-w-2xl">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+                <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#FF6C00]">
                   Featured Portfolio
                 </p>
-                <h2 className="mt-2 font-display text-[clamp(1.75rem,3vw,2.6rem)] font-extrabold tracking-tight text-white [text-wrap:balance]">
+                <h2 className="mt-2 font-display text-[clamp(1.75rem,3vw,2.6rem)] font-extrabold tracking-tight text-[#002060] [text-wrap:balance]">
                   Real Websites &amp;{' '}
-                  <span className="text-[#00C8F0]">Mobile Applications</span>
+                  <span className="text-[#1274C0]">Mobile Applications</span>
                 </h2>
               </div>
               <Link
                 href="/portfolio"
-                className="inline-flex items-center gap-2 text-sm font-semibold text-[#00C8F0] transition-colors hover:text-white shrink-0"
+                className="inline-flex items-center gap-2 text-sm font-bold text-[#1274C0] transition-colors hover:text-[#FF6C00] shrink-0"
               >
                 <span>Open Full Portfolio</span>
                 <ArrowRight className="h-4 w-4" />
@@ -335,21 +388,21 @@ export default function HomePage() {
         </section>
 
         {/* 6. Industries We Serve */}
-        <section className="border-b border-[#1B2B43] bg-[#080E20] py-20">
+        <section className="border-b border-[#DCE7F5] bg-white py-20">
           <div className="mx-auto max-w-7xl px-6">
             <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
               <div className="max-w-2xl">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+                <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#FF6C00]">
                   Industries We Serve
                 </p>
-                <h2 className="mt-2 font-display text-[clamp(1.75rem,3vw,2.5rem)] font-extrabold tracking-tight text-white">
+                <h2 className="mt-2 font-display text-[clamp(1.75rem,3vw,2.5rem)] font-extrabold tracking-tight text-[#002060]">
                   Focused{' '}
-                  <span className="text-[#00C8F0]">Industry Solutions</span>
+                  <span className="text-[#1274C0]">Industry Solutions</span>
                 </h2>
               </div>
               <Link
                 href="/industries"
-                className="inline-flex items-center gap-2 text-sm font-semibold text-[#00C8F0] transition-colors hover:text-white shrink-0"
+                className="inline-flex items-center gap-2 text-sm font-bold text-[#1274C0] transition-colors hover:text-[#FF6C00] shrink-0"
               >
                 <span>Explore Dedicated Industry Pages</span>
                 <ArrowRight className="h-4 w-4" />
@@ -357,54 +410,67 @@ export default function HomePage() {
             </div>
 
             <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {INDUSTRIES_SERVED.map((industry) => (
-                <div
-                  key={industry.name}
-                  className="glass-card flex flex-col gap-3 rounded-xl p-6 transition-colors hover:border-[#00C8F0]/50"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#1B2B43] bg-[#050816] text-[#00C8F0]">
-                      <Building2 className="h-4 w-4" />
-                    </span>
-                    <h3 className="font-display text-base font-bold text-white">
-                      {industry.name}
-                    </h3>
+              {INDUSTRIES_SERVED.map((industry, idx) => {
+                const isOrange = idx % 2 === 1;
+                return (
+                  <div
+                    key={industry.name}
+                    className="glass-card flex flex-col gap-3 rounded-2xl p-6 transition-all hover:-translate-y-0.5 hover:border-[#1274C0]/45"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span
+                        className={`flex h-9 w-9 items-center justify-center rounded-lg ${
+                          isOrange
+                            ? 'bg-[#FFF1E6] text-[#FF6C00]'
+                            : 'bg-[#EAF3FE] text-[#1274C0]'
+                        }`}
+                      >
+                        <Building2 className="h-4 w-4" />
+                      </span>
+                      <h3 className="font-display text-base font-extrabold text-[#002060]">
+                        {industry.name}
+                      </h3>
+                    </div>
+                    <p className="text-sm leading-relaxed text-[#4C6285]">
+                      {industry.summary}
+                    </p>
                   </div>
-                  <p className="text-sm leading-relaxed text-[#AAB8CC]">
-                    {industry.summary}
-                  </p>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </section>
 
         {/* 7. Development Process */}
-        <section className="atmospheric-bg border-b border-[#1B2B43] py-20">
+        <section className="atmospheric-bg border-b border-[#DCE7F5] py-20">
           <div className="mx-auto max-w-7xl px-6">
             <div className="max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+              <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#FF6C00]">
                 Development Process
               </p>
-              <h2 className="mt-2 font-display text-[clamp(1.75rem,3vw,2.5rem)] font-extrabold tracking-tight text-white [text-wrap:balance]">
+              <h2 className="mt-2 font-display text-[clamp(1.75rem,3vw,2.5rem)] font-extrabold tracking-tight text-[#002060] [text-wrap:balance]">
                 Structured Delivery From{' '}
-                <span className="text-[#00C8F0]">Discovery to Launch</span>
+                <span className="text-[#1274C0]">Discovery to Launch</span>
               </h2>
             </div>
 
             <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {DEVELOPMENT_PROCESS.map((phase) => (
+              {DEVELOPMENT_PROCESS.map((phase, idx) => (
                 <div
                   key={phase.step}
-                  className="glass-card rounded-xl p-6 transition-colors hover:border-[#00C8F0]/50"
+                  className="glass-card rounded-2xl p-6 transition-all hover:-translate-y-0.5 hover:border-[#1274C0]/45"
                 >
-                  <div className="font-mono text-sm font-semibold text-[#00C8F0]">
+                  <div
+                    className={`font-mono text-sm font-bold tabular-nums ${
+                      idx % 2 === 1 ? 'text-[#FF6C00]' : 'text-[#1274C0]'
+                    }`}
+                  >
                     {phase.step}.
                   </div>
-                  <h3 className="mt-2 font-display text-lg font-bold text-white">
+                  <h3 className="mt-2 font-display text-lg font-extrabold text-[#002060]">
                     {phase.title}
                   </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#AAB8CC]">
+                  <p className="mt-2 text-sm leading-relaxed text-[#4C6285]">
                     {phase.detail}
                   </p>
                 </div>
@@ -414,17 +480,17 @@ export default function HomePage() {
         </section>
 
         {/* 8. Client Testimonial Drafts (Industry-Specific, Pending Client Approval, Zero Fake Stars) */}
-        <section className="border-b border-[#1B2B43] bg-[#080E20] py-20">
+        <section className="border-b border-[#DCE7F5] bg-white py-20">
           <div className="mx-auto max-w-7xl px-6">
             <div className="max-w-3xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+              <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#FF6C00]">
                 Client Feedback &amp; Partnerships
               </p>
-              <h2 className="mt-2 font-display text-[clamp(1.75rem,3vw,2.5rem)] font-extrabold tracking-tight text-white">
+              <h2 className="mt-2 font-display text-[clamp(1.75rem,3vw,2.5rem)] font-extrabold tracking-tight text-[#002060]">
                 Project Perspectives From{' '}
-                <span className="text-[#00C8F0]">Our Client Partners</span>
+                <span className="text-[#1274C0]">Our Client Partners</span>
               </h2>
-              <p className="mt-2.5 text-sm leading-relaxed text-[#AAB8CC]">
+              <p className="mt-2.5 text-sm leading-relaxed text-[#4C6285]">
                 Below are project-specific testimonial drafts prepared for our
                 clients across real estate, e-commerce, voice chat, and live
                 streaming platforms. Each entry remains clearly marked as a
@@ -433,43 +499,47 @@ export default function HomePage() {
             </div>
 
             <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
-              {CLIENT_PARTNERS.map((partner) => (
+              {CLIENT_PARTNERS.map((partner, idx) => (
                 <article
                   key={partner.name}
-                  className="glass-card flex h-full flex-col justify-between rounded-xl p-6 transition-colors hover:border-[#00C8F0]/50"
+                  className="glass-card flex h-full flex-col justify-between rounded-2xl p-6 transition-all hover:-translate-y-0.5 hover:border-[#1274C0]/45"
                 >
                   <div>
                     <div className="flex items-center gap-3.5">
-                      <span className="glow-tile flex h-11 w-11 shrink-0 items-center justify-center rounded-xl font-display text-sm font-bold text-white">
+                      <span
+                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl font-display text-sm font-bold text-white ${
+                          idx % 2 === 1 ? 'service-tile-cyan' : 'service-tile-blue'
+                        }`}
+                      >
                         {partner.initials}
                       </span>
                       <div>
-                        <h3 className="font-display text-base font-bold text-white">
+                        <h3 className="font-display text-base font-extrabold text-[#002060]">
                           {partner.name}
                         </h3>
-                        <p className="text-xs text-[#00C8F0]">
+                        <p className="text-xs font-semibold text-[#1274C0]">
                           {partner.designation}
                         </p>
                       </div>
                     </div>
 
-                    <div className="mt-4 text-xs font-semibold text-white/95">
+                    <div className="mt-4 text-xs font-bold text-[#002060]">
                       {partner.industryOrProject}
                     </div>
 
-                    <p className="mt-3 text-sm leading-relaxed text-[#AAB8CC]">
+                    <p className="mt-3 text-sm leading-relaxed text-[#4C6285]">
                       {partner.testimonialDraft}
                     </p>
                   </div>
 
-                  <div className="mt-6 space-y-3 border-t border-[#1B2B43] pt-4">
-                    <div className="text-[11px] font-medium text-[#AAB8CC]/85">
+                  <div className="mt-6 space-y-3 border-t border-[#E1EBF7] pt-4">
+                    <div className="text-[11px] font-semibold text-[#5E7497]">
                       {partner.draftBadge}
                     </div>
                     <div className="flex items-center justify-between gap-2">
                       <Link
                         href={`/portfolio/${partner.projectSlug}`}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#00C8F0] hover:text-white"
+                        className="inline-flex items-center gap-1 text-xs font-bold text-[#1274C0] hover:text-[#FF6C00]"
                       >
                         <span>View Project</span>
                         <ArrowRight className="h-3.5 w-3.5" />
@@ -480,7 +550,7 @@ export default function HomePage() {
                           target="_blank"
                           rel="noopener noreferrer"
                           aria-label={`Open external link for ${partner.name}`}
-                          className="inline-flex items-center gap-1 text-[11px] text-[#AAB8CC] hover:text-white"
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#4C6285] hover:text-[#1274C0]"
                         >
                           <span>Live</span>
                           <ExternalLink className="h-3 w-3" />
@@ -495,21 +565,21 @@ export default function HomePage() {
         </section>
 
         {/* 9. Latest Blog Articles (With Unique Article Visuals) */}
-        <section className="atmospheric-bg border-b border-[#1B2B43] py-20">
+        <section className="atmospheric-bg border-b border-[#DCE7F5] py-20">
           <div className="mx-auto max-w-7xl px-6">
             <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
               <div className="max-w-2xl">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+                <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#FF6C00]">
                   Latest Articles
                 </p>
-                <h2 className="mt-2 font-display text-[clamp(1.75rem,3vw,2.5rem)] font-extrabold tracking-tight text-white">
+                <h2 className="mt-2 font-display text-[clamp(1.75rem,3vw,2.5rem)] font-extrabold tracking-tight text-[#002060]">
                   Insights &amp;{' '}
-                  <span className="text-[#00C8F0]">Project Spotlights</span>
+                  <span className="text-[#1274C0]">Project Spotlights</span>
                 </h2>
               </div>
               <Link
                 href="/blog"
-                className="inline-flex items-center gap-2 text-sm font-semibold text-[#00C8F0] transition-colors hover:text-white shrink-0"
+                className="inline-flex items-center gap-2 text-sm font-bold text-[#1274C0] transition-colors hover:text-[#FF6C00] shrink-0"
               >
                 <span>Read All Articles</span>
                 <ArrowRight className="h-4 w-4" />
@@ -520,19 +590,19 @@ export default function HomePage() {
               {latestBlogs.map((post) => (
                 <article
                   key={post.slug}
-                  className="glass-card group flex flex-col overflow-hidden rounded-xl transition-all duration-150 hover:-translate-y-0.5 hover:border-[#00C8F0]/55"
+                  className="glass-card group flex flex-col overflow-hidden rounded-2xl transition-all duration-150 hover:-translate-y-0.5 hover:border-[#1274C0]/45"
                 >
                   <Link
                     href={`/blog/${post.slug}`}
-                    className="block border-b border-[#1B2B43]"
+                    className="block border-b border-[#DCE7F5]"
                   >
                     <BlogArticleVisual article={post} />
                   </Link>
 
                   <div className="flex flex-1 flex-col justify-between p-6">
                     <div>
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-[#AAB8CC]">
-                        <span className="font-semibold text-[#00C8F0]">
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-[#4C6285]">
+                        <span className="font-bold text-[#1274C0]">
                           {post.category}
                         </span>
                         <span aria-hidden="true">·</span>
@@ -540,19 +610,19 @@ export default function HomePage() {
                         <span aria-hidden="true">·</span>
                         <span>{post.readingTime}</span>
                       </div>
-                      <h3 className="mt-3 font-display text-lg font-bold leading-snug text-white transition-colors group-hover:text-[#00C8F0]">
+                      <h3 className="mt-3 font-display text-lg font-extrabold leading-snug text-[#002060] transition-colors group-hover:text-[#1274C0]">
                         <Link href={`/blog/${post.slug}`}>{post.title}</Link>
                       </h3>
-                      <p className="mt-2.5 text-sm leading-relaxed text-[#AAB8CC]">
+                      <p className="mt-2.5 text-sm leading-relaxed text-[#4C6285]">
                         {post.excerpt}
                       </p>
                     </div>
 
-                    <div className="mt-6 flex items-center justify-between border-t border-[#1B2B43] pt-4 text-xs text-[#AAB8CC]">
-                      <span>{post.author}</span>
+                    <div className="mt-6 flex items-center justify-between border-t border-[#E1EBF7] pt-4 text-xs text-[#4C6285]">
+                      <span className="font-medium">{post.author}</span>
                       <Link
                         href={`/blog/${post.slug}`}
-                        className="font-semibold text-[#00C8F0] hover:text-white"
+                        className="font-bold text-[#1274C0] hover:text-[#FF6C00]"
                       >
                         Read More →
                       </Link>
@@ -567,7 +637,7 @@ export default function HomePage() {
         {/* 10. Request A Quote CTA */}
         <section
           id="quote-section"
-          className="atmospheric-quote-bg border-b border-[#1B2B43] py-20 lg:py-24"
+          className="atmospheric-quote-bg border-b border-[#DCE7F5] py-20 lg:py-24"
         >
           <div className="mx-auto max-w-4xl px-6">
             <QuoteForm />

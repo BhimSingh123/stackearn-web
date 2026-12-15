@@ -1,8 +1,9 @@
-import { GoogleGenAI, ThinkingLevel } from '@google/genai';
+import { GoogleGenAI } from '@google/genai';
 import { NextRequest, NextResponse } from 'next/server';
 import { buildAssistantKnowledgeContext } from '@/lib/ai-knowledge';
 import { COMPANY_INFO } from '@/lib/stackearn-data';
 
+const GEMINI_MODEL = 'gemini-4-hydrogen';
 const RATE_WINDOW_MS = 5 * 60 * 1000;
 const MAX_REQUESTS_PER_WINDOW = 20;
 
@@ -90,6 +91,75 @@ interface HistoryMessage {
   content: string;
 }
 
+interface ParsedApiError {
+  status?: number;
+  message: string;
+}
+
+function parseGeminiError(err: unknown): ParsedApiError {
+  if (err && typeof err === 'object') {
+    const record = err as { status?: unknown; code?: unknown; message?: unknown };
+    const status =
+      typeof record.status === 'number'
+        ? record.status
+        : typeof record.code === 'number'
+          ? record.code
+          : undefined;
+    const message =
+      typeof record.message === 'string'
+        ? record.message
+        : String(err);
+    return { status, message };
+  }
+  return { message: String(err) };
+}
+
+function isRetryableError(parsed: ParsedApiError): boolean {
+  if (
+    parsed.status === 500 ||
+    parsed.status === 502 ||
+    parsed.status === 503 ||
+    parsed.status === 504
+  ) {
+    return true;
+  }
+  const upper = parsed.message.toUpperCase();
+  return upper.includes('UNAVAILABLE') || upper.includes('ECONNRESET') || upper.includes('ETIMEDOUT');
+}
+
+async function createAssistantInteraction(
+  ai: GoogleGenAI,
+  promptText: string,
+  systemInstruction: string
+) {
+  let lastError: unknown;
+  const maxAttempts = 2;
+
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    try {
+      return await ai.interactions.create({
+        model: GEMINI_MODEL,
+        input: promptText,
+        system_instruction: systemInstruction,
+        generation_config: {
+          thinking_level: 'low',
+        },
+        store: false,
+      });
+    } catch (err) {
+      lastError = err;
+      const parsed = parseGeminiError(err);
+      if (attempt < maxAttempts - 1 && isRetryableError(parsed)) {
+        await new Promise((resolve) => setTimeout(resolve, 450 * (attempt + 1)));
+        continue;
+      }
+      throw err;
+    }
+  }
+
+  throw lastError;
+}
+
 export async function POST(req: NextRequest) {
   try {
     const ip = getClientIp(req);
@@ -109,7 +179,7 @@ export async function POST(req: NextRequest) {
         {
           configured: false,
           error:
-            'StackEarn AI Assistant requires GEMINI_API_KEY to be configured on the server. Please use our Quote or Hire StackEarn forms, or contact sales@stackearn.com.',
+            'StackEarn AI Assistant is currently unavailable until the server API secret is configured. Please use our Quote form (/contact#quote-section), Hire StackEarn (/hire-me#hire-form), or email sales@stackearn.com.',
         },
         { status: 503 }
       );
@@ -180,23 +250,18 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    const response = await ai.models.generateContent({
-      model: 'gemini-4-hydrogen',
-      contents: promptText,
-      config: {
-        systemInstruction: buildSystemInstruction(),
-        thinkingConfig: {
-          thinkingLevel: ThinkingLevel.LOW,
-        },
-      },
-    });
+    const interaction = await createAssistantInteraction(
+      ai,
+      promptText,
+      buildSystemInstruction()
+    );
 
-    const reply = response.text?.trim();
+    const reply = interaction.output_text?.trim();
     if (!reply) {
       return NextResponse.json(
         {
           error:
-            "I don't have verified information about that yet. Please contact StackEarn IT Solutions directly at sales@stackearn.com.",
+            "I couldn't generate a response right now. Please contact StackEarn IT Solutions directly at sales@stackearn.com or +91 7850972904.",
         },
         { status: 502 }
       );
@@ -204,13 +269,46 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ reply });
   } catch (err) {
-    console.error('AI Assistant route error:', err);
+    const parsed = parseGeminiError(err);
+    const upper = parsed.message.toUpperCase();
+    console.error('AI Assistant route error:', parsed.status ?? 'unknown', parsed.message);
+
+    if (
+      parsed.status === 429 ||
+      upper.includes('RESOURCE_EXHAUSTED') ||
+      upper.includes('QUOTA')
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            'AI Assistant capacity is temporarily busy due to quota limits. Please wait a moment and try again, or reach us directly at sales@stackearn.com or +91 7850972904.',
+        },
+        { status: 429 }
+      );
+    }
+
+    if (
+      parsed.status === 401 ||
+      parsed.status === 403 ||
+      upper.includes('API_KEY_INVALID') ||
+      upper.includes('PERMISSION_DENIED')
+    ) {
+      return NextResponse.json(
+        {
+          configured: false,
+          error:
+            'Unable to authenticate the AI Assistant service right now. Please use our Quote form (/contact#quote-section) or email sales@stackearn.com.',
+        },
+        { status: 503 }
+      );
+    }
+
     return NextResponse.json(
       {
         error:
           'Unable to reach StackEarn AI Assistant right now. Please use our Quote form (/contact#quote-section) or email sales@stackearn.com.',
       },
-      { status: 500 }
+      { status: 502 }
     );
   }
 }

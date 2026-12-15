@@ -3,13 +3,17 @@ import Image from 'next/image';
 import Link from 'next/link';
 import {
   ArrowRight,
+  Building2,
   CheckCircle2,
   Code2,
   Compass,
   Handshake,
+  Layers,
+  LayoutGrid,
   Mail,
   MapPin,
   Phone,
+  Rocket,
   ShieldCheck,
   Target,
   Users,
@@ -33,30 +37,34 @@ export const metadata: Metadata = {
   },
 };
 
-const VALUES = [
+const CORE_PRINCIPLES = [
   {
     title: 'Engineering Clarity',
     description:
       'We recommend practical, maintainable technology stacks fitted directly to your business scope rather than unnecessary complexity.',
     icon: ShieldCheck,
+    accent: 'blue' as const,
   },
   {
     title: 'Structured Execution',
     description:
       'Every engagement follows clear requirements scoping, responsive cross-device verification, and transparent client checkpoints.',
     icon: CheckCircle2,
+    accent: 'orange' as const,
   },
   {
     title: 'User-First Craft',
     description:
       'Accessible typography, cohesive UI hierarchies, and dependable performance across smartphones, tablets, and desktops.',
     icon: Users,
+    accent: 'blue' as const,
   },
   {
     title: 'Long-Term Partnership',
     description:
       'Direct communication from discovery through deployment, ongoing maintenance, SEO alignment, and campaign growth.',
     icon: Handshake,
+    accent: 'orange' as const,
   },
 ];
 
@@ -81,7 +89,7 @@ export default function AboutPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#050816] text-white">
+    <div className="flex min-h-screen flex-col bg-[#F7FAFF] text-[#002060]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
@@ -89,51 +97,88 @@ export default function AboutPage() {
       <Navbar />
 
       <main className="flex-1">
-        {/* Hero / Company Introduction */}
-        <section className="atmospheric-bg border-b border-[#1B2B43] py-16 lg:py-24">
-          <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-6 lg:grid-cols-12">
+        {/* 1. Hero / Company Overview + Company Snapshot */}
+        <section className="relative overflow-hidden border-b border-[#DCE7F5] bg-gradient-to-br from-[#FFFFFF] via-[#F2F7FE] to-[#DCE9FA] py-14 lg:py-20">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 right-1/4 h-80 w-80 rounded-full bg-[#1274C0]/8 blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-14 left-0 h-44 w-96 rounded-tr-[140px] bg-[#E3EEFC]/80 blur-xl"
+          />
+
+          <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-6 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-7">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
-                About {COMPANY_INFO.name}
-              </p>
-              <h1 className="mt-3 font-display text-[clamp(2rem,3.8vw,3.15rem)] font-extrabold leading-[1.14] tracking-tight text-white [text-wrap:balance]">
-                Technology-Driven Software &amp;{' '}
-                <span className="text-[#00C8F0]">Digital Business Solutions</span>
+              <div className="flex items-center gap-3">
+                <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#FF6C00]">
+                  About {COMPANY_INFO.name}
+                </p>
+                <span
+                  aria-hidden="true"
+                  className="h-[2px] w-10 rounded-full bg-[#FF6C00]"
+                />
+              </div>
+
+              <h1 className="mt-3 font-display text-[clamp(2.15rem,4vw,3.35rem)] font-extrabold leading-[1.12] tracking-tight text-[#002060] [text-wrap:balance]">
+                Technology That Moves
+                <br />
+                <span className="text-[#1274C0]">Businesses </span>
+                <span className="relative inline-block text-[#1274C0]">
+                  Forward
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -bottom-1.5 left-0 right-0 h-2.5 rounded-[50%] border-t-[4px] border-[#FF6C00] -rotate-[1.2deg]"
+                  />
+                </span>
               </h1>
-              <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#AAB8CC]">
-                {COMPANY_INFO.positioning} Headquartered in Jaipur, Rajasthan,{' '}
-                {COMPANY_INFO.name} partners with entrepreneurs, retailers,
-                real estate teams, and consumer platforms to ship dependable
-                web and mobile products.
+
+              <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#385073] sm:text-[1.06rem]">
+                A professional technology company delivering scalable websites,
+                mobile applications, custom software, CRM/ERP systems,
+                e-commerce platforms, and digital growth solutions tailored to
+                modern businesses.
               </p>
             </div>
 
             <div className="lg:col-span-5">
-              <div className="glass-card rounded-xl p-6 sm:p-7 space-y-4">
-                <div className="text-xs font-semibold uppercase tracking-wider text-[#00C8F0]">
-                  Company Snapshot
-                </div>
-                <div className="space-y-3 text-sm text-[#AAB8CC]">
-                  <div className="flex items-start gap-2.5">
-                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#00C8F0]" />
-                    <span>{COMPANY_INFO.address}</span>
+              <div className="relative">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-2.5 bottom-5 top-5 hidden w-3 rounded-r-2xl bg-[#FF6C00] sm:block"
+                />
+                <div className="relative rounded-2xl border border-[#DCE7F5] bg-white p-6 shadow-[0_22px_50px_rgba(0,32,96,0.09)] sm:p-7">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EAF3FE] text-[#1274C0]">
+                      <Building2 className="h-5 w-5" />
+                    </span>
+                    <div className="text-xs font-extrabold uppercase tracking-[0.12em] text-[#1274C0]">
+                      Company Snapshot
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2.5">
-                    <Mail className="h-4 w-4 shrink-0 text-[#00C8F0]" />
-                    <a
-                      href={`mailto:${COMPANY_INFO.email}`}
-                      className="text-white hover:text-[#00C8F0]"
-                    >
-                      {COMPANY_INFO.email}
-                    </a>
-                  </div>
-                  <div className="flex items-center gap-2.5">
-                    <Phone className="h-4 w-4 shrink-0 text-[#00C8F0]" />
+
+                  <div className="mt-5 space-y-3.5 text-sm text-[#385073]">
+                    <div className="flex items-start gap-3">
+                      <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#FF6C00]" />
+                      <span className="leading-relaxed">{COMPANY_INFO.address}</span>
+                    </div>
+
+                    <div className="border-t border-[#E6EEF8] pt-3.5">
+                      <a
+                        href={`mailto:${COMPANY_INFO.email}`}
+                        className="flex items-center gap-3 font-bold text-[#002060] transition-colors hover:text-[#1274C0]"
+                      >
+                        <Mail className="h-4 w-4 shrink-0 text-[#1274C0]" />
+                        <span>{COMPANY_INFO.email}</span>
+                      </a>
+                    </div>
+
                     <a
                       href={COMPANY_INFO.phoneHref}
-                      className="text-white hover:text-[#00C8F0]"
+                      className="flex items-center gap-3 font-bold text-[#002060] transition-colors hover:text-[#1274C0]"
                     >
-                      {COMPANY_INFO.phoneDisplay}
+                      <Phone className="h-4 w-4 shrink-0 text-[#1274C0]" />
+                      <span>{COMPANY_INFO.phoneDisplay}</span>
                     </a>
                   </div>
                 </div>
@@ -142,38 +187,48 @@ export default function AboutPage() {
           </div>
         </section>
 
-        {/* Company Focus, Mission & Vision */}
-        <section className="border-b border-[#1B2B43] bg-[#080E20] py-16 lg:py-20">
-          <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-6 lg:grid-cols-12">
-            <div className="glass-card rounded-xl p-7 sm:p-9 lg:col-span-6">
-              <h2 className="font-display text-2xl font-extrabold text-white">
-                How We Approach Software Engineering
-              </h2>
-              <p className="mt-4 text-sm leading-relaxed text-[#AAB8CC] sm:text-base">
-                Businesses deserve technology built cleanly around their real
-                customers and internal workflows—without brittle shortcuts or
-                unnecessary complexity.
-              </p>
-              <p className="mt-4 text-sm leading-relaxed text-[#AAB8CC] sm:text-base">
-                Across {SERVICES.length} specialized service disciplines—ranging
-                from Website Development, Mobile App Development, and Custom
-                Software to CRM &amp; ERP systems, E-commerce, Technical SEO,
-                and Meta Ads Management—we unite engineering precision with
-                practical business clarity.
-              </p>
+        {/* 2. Approach, Mission & Vision */}
+        <section className="border-b border-[#DCE7F5] bg-white py-14 lg:py-16">
+          <div className="mx-auto grid max-w-7xl grid-cols-1 gap-7 px-6 lg:grid-cols-12">
+            {/* Approach Card */}
+            <div className="flex flex-col justify-between rounded-2xl border border-[#DCE7F5] border-b-[4px] border-b-[#1274C0] bg-white p-7 shadow-[0_14px_34px_rgba(0,32,96,0.06)] sm:p-9 lg:col-span-6">
+              <div>
+                <div className="flex items-center gap-3.5">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#EAF3FE] to-[#FFF1E6] text-[#1274C0]">
+                    <Layers className="h-6 w-6" />
+                  </span>
+                  <h2 className="font-display text-xl font-extrabold text-[#002060] sm:text-2xl">
+                    How We Approach Software Engineering
+                  </h2>
+                </div>
+
+                <p className="mt-5 text-sm leading-relaxed text-[#4C6285] sm:text-base">
+                  Businesses deserve technology built cleanly around their real
+                  customers and internal workflows—without brittle shortcuts or
+                  unnecessary complexity.
+                </p>
+                <p className="mt-4 text-sm leading-relaxed text-[#4C6285] sm:text-base">
+                  Across {SERVICES.length} specialized service disciplines—ranging
+                  from Website Development, Mobile App Development, and Custom
+                  Software to CRM &amp; ERP systems, E-commerce, Technical SEO,
+                  and Meta Ads Management—we unite engineering precision with
+                  practical business clarity.
+                </p>
+              </div>
             </div>
 
+            {/* Mission & Vision Stack */}
             <div className="flex flex-col gap-6 lg:col-span-6">
-              <div className="glass-card rounded-xl p-7">
-                <div className="flex items-center gap-3">
-                  <span className="service-tile-blue flex h-10 w-10 items-center justify-center rounded-lg text-white">
+              <div className="flex-1 rounded-2xl border border-[#DCE7F5] border-b-[4px] border-b-[#1274C0] bg-white p-6 shadow-[0_14px_34px_rgba(0,32,96,0.06)] sm:p-7">
+                <div className="flex items-center gap-3.5">
+                  <span className="service-tile-blue flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white">
                     <Target className="h-5 w-5" />
                   </span>
-                  <h2 className="font-display text-xl font-bold text-white">
+                  <h2 className="font-display text-xl font-extrabold text-[#002060]">
                     Our Mission
                   </h2>
                 </div>
-                <p className="mt-3 text-sm leading-relaxed text-[#AAB8CC]">
+                <p className="mt-3.5 text-sm leading-relaxed text-[#4C6285]">
                   To deliver dependable, scalable websites, mobile
                   applications, and custom business automation platforms that
                   simplify operations and help organizations serve customers
@@ -181,16 +236,16 @@ export default function AboutPage() {
                 </p>
               </div>
 
-              <div className="glass-card rounded-xl p-7">
-                <div className="flex items-center gap-3">
-                  <span className="service-tile-cyan flex h-10 w-10 items-center justify-center rounded-lg text-white">
+              <div className="flex-1 rounded-2xl border border-[#DCE7F5] border-b-[4px] border-b-[#FF6C00] bg-white p-6 shadow-[0_14px_34px_rgba(0,32,96,0.06)] sm:p-7">
+                <div className="flex items-center gap-3.5">
+                  <span className="service-tile-cyan flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white">
                     <Compass className="h-5 w-5" />
                   </span>
-                  <h2 className="font-display text-xl font-bold text-white">
+                  <h2 className="font-display text-xl font-extrabold text-[#002060]">
                     Our Vision
                   </h2>
                 </div>
-                <p className="mt-3 text-sm leading-relaxed text-[#AAB8CC]">
+                <p className="mt-3.5 text-sm leading-relaxed text-[#4C6285]">
                   To stand as a trusted technology partner for growing brands
                   and enterprises seeking clean engineering, thoughtful UI/UX,
                   and honest digital execution.
@@ -200,35 +255,36 @@ export default function AboutPage() {
           </div>
         </section>
 
-        {/* Founder Section: Bhim Singh Saini */}
-        <section className="atmospheric-bg border-b border-[#1B2B43] py-16 lg:py-20">
+        {/* 3. Founder & Leadership Profile */}
+        <section className="atmospheric-bg border-b border-[#DCE7F5] py-14 lg:py-16">
           <div className="mx-auto max-w-7xl px-6">
-            <div className="glass-card-elevated rounded-xl p-8 sm:p-10">
-              <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+            <div className="relative overflow-hidden rounded-[24px] border border-[#DCE7F5] bg-white p-7 shadow-[0_22px_50px_rgba(0,32,96,0.08)] sm:p-10">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-16 -right-12 h-48 w-96 rounded-tl-[160px] bg-gradient-to-tr from-[#FF6C00]/16 via-[#FF6C00]/8 to-transparent"
+              />
+
+              <div className="relative z-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
                 <div className="lg:col-span-4">
-                  <div className="overflow-hidden rounded-xl border border-[#1B2B43] bg-gradient-to-br from-[#0B1428] to-[#050816]">
-                    <div className="relative aspect-[4/4.3] w-full overflow-hidden border-b border-[#1B2B43] bg-[#050816]">
+                  <div className="overflow-hidden rounded-2xl border border-[#DCE7F5] border-b-[4px] border-b-[#FF6C00] bg-white shadow-[0_14px_32px_rgba(0,32,96,0.08)]">
+                    <div className="relative aspect-[4/4.2] w-full overflow-hidden border-b border-[#DCE7F5] bg-[#EEF4FC]">
                       <Image
                         src="/assets/aistudio/WhatsApp_Image_2026-12-12_at_01.31.26_d81661a5.jpeg"
                         alt="Bhim Singh Saini, Founder & CEO of StackEarn IT Solutions at StackEarn headquarters in Jaipur"
                         fill
-                        sizes="(max-width: 1024px) 100vw, 340px"
+                        sizes="(max-width: 1024px) 100vw, 360px"
                         referrerPolicy="no-referrer"
-                        className="object-cover object-[56%_14%] scale-[1.08]"
-                      />
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#050816]/85 via-[#050816]/25 to-transparent"
+                        className="object-cover object-[56%_14%] scale-[1.06]"
                       />
                     </div>
-                    <div className="p-6">
-                      <h2 className="font-display text-xl font-extrabold text-white">
+                    <div className="p-5 sm:p-6">
+                      <h2 className="font-display text-xl font-extrabold text-[#002060]">
                         {COMPANY_INFO.founder}
                       </h2>
-                      <p className="mt-1 text-xs font-semibold text-[#00C8F0]">
-                        {COMPANY_INFO.founderTitle}
+                      <p className="mt-1 text-xs font-bold text-[#1274C0]">
+                        {COMPANY_INFO.founderTitle}, {COMPANY_INFO.name}
                       </p>
-                      <p className="mt-3 text-xs leading-relaxed text-[#AAB8CC]">
+                      <p className="mt-2.5 text-xs leading-relaxed text-[#4C6285]">
                         Guiding {COMPANY_INFO.name} from Jaipur, India with
                         technology-focused leadership and business-driven digital
                         product delivery.
@@ -238,19 +294,25 @@ export default function AboutPage() {
                 </div>
 
                 <div className="lg:col-span-8">
-                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
-                    Founder &amp; Leadership
-                  </p>
-                  <h3 className="mt-2 font-display text-2xl font-bold leading-snug text-white">
+                  <div className="flex items-center gap-3">
+                    <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#FF6C00]">
+                      Founder &amp; Leadership
+                    </p>
+                    <span
+                      aria-hidden="true"
+                      className="h-[2px] w-10 rounded-full bg-[#FF6C00]"
+                    />
+                  </div>
+                  <h3 className="mt-3 font-display text-2xl font-extrabold leading-snug text-[#002060] sm:text-3xl">
                     Technology Leadership Grounded in Real Business Needs
                   </h3>
-                  <p className="mt-4 text-sm leading-relaxed text-[#AAB8CC] sm:text-base">
+                  <p className="mt-4 text-sm leading-relaxed text-[#4C6285] sm:text-base">
                     Under the leadership of {COMPANY_INFO.founder},{' '}
                     {COMPANY_INFO.name} emphasizes clear technical scoping,
                     responsive digital platforms, and dependable mobile and web
                     engineering tailored to each client&rsquo;s operational goals.
                   </p>
-                  <p className="mt-3 text-sm leading-relaxed text-[#AAB8CC] sm:text-base">
+                  <p className="mt-4 text-sm leading-relaxed text-[#4C6285] sm:text-base">
                     From branded online stores and real estate web platforms to
                     live video streaming and voice party room mobile apps, our
                     team works closely with founders and directors to build
@@ -262,59 +324,84 @@ export default function AboutPage() {
           </div>
         </section>
 
-        {/* Core Values & Technology Capabilities */}
-        <section className="border-b border-[#1B2B43] bg-[#080E20] py-16 lg:py-20">
+        {/* 4. Core Principles, Technology Capabilities & CTA Banner */}
+        <section className="border-b border-[#DCE7F5] bg-white py-14 lg:py-16">
           <div className="mx-auto max-w-7xl px-6">
-            <h2 className="font-display text-2xl font-extrabold text-white sm:text-3xl">
-              Our Core Principles
-            </h2>
-            <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {VALUES.map((val) => {
-                const Icon = val.icon;
+            <div className="flex items-center gap-3">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF1E6] text-[#FF6C00]">
+                <LayoutGrid className="h-5 w-5" />
+              </span>
+              <h2 className="font-display text-2xl font-extrabold text-[#002060] sm:text-3xl">
+                Our Core Principles
+              </h2>
+            </div>
+
+            <div className="mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {CORE_PRINCIPLES.map((principle) => {
+                const Icon = principle.icon;
+                const isOrange = principle.accent === 'orange';
                 return (
-                  <div key={val.title} className="glass-card rounded-xl p-6">
-                    <span className="service-tile-blue flex h-11 w-11 items-center justify-center rounded-lg text-white">
+                  <article
+                    key={principle.title}
+                    className={`rounded-2xl border border-[#DCE7F5] border-b-[4px] bg-white p-6 shadow-[0_10px_28px_rgba(0,32,96,0.055)] transition-all hover:-translate-y-0.5 ${
+                      isOrange ? 'border-b-[#FF6C00]' : 'border-b-[#1274C0]'
+                    }`}
+                  >
+                    <span
+                      className={`flex h-11 w-11 items-center justify-center rounded-xl text-white ${
+                        isOrange ? 'service-tile-cyan' : 'service-tile-blue'
+                      }`}
+                    >
                       <Icon className="h-5 w-5" />
                     </span>
-                    <h3 className="mt-4 font-display text-base font-bold text-white">
-                      {val.title}
+                    <h3 className="mt-4 font-display text-base font-extrabold text-[#002060]">
+                      {principle.title}
                     </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-[#AAB8CC]">
-                      {val.description}
+                    <p className="mt-2 text-sm leading-relaxed text-[#4C6285]">
+                      {principle.description}
                     </p>
-                  </div>
+                  </article>
                 );
               })}
             </div>
 
-            <div className="mt-16 border-t border-[#1B2B43] pt-14">
-              <div className="mb-8 flex items-center gap-3">
-                <Code2 className="h-6 w-6 text-[#00C8F0]" />
-                <h2 className="font-display text-2xl font-extrabold text-white">
+            {/* Technology Capabilities */}
+            <div className="mt-14 border-t border-[#DCE7F5] pt-12">
+              <div className="mb-7 flex items-center gap-3">
+                <Code2 className="h-6 w-6 text-[#1274C0]" />
+                <h2 className="font-display text-2xl font-extrabold text-[#002060] sm:text-3xl">
                   Technology Capabilities
                 </h2>
               </div>
               <TechStackExplorer />
             </div>
 
-            {/* Contact CTA */}
-            <div className="mt-14 flex flex-col items-start justify-between gap-6 rounded-xl border border-[#00C8F0]/30 bg-[#050816]/85 p-8 sm:flex-row sm:items-center">
-              <div>
-                <h3 className="font-display text-xl font-bold text-white">
-                  Planning a New Website, Mobile App, or Custom Platform?
-                </h3>
-                <p className="mt-1.5 text-sm text-[#AAB8CC]">
-                  Connect with {COMPANY_INFO.name} in Jaipur to discuss your
-                  project requirements.
-                </p>
+            {/* Bottom Contact CTA Banner */}
+            <div className="mt-12 flex flex-col items-start justify-between gap-6 rounded-2xl border border-[#DCE7F5] bg-gradient-to-r from-[#EAF3FE] via-[#F7FAFF] to-[#FFF2E8] p-6 shadow-[0_14px_34px_rgba(0,32,96,0.06)] sm:p-8 lg:flex-row lg:items-center">
+              <div className="flex items-start gap-4 sm:items-center">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-[#FF6C00] shadow-xs">
+                  <Rocket className="h-6 w-6" />
+                </span>
+                <div>
+                  <h3 className="font-display text-lg font-extrabold text-[#002060] sm:text-xl">
+                    Planning a New Website, Mobile App, or Custom Platform?
+                  </h3>
+                  <p className="mt-1 text-sm text-[#4C6285]">
+                    Connect with {COMPANY_INFO.name} in Jaipur to discuss your
+                    project requirements.
+                  </p>
+                </div>
               </div>
-              <Link
-                href="/contact"
-                className="inline-flex items-center gap-2 rounded-lg btn-glow-primary px-6 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0"
-              >
-                <span>Contact StackEarn</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
+
+              <div className="flex w-full items-center justify-end border-t border-[#D5E3F5] pt-4 lg:w-auto lg:border-l lg:border-t-0 lg:pl-7 lg:pt-0">
+                <Link
+                  href="/contact"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl btn-orange-primary px-6 py-3.5 text-sm font-bold text-white whitespace-nowrap shrink-0 sm:w-auto"
+                >
+                  <span>Contact StackEarn</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
             </div>
           </div>
         </section>

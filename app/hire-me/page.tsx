@@ -196,7 +196,7 @@ export default function HireMePage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#050816] text-white">
+    <div className="flex min-h-screen flex-col bg-[#F7FAFF] text-[#002060]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -207,31 +207,31 @@ export default function HireMePage() {
 
       <main className="flex-1">
         {/* A. Hero Section */}
-        <section className="atmospheric-bg border-b border-[#1B2B43] py-16 lg:py-24">
+        <section className="atmospheric-bg border-b border-[#DCE7F5] py-16 lg:py-24">
           <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-6 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#FF6C00]">
                 Hire {COMPANY_INFO.name}
               </p>
-              <h1 className="mt-3 font-display text-[clamp(2.1rem,3.9vw,3.3rem)] font-extrabold leading-[1.13] tracking-tight text-white [text-wrap:balance]">
+              <h1 className="mt-3 font-display text-[clamp(2.1rem,3.9vw,3.3rem)] font-extrabold leading-[1.13] tracking-tight text-[#002060] [text-wrap:balance]">
                 Let&rsquo;s Build Something{' '}
-                <span className="text-[#00C8F0]">Great Together.</span>
+                <span className="text-[#1274C0]">Great Together.</span>
               </h1>
-              <p className="mt-4 max-w-[60ch] text-base leading-relaxed text-[#AAB8CC] sm:text-lg">
+              <p className="mt-4 max-w-[60ch] text-base leading-relaxed text-[#4C6285] sm:text-lg">
                 Work with {COMPANY_INFO.name} for professional web development,
                 mobile applications, custom software and digital business
                 solutions.
               </p>
 
-              <div className="mt-6 inline-flex items-center gap-3.5 rounded-xl border border-[#1B2B43] bg-[#0B1428]/90 px-4 py-3">
+              <div className="mt-6 inline-flex items-center gap-3.5 rounded-xl border border-[#DCE7F5] bg-white px-4 py-3 shadow-xs">
                 <span className="glow-tile flex h-10 w-10 shrink-0 items-center justify-center rounded-lg font-display text-sm font-bold text-white">
                   BS
                 </span>
                 <div>
-                  <div className="font-display text-sm font-bold text-white">
+                  <div className="font-display text-sm font-bold text-[#002060]">
                     {COMPANY_INFO.founder}
                   </div>
-                  <div className="text-xs text-[#00C8F0]">
+                  <div className="text-xs font-semibold text-[#1274C0]">
                     {COMPANY_INFO.founderTitle}
                   </div>
                 </div>
@@ -240,14 +240,14 @@ export default function HireMePage() {
               <div className="mt-7 flex flex-wrap items-center gap-4">
                 <a
                   href="#hire-form"
-                  className="inline-flex items-center gap-2 rounded-lg btn-glow-primary px-6 py-3.5 text-sm font-semibold text-white"
+                  className="inline-flex items-center gap-2 rounded-lg btn-orange-primary px-6 py-3.5 text-sm font-semibold text-white"
                 >
                   <span>Hire StackEarn</span>
                   <ArrowRight className="h-4 w-4" />
                 </a>
                 <Link
                   href="/contact#quote-section"
-                  className="inline-flex items-center rounded-lg border border-[#1B2B43] bg-[#0B1428] px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:border-[#00C8F0]"
+                  className="inline-flex items-center rounded-lg border border-[#1274C0]/30 bg-white px-6 py-3.5 text-sm font-semibold text-[#002060] transition-colors hover:border-[#1274C0] hover:bg-[#F2F7FE]"
                 >
                   Discuss Your Project
                 </Link>
@@ -255,27 +255,23 @@ export default function HireMePage() {
             </div>
 
             <div className="lg:col-span-5">
-              <div className="glass-card-elevated overflow-hidden rounded-2xl border border-[#1B2B43] bg-[#050816] p-2.5">
-                <div className="relative overflow-hidden rounded-xl border border-[#1B2B43]">
+              <div className="glass-card-elevated overflow-hidden rounded-2xl p-2.5">
+                <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-[#DCE7F5] bg-[#EEF4FC]">
                   <Image
-                    src="/assets/aistudio/image_ca9c1c30.png"
+                    src="/images/hero-stackearn-light-showcase.png"
                     alt="StackEarn IT Solutions software development, AI automation, and digital platform collaboration"
-                    width={1672}
-                    height={941}
+                    width={948}
+                    height={625}
                     priority
                     sizes="(max-width: 1024px) 100vw, 45vw"
                     referrerPolicy="no-referrer"
-                    className="h-auto w-full object-cover"
+                    className="h-full w-full object-contain"
                   />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050816]/75 via-transparent to-transparent"
-                  />
-                  <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between rounded-lg border border-[#1B2B43] bg-[#050816]/85 px-3.5 py-2 text-xs backdrop-blur-md">
-                    <span className="font-semibold text-white">
+                  <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between rounded-lg border border-[#DCE7F5] bg-white/95 px-3.5 py-2 text-xs shadow-sm backdrop-blur-md">
+                    <span className="font-semibold text-[#002060]">
                       Jaipur · Global Client Delivery
                     </span>
-                    <span className="font-mono text-[11px] text-[#00C8F0]">
+                    <span className="font-mono text-[11px] font-semibold text-[#1274C0]">
                       {COMPANY_INFO.founder}
                     </span>
                   </div>
@@ -286,13 +282,13 @@ export default function HireMePage() {
         </section>
 
         {/* B. About the Founder */}
-        <section className="border-b border-[#1B2B43] bg-[#080E20] py-16 lg:py-20">
+        <section className="border-b border-[#DCE7F5] bg-white py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-6">
             <div className="glass-card-elevated rounded-xl p-7 sm:p-10">
               <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
                 <div className="lg:col-span-4">
-                  <div className="overflow-hidden rounded-xl border border-[#1B2B43] bg-gradient-to-br from-[#0B1428] to-[#050816]">
-                    <div className="relative aspect-[4/4.3] w-full overflow-hidden border-b border-[#1B2B43] bg-[#050816]">
+                  <div className="overflow-hidden rounded-xl border border-[#DCE7F5] bg-white shadow-xs">
+                    <div className="relative aspect-[4/4.3] w-full overflow-hidden border-b border-[#DCE7F5] bg-[#EEF4FC]">
                       <Image
                         src="/assets/aistudio/WhatsApp_Image_2026-12-12_at_01.31.26_d81661a5.jpeg"
                         alt="Bhim Singh Saini — Founder & CEO of StackEarn IT Solutions"
@@ -301,19 +297,15 @@ export default function HireMePage() {
                         referrerPolicy="no-referrer"
                         className="object-cover object-[56%_14%] scale-[1.08]"
                       />
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#050816]/85 via-[#050816]/25 to-transparent"
-                      />
                     </div>
                     <div className="p-6">
-                      <h2 className="font-display text-xl font-extrabold text-white">
+                      <h2 className="font-display text-xl font-extrabold text-[#002060]">
                         {COMPANY_INFO.founder}
                       </h2>
-                      <p className="mt-1 text-xs font-semibold text-[#00C8F0]">
+                      <p className="mt-1 text-xs font-semibold text-[#1274C0]">
                         {COMPANY_INFO.founderTitle}
                       </p>
-                      <p className="mt-3 text-xs leading-relaxed text-[#AAB8CC]">
+                      <p className="mt-3 text-xs leading-relaxed text-[#4C6285]">
                         Leading {COMPANY_INFO.name} in Jaipur, Rajasthan, India—partnering
                         with founders and businesses on practical web, mobile, and
                         business software systems.
@@ -323,13 +315,13 @@ export default function HireMePage() {
                 </div>
 
                 <div className="lg:col-span-8">
-                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#FF6C00]">
                     About the Founder
                   </p>
-                  <h2 className="mt-2 font-display text-2xl font-extrabold text-white sm:text-3xl">
+                  <h2 className="mt-2 font-display text-2xl font-extrabold text-[#002060] sm:text-3xl">
                     Leadership Focused on Practical Software &amp; Measurable Clarity
                   </h2>
-                  <p className="mt-4 text-sm leading-relaxed text-[#AAB8CC] sm:text-base">
+                  <p className="mt-4 text-sm leading-relaxed text-[#4C6285] sm:text-base">
                     As Founder &amp; CEO of {COMPANY_INFO.name},{' '}
                     {COMPANY_INFO.founder} directs engineering collaborations
                     around real operational goals—avoiding unnecessary jargon
@@ -340,9 +332,9 @@ export default function HireMePage() {
                     {LEADERSHIP_PILLARS.map((point) => (
                       <li
                         key={point}
-                        className="flex items-start gap-2.5 text-sm text-[#CBD5E1]"
+                        className="flex items-start gap-2.5 text-sm text-[#385073]"
                       >
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#00C8F0]" />
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#1274C0]" />
                         <span>{point}</span>
                       </li>
                     ))}
@@ -354,20 +346,20 @@ export default function HireMePage() {
         </section>
 
         {/* C. What You Can Hire StackEarn For (8 Linked Cards) */}
-        <section className="atmospheric-bg border-b border-[#1B2B43] py-16 lg:py-20">
+        <section className="atmospheric-bg border-b border-[#DCE7F5] py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-6">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div className="max-w-2xl">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#1274C0]">
                   Service Capabilities
                 </p>
-                <h2 className="mt-2 font-display text-2xl font-extrabold text-white sm:text-3xl">
+                <h2 className="mt-2 font-display text-2xl font-extrabold text-[#002060] sm:text-3xl">
                   What You Can Hire StackEarn For
                 </h2>
               </div>
               <Link
                 href="/services"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#00C8F0] hover:text-white shrink-0"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1274C0] hover:text-[#FF6C00] shrink-0"
               >
                 <span>View All Services</span>
                 <ArrowRight className="h-4 w-4" />
@@ -381,25 +373,31 @@ export default function HireMePage() {
                   <Link
                     key={cap.title}
                     href={cap.href}
-                    className="glass-card group flex flex-col justify-between rounded-xl p-6 transition-all duration-150 hover:-translate-y-0.5 hover:border-[#00C8F0]/60"
+                    className={`glass-card group flex flex-col justify-between rounded-xl border-b-4 p-6 transition-all duration-150 hover:-translate-y-0.5 hover:border-[#1274C0]/55 ${
+                      idx % 2 === 0
+                        ? 'border-b-[#1274C0]'
+                        : 'border-b-[#FF6C00]'
+                    }`}
                   >
                     <div>
                       <span
                         className={`flex h-11 w-11 items-center justify-center rounded-xl text-white ${
-                          idx % 2 === 0 ? 'service-tile-blue' : 'service-tile-cyan'
+                          idx % 2 === 0
+                            ? 'service-tile-blue'
+                            : 'service-tile-cyan'
                         }`}
                       >
                         <Icon className="h-5 w-5" />
                       </span>
-                      <h3 className="mt-4 font-display text-base font-bold text-white transition-colors group-hover:text-[#00C8F0]">
+                      <h3 className="mt-4 font-display text-base font-bold text-[#002060] transition-colors group-hover:text-[#1274C0]">
                         {cap.title}
                       </h3>
-                      <p className="mt-2 text-sm leading-relaxed text-[#AAB8CC]">
+                      <p className="mt-2 text-sm leading-relaxed text-[#4C6285]">
                         {cap.summary}
                       </p>
                     </div>
 
-                    <div className="mt-5 flex items-center gap-1.5 text-xs font-semibold text-[#00C8F0] group-hover:text-white">
+                    <div className="mt-5 flex items-center gap-1.5 text-xs font-semibold text-[#1274C0] group-hover:text-[#FF6C00]">
                       <span>Explore Service</span>
                       <ArrowRight className="h-3.5 w-3.5" />
                     </div>
@@ -411,16 +409,16 @@ export default function HireMePage() {
         </section>
 
         {/* D. Engagement Models */}
-        <section className="border-b border-[#1B2B43] bg-[#080E20] py-16 lg:py-20">
+        <section className="border-b border-[#DCE7F5] bg-white py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-6">
             <div className="max-w-3xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#FF6C00]">
                 Flexible Collaboration
               </p>
-              <h2 className="mt-2 font-display text-2xl font-extrabold text-white sm:text-3xl">
+              <h2 className="mt-2 font-display text-2xl font-extrabold text-[#002060] sm:text-3xl">
                 Engagement Models Tailored to Your Scope
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-[#AAB8CC]">
+              <p className="mt-3 text-sm leading-relaxed text-[#4C6285]">
                 Choose the collaboration model that aligns with your project
                 stage. Availability, deliverables, and commercial pricing are
                 confirmed transparently after requirement analysis.
@@ -435,24 +433,30 @@ export default function HireMePage() {
                 >
                   <div>
                     <div className="flex items-center gap-3">
-                      <span className="service-tile-blue flex h-9 w-9 items-center justify-center rounded-lg text-white">
+                      <span
+                        className={`flex h-9 w-9 items-center justify-center rounded-lg text-white ${
+                          idx % 2 === 0
+                            ? 'service-tile-blue'
+                            : 'service-tile-cyan'
+                        }`}
+                      >
                         {idx % 2 === 0 ? (
                           <Handshake className="h-4 w-4" />
                         ) : (
                           <Compass className="h-4 w-4" />
                         )}
                       </span>
-                      <h3 className="font-display text-base font-bold text-white">
+                      <h3 className="font-display text-base font-bold text-[#002060]">
                         {model.title}
                       </h3>
                     </div>
-                    <p className="mt-3 text-sm leading-relaxed text-[#AAB8CC]">
+                    <p className="mt-3 text-sm leading-relaxed text-[#4C6285]">
                       {model.summary}
                     </p>
                   </div>
                   <a
                     href="#hire-form"
-                    className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#00C8F0] hover:text-white"
+                    className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#1274C0] hover:text-[#FF6C00]"
                   >
                     <span>Request Scope Review</span>
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -464,13 +468,13 @@ export default function HireMePage() {
         </section>
 
         {/* E. Technology Expertise */}
-        <section className="atmospheric-bg border-b border-[#1B2B43] py-16 lg:py-20">
+        <section className="atmospheric-bg border-b border-[#DCE7F5] py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-6">
             <div className="mb-8 max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#1274C0]">
                 Technology Expertise
               </p>
-              <h2 className="mt-2 font-display text-2xl font-extrabold text-white sm:text-3xl">
+              <h2 className="mt-2 font-display text-2xl font-extrabold text-[#002060] sm:text-3xl">
                 Core Technologies Across Web, Mobile, Backend &amp; AI
               </h2>
             </div>
@@ -480,20 +484,20 @@ export default function HireMePage() {
         </section>
 
         {/* F. Selected Work */}
-        <section className="border-b border-[#1B2B43] bg-[#080E20] py-16 lg:py-20">
+        <section className="border-b border-[#DCE7F5] bg-white py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-6">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div className="max-w-2xl">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#FF6C00]">
                   Selected Work
                 </p>
-                <h2 className="mt-2 font-display text-2xl font-extrabold text-white sm:text-3xl">
+                <h2 className="mt-2 font-display text-2xl font-extrabold text-[#002060] sm:text-3xl">
                   Genuine Websites &amp; Mobile Applications Built by StackEarn
                 </h2>
               </div>
               <Link
                 href="/portfolio"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#00C8F0] hover:text-white shrink-0"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1274C0] hover:text-[#FF6C00] shrink-0"
               >
                 <span>Open Full Portfolio</span>
                 <ArrowRight className="h-4 w-4" />
@@ -509,13 +513,13 @@ export default function HireMePage() {
         </section>
 
         {/* G. How to Hire StackEarn (6 Steps) */}
-        <section className="atmospheric-bg border-b border-[#1B2B43] py-16 lg:py-20">
+        <section className="atmospheric-bg border-b border-[#DCE7F5] py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-6">
             <div className="max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#1274C0]">
                 Simple Engagement Process
               </p>
-              <h2 className="mt-2 font-display text-2xl font-extrabold text-white sm:text-3xl">
+              <h2 className="mt-2 font-display text-2xl font-extrabold text-[#002060] sm:text-3xl">
                 How to Hire StackEarn
               </h2>
             </div>
@@ -523,13 +527,13 @@ export default function HireMePage() {
             <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {HIRING_PROCESS.map((item) => (
                 <div key={item.step} className="glass-card rounded-xl p-6">
-                  <div className="font-mono text-sm font-bold text-[#00C8F0]">
+                  <div className="font-mono text-sm font-bold text-[#FF6C00]">
                     {item.step}.
                   </div>
-                  <h3 className="mt-2 font-display text-lg font-bold text-white">
+                  <h3 className="mt-2 font-display text-lg font-bold text-[#002060]">
                     {item.title}
                   </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#AAB8CC]">
+                  <p className="mt-2 text-sm leading-relaxed text-[#4C6285]">
                     {item.detail}
                   </p>
                 </div>
@@ -541,17 +545,17 @@ export default function HireMePage() {
         {/* H. Hire / Consultation Form & I. Final CTA */}
         <section
           id="hire-form"
-          className="atmospheric-quote-bg border-b border-[#1B2B43] py-20"
+          className="atmospheric-quote-bg border-b border-[#DCE7F5] py-20"
         >
-          <div className="mx-auto max-w-4xl px-6 space-y-10">
+          <div className="mx-auto max-w-4xl space-y-10 px-6">
             <HireConsultationForm />
 
             <div className="glass-card rounded-xl p-7 text-center sm:p-9">
-              <h2 className="font-display text-2xl font-extrabold text-white">
+              <h2 className="font-display text-2xl font-extrabold text-[#002060]">
                 Have a Project in Mind?{' '}
-                <span className="text-[#00C8F0]">Let&rsquo;s Discuss It.</span>
+                <span className="text-[#1274C0]">Let&rsquo;s Discuss It.</span>
               </h2>
-              <p className="mx-auto mt-2.5 max-w-xl text-sm text-[#AAB8CC]">
+              <p className="mx-auto mt-2.5 max-w-xl text-sm text-[#4C6285]">
                 Reach {COMPANY_INFO.name} directly from anywhere in India or
                 globally via email, phone, or WhatsApp.
               </p>
@@ -559,16 +563,16 @@ export default function HireMePage() {
               <div className="mt-6 flex flex-wrap items-center justify-center gap-3.5">
                 <a
                   href={`mailto:${COMPANY_INFO.email}`}
-                  className="inline-flex items-center gap-2 rounded-lg border border-[#1B2B43] bg-[#0B1428] px-5 py-3 text-sm font-semibold text-white transition-colors hover:border-[#00C8F0]"
+                  className="inline-flex items-center gap-2 rounded-lg border border-[#DCE7F5] bg-[#F7FAFF] px-5 py-3 text-sm font-semibold text-[#002060] transition-colors hover:border-[#1274C0] hover:text-[#1274C0]"
                 >
-                  <Mail className="h-4 w-4 text-[#00C8F0]" />
+                  <Mail className="h-4 w-4 text-[#1274C0]" />
                   <span>{COMPANY_INFO.email}</span>
                 </a>
                 <a
                   href={COMPANY_INFO.phoneHref}
-                  className="inline-flex items-center gap-2 rounded-lg border border-[#1B2B43] bg-[#0B1428] px-5 py-3 text-sm font-semibold text-white transition-colors hover:border-[#00C8F0]"
+                  className="inline-flex items-center gap-2 rounded-lg border border-[#DCE7F5] bg-[#F7FAFF] px-5 py-3 text-sm font-semibold text-[#002060] transition-colors hover:border-[#1274C0] hover:text-[#1274C0]"
                 >
-                  <Phone className="h-4 w-4 text-[#00C8F0]" />
+                  <Phone className="h-4 w-4 text-[#1274C0]" />
                   <span>{COMPANY_INFO.phoneDisplay}</span>
                 </a>
                 <a

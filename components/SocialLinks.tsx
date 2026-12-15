@@ -34,7 +34,7 @@ export const SOCIAL_PROFILES = [
 
 export default function SocialLinks({ size = 'md' }: { size?: 'sm' | 'md' }) {
   const boxClass = size === 'sm' ? 'h-8 w-8' : 'h-9 w-9';
-  const iconClass = size === 'sm' ? 'h-4 w-4' : 'h-4 w-4';
+  const iconClass = 'h-4 w-4';
 
   return (
     <div className="flex items-center gap-2.5">
@@ -48,7 +48,7 @@ export default function SocialLinks({ size = 'md' }: { size?: 'sm' | 'md' }) {
             rel="noopener noreferrer"
             aria-label={`StackEarn on ${item.name} (@stackearn)`}
             title={`${item.name} (@stackearn)`}
-            className={`flex ${boxClass} items-center justify-center rounded-full border border-[#1B2B43] bg-[#0B1428] transition-all duration-150 hover:-translate-y-0.5 ${item.hoverBorderClass} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00C8F0]`}
+            className={`flex ${boxClass} items-center justify-center rounded-full border border-[#DCE7F5] bg-white shadow-xs transition-all duration-150 hover:-translate-y-0.5 ${item.hoverBorderClass} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1274C0]`}
           >
             <Icon className={`${iconClass} ${item.brandColorClass}`} />
           </a>

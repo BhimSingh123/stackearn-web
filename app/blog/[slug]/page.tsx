@@ -134,7 +134,7 @@ export default async function BlogDetailPage({
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#050816] text-white">
+    <div className="flex min-h-screen flex-col bg-[#F7FAFF] text-[#002060]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -145,18 +145,18 @@ export default async function BlogDetailPage({
 
       <main className="flex-1">
         {/* Article Hero */}
-        <section className="atmospheric-bg border-b border-[#1B2B43] py-16">
+        <section className="atmospheric-bg border-b border-[#DCE7F5] py-16">
           <div className="mx-auto max-w-5xl px-6">
             <Link
               href="/blog"
-              className="inline-flex items-center gap-2 text-xs font-semibold text-[#00C8F0] transition-colors hover:text-white"
+              className="inline-flex items-center gap-2 text-xs font-semibold text-[#1274C0] transition-colors hover:text-[#FF6C00]"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>All Articles</span>
             </Link>
 
-            <div className="mt-6 flex flex-wrap items-center gap-2 text-xs text-[#AAB8CC]">
-              <span className="font-semibold text-[#00C8F0]">
+            <div className="mt-6 flex flex-wrap items-center gap-2 text-xs text-[#4C6285]">
+              <span className="font-semibold text-[#FF6C00]">
                 {article.category}
               </span>
               <span aria-hidden="true">·</span>
@@ -167,20 +167,20 @@ export default async function BlogDetailPage({
               <span>{article.readingTime}</span>
             </div>
 
-            <h1 className="mt-3 font-display text-[clamp(1.9rem,3.4vw,2.85rem)] font-extrabold leading-[1.18] tracking-tight text-white [text-wrap:balance]">
+            <h1 className="mt-3 font-display text-[clamp(1.9rem,3.4vw,2.85rem)] font-extrabold leading-[1.18] tracking-tight text-[#002060] [text-wrap:balance]">
               {article.title}
             </h1>
 
-            <p className="mt-4 max-w-3xl text-base leading-relaxed text-[#AAB8CC]">
+            <p className="mt-4 max-w-3xl text-base leading-relaxed text-[#4C6285]">
               {article.excerpt}
             </p>
 
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#1B2B43] pt-6">
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#DCE7F5] pt-6">
               <div>
-                <div className="text-sm font-bold text-white">
+                <div className="text-sm font-bold text-[#002060]">
                   {article.author}
                 </div>
-                <div className="text-xs text-[#AAB8CC]">
+                <div className="text-xs text-[#4C6285]">
                   {article.authorRole}
                 </div>
               </div>
@@ -189,20 +189,20 @@ export default async function BlogDetailPage({
             </div>
 
             {/* Article Hero Visual */}
-            <div className="mt-8 overflow-hidden rounded-xl border border-[#1B2B43] bg-[#080E20] shadow-[0_24px_48px_rgba(2,6,18,0.65)]">
+            <div className="mt-8 overflow-hidden rounded-xl border border-[#DCE7F5] bg-white shadow-[0_18px_40px_rgba(0,32,96,0.09)]">
               <BlogArticleVisual article={article} priority />
             </div>
           </div>
         </section>
 
         {/* Article Content + Table of Contents */}
-        <section className="border-b border-[#1B2B43] bg-[#080E20] py-16">
+        <section className="border-b border-[#DCE7F5] bg-white py-16">
           <div className="mx-auto grid max-w-5xl grid-cols-1 gap-10 px-6 lg:grid-cols-12">
             {/* Table of Contents & Internal Links */}
             <aside className="space-y-6 lg:col-span-4">
               <div className="glass-card sticky top-28 space-y-6 rounded-xl p-5">
                 <div>
-                  <h2 className="font-display text-sm font-bold uppercase tracking-wider text-[#00C8F0]">
+                  <h2 className="font-display text-sm font-bold uppercase tracking-wider text-[#1274C0]">
                     Table of Contents
                   </h2>
                   <nav aria-label="Article Table of Contents" className="mt-4">
@@ -211,9 +211,9 @@ export default async function BlogDetailPage({
                         <li key={item}>
                           <a
                             href={`#${toAnchorId(item)}`}
-                            className="flex items-start gap-2 text-[#AAB8CC] transition-colors hover:text-white"
+                            className="flex items-start gap-2 text-[#4C6285] transition-colors hover:text-[#1274C0]"
                           >
-                            <span className="font-mono text-xs text-[#00C8F0]">
+                            <span className="font-mono text-xs font-semibold text-[#FF6C00]">
                               0{idx + 1}.
                             </span>
                             <span>{item}</span>
@@ -225,25 +225,25 @@ export default async function BlogDetailPage({
                 </div>
 
                 {(relatedService || relatedProject) && (
-                  <div className="space-y-3 border-t border-[#1B2B43] pt-5">
-                    <div className="text-xs font-semibold uppercase tracking-wider text-[#AAB8CC]">
+                  <div className="space-y-3 border-t border-[#DCE7F5] pt-5">
+                    <div className="text-xs font-semibold uppercase tracking-wider text-[#4C6285]">
                       Related Resources
                     </div>
                     {relatedService && (
                       <Link
                         href={`/services/${relatedService.slug}`}
-                        className="flex items-center gap-2.5 rounded-lg border border-[#1B2B43] bg-[#050816]/80 p-3 text-xs font-semibold text-white transition-colors hover:border-[#00C8F0]"
+                        className="flex items-center gap-2.5 rounded-lg border border-[#DCE7F5] bg-[#F7FAFF] p-3 text-xs font-semibold text-[#002060] transition-colors hover:border-[#1274C0] hover:text-[#1274C0]"
                       >
-                        <Layers className="h-4 w-4 shrink-0 text-[#00C8F0]" />
+                        <Layers className="h-4 w-4 shrink-0 text-[#1274C0]" />
                         <span>{relatedService.title}</span>
                       </Link>
                     )}
                     {relatedProject && (
                       <Link
                         href={`/portfolio/${relatedProject.slug}`}
-                        className="flex items-center gap-2.5 rounded-lg border border-[#1B2B43] bg-[#050816]/80 p-3 text-xs font-semibold text-white transition-colors hover:border-[#00C8F0]"
+                        className="flex items-center gap-2.5 rounded-lg border border-[#DCE7F5] bg-[#F7FAFF] p-3 text-xs font-semibold text-[#002060] transition-colors hover:border-[#1274C0] hover:text-[#1274C0]"
                       >
-                        <FolderKanban className="h-4 w-4 shrink-0 text-[#00C8F0]" />
+                        <FolderKanban className="h-4 w-4 shrink-0 text-[#FF6C00]" />
                         <span>Case Study: {relatedProject.title}</span>
                       </Link>
                     )}
@@ -260,14 +260,14 @@ export default async function BlogDetailPage({
                     id={toAnchorId(section.heading)}
                     className="scroll-mt-28 space-y-5"
                   >
-                    <h2 className="font-display text-2xl font-bold text-white">
+                    <h2 className="font-display text-2xl font-bold text-[#002060]">
                       {section.heading}
                     </h2>
                     <div className="space-y-4">
                       {section.paragraphs.map((p) => (
                         <p
                           key={p}
-                          className="max-w-[68ch] text-base leading-[1.75] text-[#CBD5E1]"
+                          className="max-w-[68ch] text-base leading-[1.75] text-[#385073]"
                         >
                           {p}
                         </p>
@@ -279,16 +279,16 @@ export default async function BlogDetailPage({
                         {section.subsections.map((sub) => (
                           <div
                             key={sub.subheading}
-                            className="rounded-xl border border-[#1B2B43] bg-[#0B1428]/70 p-5"
+                            className="rounded-xl border border-[#DCE7F5] bg-[#F7FAFF] p-5"
                           >
-                            <h3 className="font-display text-lg font-bold text-[#00C8F0]">
+                            <h3 className="font-display text-lg font-bold text-[#1274C0]">
                               {sub.subheading}
                             </h3>
                             <div className="mt-2 space-y-3">
                               {sub.paragraphs.map((sp) => (
                                 <p
                                   key={sp}
-                                  className="text-sm leading-[1.7] text-[#CBD5E1]"
+                                  className="text-sm leading-[1.7] text-[#385073]"
                                 >
                                   {sp}
                                 </p>
@@ -304,18 +304,18 @@ export default async function BlogDetailPage({
                 </Fragment>
               ))}
 
-              <div className="glass-card mt-10 flex flex-col justify-between gap-4 rounded-xl p-6 sm:flex-row sm:items-center">
+              <div className="glass-card mt-10 flex flex-col justify-between gap-4 rounded-xl border-b-4 border-b-[#1274C0] p-6 sm:flex-row sm:items-center">
                 <div>
-                  <h3 className="font-display text-lg font-bold text-white">
+                  <h3 className="font-display text-lg font-bold text-[#002060]">
                     Planning a digital product or campaign?
                   </h3>
-                  <p className="mt-1 text-sm text-[#AAB8CC]">
+                  <p className="mt-1 text-sm text-[#4C6285]">
                     Discuss your requirements directly with {COMPANY_INFO.name}.
                   </p>
                 </div>
                 <Link
                   href="/contact"
-                  className="inline-flex items-center gap-2 rounded-lg btn-glow-primary px-5 py-2.5 text-sm font-semibold text-white whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-2 rounded-lg btn-orange-primary px-5 py-2.5 text-sm font-semibold text-white whitespace-nowrap shrink-0"
                 >
                   <span>Request Consultation</span>
                   <ArrowRight className="h-4 w-4" />
@@ -326,9 +326,9 @@ export default async function BlogDetailPage({
         </section>
 
         {/* Related Articles (with unique thumbnails) */}
-        <section className="atmospheric-bg border-b border-[#1B2B43] py-16">
+        <section className="atmospheric-bg border-b border-[#DCE7F5] py-16">
           <div className="mx-auto max-w-5xl px-6">
-            <h2 className="font-display text-2xl font-extrabold text-white">
+            <h2 className="font-display text-2xl font-extrabold text-[#002060]">
               Related Articles
             </h2>
             <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
@@ -336,19 +336,19 @@ export default async function BlogDetailPage({
                 <Link
                   key={item.slug}
                   href={`/blog/${item.slug}`}
-                  className="glass-card group overflow-hidden rounded-xl transition-colors hover:border-[#00C8F0]/55"
+                  className="glass-card group overflow-hidden rounded-xl transition-all hover:border-[#1274C0]/55 hover:shadow-[0_14px_30px_rgba(18,116,192,0.12)]"
                 >
-                  <div className="border-b border-[#1B2B43]">
+                  <div className="border-b border-[#DCE7F5]">
                     <BlogArticleVisual article={item} />
                   </div>
                   <div className="p-5">
-                    <div className="text-xs font-semibold text-[#00C8F0]">
+                    <div className="text-xs font-semibold text-[#1274C0]">
                       {item.category}
                     </div>
-                    <h3 className="mt-2 font-display text-base font-bold leading-snug text-white group-hover:text-[#00C8F0]">
+                    <h3 className="mt-2 font-display text-base font-bold leading-snug text-[#002060] group-hover:text-[#1274C0]">
                       {item.title}
                     </h3>
-                    <p className="mt-2 text-xs text-[#AAB8CC]">
+                    <p className="mt-2 text-xs text-[#4C6285]">
                       {item.publishedAt} · {item.readingTime}
                     </p>
                   </div>

@@ -56,7 +56,7 @@ export const metadata: Metadata = {
     siteName: COMPANY_INFO.name,
     images: [
       {
-        url: '/images/stackearn-ai-it-solutions-hero.jpg',
+        url: '/assets/aistudio/image_9bbb4f97.png',
         width: 1376,
         height: 768,
         alt: 'Professional Website Development Company — StackEarn IT Solutions',
@@ -67,7 +67,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: PAGE_TITLE,
     description: PAGE_DESCRIPTION,
-    images: ['/images/stackearn-ai-it-solutions-hero.jpg'],
+    images: ['/assets/aistudio/image_9bbb4f97.png'],
   },
 };
 
@@ -135,7 +135,7 @@ const WEBSITE_SERVICES_OFFERED = [
     description:
       'Modern websites for companies, organizations and growing businesses.',
     icon: Building2,
-    accent: 'cyan' as const,
+    accent: 'orange' as const,
     features: [
       'Professional corporate design',
       'Company profile',
@@ -166,7 +166,7 @@ const WEBSITE_SERVICES_OFFERED = [
     description:
       'Professional property websites for builders, developers, brokers and real estate agencies.',
     icon: MapPin,
-    accent: 'cyan' as const,
+    accent: 'orange' as const,
     features: [
       'Property listings',
       'Property details',
@@ -197,7 +197,7 @@ const WEBSITE_SERVICES_OFFERED = [
     description:
       'Showcase your professional work, experience, achievements and services through a personalized website.',
     icon: UserCheck,
-    accent: 'cyan' as const,
+    accent: 'orange' as const,
     features: [
       'Work & project showcase',
       'Profile and experience sections',
@@ -434,7 +434,7 @@ export default function WebsiteDevelopmentLandingPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#050816] text-white">
+    <div className="flex min-h-screen flex-col bg-[#F7FAFF] text-[#002060]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -445,37 +445,37 @@ export default function WebsiteDevelopmentLandingPage() {
 
       <main className="flex-1">
         {/* 1. Hero Section */}
-        <section className="atmospheric-bg relative overflow-hidden border-b border-[#1B2B43] py-14 lg:py-22">
+        <section className="atmospheric-bg relative overflow-hidden border-b border-[#DCE7F5] py-14 lg:py-22">
           <div className="mx-auto max-w-7xl px-6">
             <nav
               aria-label="Breadcrumb"
-              className="flex flex-wrap items-center gap-2 text-xs text-[#AAB8CC]"
+              className="flex flex-wrap items-center gap-2 text-xs text-[#4C6285]"
             >
-              <Link href="/" className="hover:text-[#00C8F0]">
+              <Link href="/" className="hover:text-[#1274C0]">
                 Home
               </Link>
               <span aria-hidden="true">/</span>
-              <Link href="/services" className="hover:text-[#00C8F0]">
+              <Link href="/services" className="hover:text-[#1274C0]">
                 Services
               </Link>
               <span aria-hidden="true">/</span>
-              <span className="font-semibold text-[#00C8F0]">
+              <span className="font-semibold text-[#1274C0]">
                 Website Development Company
               </span>
             </nav>
 
             <div className="mt-7 grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
               <div className="flex flex-col gap-5 lg:col-span-7">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#FF6C00]">
                   Professional Website Development Services for Your Business
                 </p>
 
-                <h1 className="font-display text-[clamp(2rem,3.8vw,3.25rem)] font-extrabold leading-[1.13] tracking-tight text-white [text-wrap:balance]">
+                <h1 className="font-display text-[clamp(2rem,3.8vw,3.25rem)] font-extrabold leading-[1.13] tracking-tight text-[#002060] [text-wrap:balance]">
                   Get Your Professional Business Website Starting at Just{' '}
-                  <span className="text-[#00C8F0] tabular-nums">₹9,950!</span>
+                  <span className="text-[#1274C0] tabular-nums">₹9,950!</span>
                 </h1>
 
-                <div className="space-y-3 text-base leading-relaxed text-[#AAB8CC]">
+                <div className="space-y-3 text-base leading-relaxed text-[#4C6285]">
                   <p>
                     Take your business online with a modern, professional and
                     mobile-responsive website.
@@ -495,11 +495,11 @@ export default function WebsiteDevelopmentLandingPage() {
 
                 {/* Starting Package Feature Strip */}
                 <div className="glass-card rounded-xl p-5">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#1B2B43] pb-3">
-                    <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[#00C8F0]">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#DCE7F5] pb-3">
+                    <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[#1274C0]">
                       Starting Business Website Package
                     </span>
-                    <span className="font-display text-xl font-extrabold text-white tabular-nums">
+                    <span className="font-display text-xl font-extrabold text-[#FF6C00] tabular-nums">
                       Starting at ₹9,950*
                     </span>
                   </div>
@@ -507,9 +507,9 @@ export default function WebsiteDevelopmentLandingPage() {
                     {HERO_HIGHLIGHTS.map((item) => (
                       <li
                         key={item}
-                        className="flex items-center gap-2 text-sm text-white"
+                        className="flex items-center gap-2 text-sm text-[#002060]"
                       >
-                        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#00C8F0]" />
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#1274C0]" />
                         <span>{item}</span>
                       </li>
                     ))}
@@ -520,14 +520,14 @@ export default function WebsiteDevelopmentLandingPage() {
                 <div className="flex flex-wrap items-center gap-3.5 pt-1">
                   <a
                     href="#quote-section"
-                    className="inline-flex items-center justify-center gap-2 rounded-lg btn-glow-primary px-6 py-3.5 text-sm font-semibold text-white transition-all whitespace-nowrap shrink-0"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg btn-orange-primary px-6 py-3.5 text-sm font-semibold text-white transition-all whitespace-nowrap shrink-0"
                   >
                     <span>Get Your Website Today</span>
                     <ArrowRight className="h-4 w-4" />
                   </a>
                   <Link
                     href="/contact#quote-section"
-                    className="inline-flex items-center justify-center rounded-lg border border-[#1B2B43] bg-[#0B1428] px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:border-[#00C8F0] whitespace-nowrap shrink-0"
+                    className="inline-flex items-center justify-center rounded-lg border border-[#1274C0]/30 bg-white px-5 py-3.5 text-sm font-semibold text-[#002060] transition-colors hover:border-[#1274C0] hover:bg-[#F2F7FE] whitespace-nowrap shrink-0"
                   >
                     Get a Free Consultation
                   </Link>
@@ -546,16 +546,16 @@ export default function WebsiteDevelopmentLandingPage() {
               {/* Right Column Hero Visual & Snapshot */}
               <div className="flex flex-col gap-5 lg:col-span-5">
                 <div className="glass-card-elevated overflow-hidden rounded-2xl p-2.5">
-                  <div className="relative aspect-video overflow-hidden rounded-xl border border-[#1B2B43] bg-[#050816]">
+                  <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-[#DCE7F5] bg-[#EEF4FC]">
                     <Image
-                      src="/images/stackearn-ai-it-solutions-hero.jpg"
+                      src="/images/hero-stackearn-light-showcase.png"
                       alt="Responsive business website development showcase engineered by StackEarn IT Solutions"
-                      width={1376}
-                      height={768}
+                      width={948}
+                      height={625}
                       priority
                       sizes="(max-width: 1024px) 100vw, 42vw"
                       referrerPolicy="no-referrer"
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-contain"
                     />
                   </div>
                 </div>
@@ -563,28 +563,28 @@ export default function WebsiteDevelopmentLandingPage() {
                 <div className="glass-card rounded-xl p-5">
                   <div className="flex items-start justify-between gap-4">
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#00C8F0]">
+                      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#1274C0]">
                         {COMPANY_INFO.name}
                       </p>
-                      <p className="mt-1 text-sm leading-relaxed text-[#AAB8CC]">
+                      <p className="mt-1 text-sm leading-relaxed text-[#4C6285]">
                         Website Development Company in Jaipur serving businesses
                         across India and worldwide.
                       </p>
                     </div>
-                    <Smartphone className="h-5 w-5 shrink-0 text-[#00C8F0]" />
+                    <Smartphone className="h-5 w-5 shrink-0 text-[#FF6C00]" />
                   </div>
-                  <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-[#1B2B43] pt-3.5 text-xs text-[#AAB8CC]">
+                  <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-[#DCE7F5] pt-3.5 text-xs text-[#4C6285]">
                     <a
                       href={COMPANY_INFO.phoneHref}
-                      className="inline-flex items-center gap-1.5 font-semibold text-white hover:text-[#00C8F0] tabular-nums"
+                      className="inline-flex items-center gap-1.5 font-semibold text-[#002060] hover:text-[#1274C0] tabular-nums"
                     >
-                      <Phone className="h-3.5 w-3.5 text-[#00C8F0]" />
+                      <Phone className="h-3.5 w-3.5 text-[#1274C0]" />
                       <span>+91 78509 72904</span>
                     </a>
                     <span aria-hidden="true">·</span>
                     <a
                       href={`mailto:${COMPANY_INFO.email}`}
-                      className="font-semibold text-[#00C8F0] hover:underline"
+                      className="font-semibold text-[#1274C0] hover:underline"
                     >
                       {COMPANY_INFO.email}
                     </a>
@@ -596,16 +596,16 @@ export default function WebsiteDevelopmentLandingPage() {
         </section>
 
         {/* 2. Why Does Your Business Need a Professional Website? */}
-        <section className="border-b border-[#1B2B43] bg-[#080E20] py-16 lg:py-20">
+        <section className="border-b border-[#DCE7F5] bg-white py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-6">
             <div className="max-w-3xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#1274C0]">
                 Why Does Your Business Need a Professional Website?
               </p>
-              <h2 className="mt-2 font-display text-[clamp(1.65rem,3vw,2.45rem)] font-extrabold text-white [text-wrap:balance]">
+              <h2 className="mt-2 font-display text-[clamp(1.65rem,3vw,2.45rem)] font-extrabold text-[#002060] [text-wrap:balance]">
                 Your Business Deserves a Strong Online Presence
               </h2>
-              <p className="mt-3 text-base leading-relaxed text-[#AAB8CC]">
+              <p className="mt-3 text-base leading-relaxed text-[#4C6285]">
                 Today, customers search online before choosing a product or
                 service. Without a professional website, your business may miss
                 valuable opportunities to connect with potential customers.
@@ -616,15 +616,15 @@ export default function WebsiteDevelopmentLandingPage() {
               {WHY_NEED_WEBSITE.map((benefit) => (
                 <article
                   key={benefit.number}
-                  className="glass-card flex flex-col gap-3 rounded-xl p-6 transition-colors hover:border-[#00C8F0]/55"
+                  className="glass-card flex flex-col gap-3 rounded-xl p-6 transition-colors hover:border-[#1274C0]/55"
                 >
-                  <span className="font-mono text-sm font-bold text-[#00C8F0] tabular-nums">
+                  <span className="font-mono text-sm font-bold text-[#FF6C00] tabular-nums">
                     {benefit.number}.
                   </span>
-                  <h3 className="font-display text-lg font-bold text-white">
+                  <h3 className="font-display text-lg font-bold text-[#002060]">
                     {benefit.title}
                   </h3>
-                  <p className="text-sm leading-relaxed text-[#AAB8CC]">
+                  <p className="text-sm leading-relaxed text-[#4C6285]">
                     {benefit.description}
                   </p>
                 </article>
@@ -634,20 +634,20 @@ export default function WebsiteDevelopmentLandingPage() {
         </section>
 
         {/* 3. Website Development Services We Offer */}
-        <section className="atmospheric-bg border-b border-[#1B2B43] py-16 lg:py-20">
+        <section className="atmospheric-bg border-b border-[#DCE7F5] py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-6">
             <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
               <div className="max-w-2xl">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#FF6C00]">
                   Website Development Services We Offer
                 </p>
-                <h2 className="mt-2 font-display text-[clamp(1.65rem,3vw,2.45rem)] font-extrabold text-white [text-wrap:balance]">
+                <h2 className="mt-2 font-display text-[clamp(1.65rem,3vw,2.45rem)] font-extrabold text-[#002060] [text-wrap:balance]">
                   Complete Website Solutions for Different Business Needs
                 </h2>
               </div>
               <Link
                 href="/portfolio"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#00C8F0] transition-colors hover:text-white shrink-0"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1274C0] transition-colors hover:text-[#FF6C00] shrink-0"
               >
                 <span>View Portfolio Work</span>
                 <ArrowRight className="h-4 w-4" />
@@ -657,41 +657,46 @@ export default function WebsiteDevelopmentLandingPage() {
             <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
               {WEBSITE_SERVICES_OFFERED.map((item) => {
                 const Icon = item.icon;
+                const isOrange = item.accent === 'orange';
                 return (
                   <article
                     key={item.number}
-                    className="glass-card flex flex-col justify-between gap-5 rounded-xl p-6 transition-colors hover:border-[#00C8F0]/55"
+                    className={`glass-card flex flex-col justify-between gap-5 rounded-xl border-b-4 p-6 transition-colors hover:border-[#1274C0]/55 ${
+                      isOrange ? 'border-b-[#FF6C00]' : 'border-b-[#1274C0]'
+                    }`}
                   >
                     <div>
                       <div className="flex items-center justify-between gap-3">
                         <span
                           className={`flex h-11 w-11 items-center justify-center rounded-xl text-white ${
-                            item.accent === 'cyan'
-                              ? 'service-tile-cyan'
-                              : 'service-tile-blue'
+                            isOrange ? 'service-tile-cyan' : 'service-tile-blue'
                           }`}
                         >
                           <Icon className="h-5 w-5" />
                         </span>
-                        <span className="font-mono text-xs font-semibold text-[#00C8F0] tabular-nums">
+                        <span
+                          className={`font-mono text-xs font-bold tabular-nums ${
+                            isOrange ? 'text-[#FF6C00]' : 'text-[#1274C0]'
+                          }`}
+                        >
                           {item.number}
                         </span>
                       </div>
 
-                      <h3 className="mt-5 font-display text-lg font-bold text-white">
+                      <h3 className="mt-5 font-display text-lg font-bold text-[#002060]">
                         {item.title}
                       </h3>
-                      <p className="mt-2 text-sm leading-relaxed text-[#AAB8CC]">
+                      <p className="mt-2 text-sm leading-relaxed text-[#4C6285]">
                         {item.description}
                       </p>
 
-                      <ul className="mt-4 space-y-2 border-t border-[#1B2B43] pt-4">
+                      <ul className="mt-4 space-y-2 border-t border-[#DCE7F5] pt-4">
                         {item.features.map((feat) => (
                           <li
                             key={feat}
-                            className="flex items-start gap-2 text-xs leading-relaxed text-[#CBD5E1]"
+                            className="flex items-start gap-2 text-xs leading-relaxed text-[#385073]"
                           >
-                            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#00C8F0]" />
+                            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#1274C0]" />
                             <span>{feat}</span>
                           </li>
                         ))}
@@ -700,7 +705,7 @@ export default function WebsiteDevelopmentLandingPage() {
 
                     <a
                       href="#quote-section"
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#00C8F0] transition-colors hover:text-white"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1274C0] transition-colors hover:text-[#FF6C00]"
                     >
                       <span>Request Quotation</span>
                       <ArrowRight className="h-3.5 w-3.5" />
@@ -713,22 +718,22 @@ export default function WebsiteDevelopmentLandingPage() {
         </section>
 
         {/* 4. What Is Included in Our Website Package? */}
-        <section className="border-b border-[#1B2B43] bg-[#080E20] py-16 lg:py-20">
+        <section className="border-b border-[#DCE7F5] bg-white py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-6">
             <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
               <div className="lg:col-span-5">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#1274C0]">
                   What Is Included in Our Website Package?
                 </p>
-                <h2 className="mt-2 font-display text-[clamp(1.65rem,3vw,2.4rem)] font-extrabold text-white [text-wrap:balance]">
+                <h2 className="mt-2 font-display text-[clamp(1.65rem,3vw,2.4rem)] font-extrabold text-[#002060] [text-wrap:balance]">
                   Everything You Need to Establish Your Online Presence
                 </h2>
-                <p className="mt-4 text-base leading-relaxed text-[#AAB8CC]">
+                <p className="mt-4 text-base leading-relaxed text-[#4C6285]">
                   Our starting business website package is designed to provide
                   essential features for businesses looking to launch their
                   digital presence.
                 </p>
-                <p className="mt-5 rounded-xl border border-[#1B2B43] bg-[#0B1428]/80 p-4 text-xs leading-relaxed text-[#AAB8CC]">
+                <p className="mt-5 rounded-xl border border-[#DCE7F5] bg-[#F7FAFF] p-4 text-xs leading-relaxed text-[#4C6285]">
                   *Final features and scope will be confirmed according to the
                   selected package and project requirements. Domain, hosting,
                   premium integrations and additional development may be charged
@@ -737,16 +742,16 @@ export default function WebsiteDevelopmentLandingPage() {
               </div>
 
               <div className="glass-card rounded-xl p-6 sm:p-8 lg:col-span-7">
-                <h3 className="font-display text-lg font-bold text-white">
+                <h3 className="font-display text-lg font-bold text-[#002060]">
                   Website Features Included
                 </h3>
                 <ul className="mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                   {INCLUDED_FEATURES.map((feature) => (
                     <li
                       key={feature}
-                      className="flex items-start gap-2.5 rounded-lg border border-[#1B2B43] bg-[#050816]/75 px-3.5 py-3 text-sm text-white"
+                      className="flex items-start gap-2.5 rounded-lg border border-[#DCE7F5] bg-[#F7FAFF] px-3.5 py-3 text-sm text-[#002060]"
                     >
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#00C8F0]" />
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#1274C0]" />
                       <span>{feature}</span>
                     </li>
                   ))}
@@ -757,13 +762,13 @@ export default function WebsiteDevelopmentLandingPage() {
         </section>
 
         {/* 5. Our Website Development Process */}
-        <section className="atmospheric-bg border-b border-[#1B2B43] py-16 lg:py-20">
+        <section className="atmospheric-bg border-b border-[#DCE7F5] py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-6">
             <div className="max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#FF6C00]">
                 Our Website Development Process
               </p>
-              <h2 className="mt-2 font-display text-[clamp(1.65rem,3vw,2.45rem)] font-extrabold text-white [text-wrap:balance]">
+              <h2 className="mt-2 font-display text-[clamp(1.65rem,3vw,2.45rem)] font-extrabold text-[#002060] [text-wrap:balance]">
                 From Your Idea to a Live Business Website
               </h2>
             </div>
@@ -772,15 +777,15 @@ export default function WebsiteDevelopmentLandingPage() {
               {DEVELOPMENT_PROCESS_STEPS.map((phase) => (
                 <article
                   key={phase.step}
-                  className="glass-card flex flex-col gap-3 rounded-xl p-6 transition-colors hover:border-[#00C8F0]/55"
+                  className="glass-card flex flex-col gap-3 rounded-xl p-6 transition-colors hover:border-[#1274C0]/55"
                 >
-                  <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#00C8F0] tabular-nums">
+                  <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#1274C0] tabular-nums">
                     {phase.step}
                   </span>
-                  <h3 className="font-display text-base font-bold leading-snug text-white">
+                  <h3 className="font-display text-base font-bold leading-snug text-[#002060]">
                     {phase.title}
                   </h3>
-                  <p className="text-sm leading-relaxed text-[#AAB8CC]">
+                  <p className="text-sm leading-relaxed text-[#4C6285]">
                     {phase.description}
                   </p>
                 </article>
@@ -790,38 +795,44 @@ export default function WebsiteDevelopmentLandingPage() {
         </section>
 
         {/* 6. Why Choose StackEarn IT Solutions? */}
-        <section className="border-b border-[#1B2B43] bg-[#080E20] py-16 lg:py-20">
+        <section className="border-b border-[#DCE7F5] bg-white py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-6">
             <div className="max-w-3xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#1274C0]">
                 Why Choose {COMPANY_INFO.name}?
               </p>
-              <h2 className="mt-2 font-display text-[clamp(1.65rem,3vw,2.45rem)] font-extrabold text-white [text-wrap:balance]">
+              <h2 className="mt-2 font-display text-[clamp(1.65rem,3vw,2.45rem)] font-extrabold text-[#002060] [text-wrap:balance]">
                 Your Technology Partner for Digital Growth
               </h2>
-              <p className="mt-3 text-base leading-relaxed text-[#AAB8CC]">
+              <p className="mt-3 text-base leading-relaxed text-[#4C6285]">
                 At {COMPANY_INFO.name}, we focus on developing practical,
                 professional and scalable digital solutions for businesses.
               </p>
             </div>
 
             <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {WHY_CHOOSE_STACKEARN.map((pillar) => {
+              {WHY_CHOOSE_STACKEARN.map((pillar, idx) => {
                 const Icon = pillar.icon;
                 return (
                   <article
                     key={pillar.title}
-                    className="glass-card flex flex-col gap-3.5 rounded-xl p-6 transition-colors hover:border-[#00C8F0]/55"
+                    className="glass-card flex flex-col gap-3.5 rounded-xl p-6 transition-colors hover:border-[#1274C0]/55"
                   >
                     <div className="flex items-center gap-3.5">
-                      <span className="glow-tile flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white">
+                      <span
+                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white ${
+                          idx % 2 === 0
+                            ? 'service-tile-blue'
+                            : 'service-tile-cyan'
+                        }`}
+                      >
                         <Icon className="h-5 w-5" />
                       </span>
-                      <h3 className="font-display text-base font-bold text-white">
+                      <h3 className="font-display text-base font-bold text-[#002060]">
                         {pillar.title}
                       </h3>
                     </div>
-                    <p className="text-sm leading-relaxed text-[#AAB8CC]">
+                    <p className="text-sm leading-relaxed text-[#4C6285]">
                       {pillar.description}
                     </p>
                   </article>
@@ -834,18 +845,18 @@ export default function WebsiteDevelopmentLandingPage() {
         {/* 7. Affordable Website Development Pricing */}
         <section
           id="pricing"
-          className="atmospheric-bg border-b border-[#1B2B43] py-16 lg:py-20"
+          className="atmospheric-bg border-b border-[#DCE7F5] py-16 lg:py-20"
         >
           <div className="mx-auto max-w-7xl px-6">
             <div className="mx-auto max-w-2xl text-center">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#FF6C00]">
                 Affordable Website Development Pricing
               </p>
-              <h2 className="mt-2 font-display text-[clamp(1.75rem,3vw,2.6rem)] font-extrabold text-white [text-wrap:balance]">
+              <h2 className="mt-2 font-display text-[clamp(1.75rem,3vw,2.6rem)] font-extrabold text-[#002060] [text-wrap:balance]">
                 Launch Your Business Website Starting at{' '}
-                <span className="text-[#00C8F0] tabular-nums">₹9,950</span>
+                <span className="text-[#1274C0] tabular-nums">₹9,950</span>
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-[#AAB8CC] sm:text-base">
+              <p className="mt-3 text-sm leading-relaxed text-[#4C6285] sm:text-base">
                 Get started with a professional website without making a large
                 initial investment.
               </p>
@@ -853,47 +864,47 @@ export default function WebsiteDevelopmentLandingPage() {
 
             <div className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch">
               {/* Primary Starting Package Card */}
-              <div className="glass-card-elevated flex flex-col justify-between rounded-2xl border border-[#00C8F0]/45 p-7 sm:p-9 lg:col-span-7">
+              <div className="glass-card-elevated flex flex-col justify-between rounded-2xl border-2 border-[#1274C0]/35 p-7 sm:p-9 lg:col-span-7">
                 <div>
-                  <div className="flex flex-col justify-between gap-4 border-b border-[#1B2B43] pb-6 sm:flex-row sm:items-end">
+                  <div className="flex flex-col justify-between gap-4 border-b border-[#DCE7F5] pb-6 sm:flex-row sm:items-end">
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+                      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#1274C0]">
                         Starting Package
                       </p>
-                      <h3 className="mt-1.5 font-display text-2xl font-extrabold text-white">
+                      <h3 className="mt-1.5 font-display text-2xl font-extrabold text-[#002060]">
                         Professional Business Website
                       </h3>
                     </div>
                     <div className="sm:text-right">
-                      <div className="font-display text-4xl font-extrabold text-[#00C8F0] tabular-nums">
+                      <div className="font-display text-4xl font-extrabold text-[#FF6C00] tabular-nums">
                         ₹9,950*
                       </div>
-                      <div className="mt-0.5 text-xs font-semibold text-[#AAB8CC]">
+                      <div className="mt-0.5 text-xs font-semibold text-[#4C6285]">
                         Starting Price
                       </div>
                     </div>
                   </div>
 
-                  <p className="mt-5 text-xs font-semibold uppercase tracking-[0.12em] text-[#AAB8CC]">
+                  <p className="mt-5 text-xs font-semibold uppercase tracking-[0.12em] text-[#4C6285]">
                     Package Highlights
                   </p>
                   <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                     {PRICING_PACKAGE_HIGHLIGHTS.map((highlight) => (
                       <li
                         key={highlight}
-                        className="flex items-center gap-2.5 text-sm text-white"
+                        className="flex items-center gap-2.5 text-sm text-[#002060]"
                       >
-                        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#00C8F0]" />
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#1274C0]" />
                         <span>{highlight}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                <div className="mt-8 flex flex-wrap items-center gap-4 border-t border-[#1B2B43] pt-6">
+                <div className="mt-8 flex flex-wrap items-center gap-4 border-t border-[#DCE7F5] pt-6">
                   <a
                     href="#quote-section"
-                    className="inline-flex items-center justify-center gap-2 rounded-lg btn-glow-primary px-6 py-3.5 text-sm font-semibold text-white transition-all whitespace-nowrap shrink-0"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg btn-orange-primary px-6 py-3.5 text-sm font-semibold text-white transition-all whitespace-nowrap shrink-0"
                   >
                     <span>Get This Website</span>
                     <ArrowRight className="h-4 w-4" />
@@ -902,9 +913,9 @@ export default function WebsiteDevelopmentLandingPage() {
                     href={COMPANY_INFO.whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#1B2B43] bg-[#0B1428] px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:border-[#25D366] whitespace-nowrap shrink-0"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#DCE7F5] bg-[#F7FAFF] px-5 py-3.5 text-sm font-semibold text-[#002060] transition-colors hover:border-[#25D366] whitespace-nowrap shrink-0"
                   >
-                    <MessageCircle className="h-4 w-4 text-[#25D366]" />
+                    <MessageCircle className="h-4 w-4 text-[#16A34A]" />
                     <span>Discuss Package on WhatsApp</span>
                   </a>
                 </div>
@@ -913,21 +924,21 @@ export default function WebsiteDevelopmentLandingPage() {
               {/* Custom Quotation & Scope Note Card */}
               <div className="glass-card flex flex-col justify-between gap-6 rounded-2xl p-7 sm:p-9 lg:col-span-5">
                 <div className="space-y-4">
-                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#FF6C00]">
                     Custom Scope &amp; Enterprise Builds
                   </p>
-                  <h3 className="font-display text-xl font-bold text-white">
+                  <h3 className="font-display text-xl font-bold text-[#002060]">
                     Need advanced functionality, e-commerce, custom integrations
                     or a larger website?
                   </h3>
-                  <p className="text-sm leading-relaxed text-[#AAB8CC]">
+                  <p className="text-sm leading-relaxed text-[#4C6285]">
                     Contact our team for a customized quotation. We prepare
                     clear, itemized proposals covering multi-page corporate
                     sites, custom web applications, e-commerce stores, CRM
                     workflows, and third-party API integrations.
                   </p>
 
-                  <div className="rounded-xl border border-[#1B2B43] bg-[#050816]/75 p-4 text-xs leading-relaxed text-[#AAB8CC]">
+                  <div className="rounded-xl border border-[#DCE7F5] bg-[#F7FAFF] p-4 text-xs leading-relaxed text-[#4C6285]">
                     *Final pricing depends on the approved project scope.
                     Applicable taxes, domain, hosting, renewals and additional
                     features will be communicated separately.
@@ -937,14 +948,14 @@ export default function WebsiteDevelopmentLandingPage() {
                 <div className="flex flex-col gap-3">
                   <a
                     href="#quote-section"
-                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#00C8F0]/60 bg-[#0B1428] px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#080E20]"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#1274C0]/35 bg-[#EAF3FE] px-5 py-3.5 text-sm font-semibold text-[#002060] transition-colors hover:bg-[#DCEBFC]"
                   >
                     <span>Request Custom Quotation</span>
-                    <ArrowRight className="h-4 w-4 text-[#00C8F0]" />
+                    <ArrowRight className="h-4 w-4 text-[#1274C0]" />
                   </a>
                   <Link
                     href="/services/website-development"
-                    className="inline-flex items-center justify-center text-xs font-semibold text-[#00C8F0] hover:underline"
+                    className="inline-flex items-center justify-center text-xs font-semibold text-[#1274C0] hover:underline"
                   >
                     Explore Custom Web Engineering Architecture →
                   </Link>
@@ -955,23 +966,23 @@ export default function WebsiteDevelopmentLandingPage() {
         </section>
 
         {/* 8. Industries We Serve */}
-        <section className="border-b border-[#1B2B43] bg-[#080E20] py-16 lg:py-20">
+        <section className="border-b border-[#DCE7F5] bg-white py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-6">
             <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
               <div className="max-w-2xl">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#1274C0]">
                   Industries We Serve
                 </p>
-                <h2 className="mt-2 font-display text-[clamp(1.65rem,3vw,2.45rem)] font-extrabold text-white [text-wrap:balance]">
+                <h2 className="mt-2 font-display text-[clamp(1.65rem,3vw,2.45rem)] font-extrabold text-[#002060] [text-wrap:balance]">
                   Website Solutions for Every Industry
                 </h2>
-                <p className="mt-3 text-sm leading-relaxed text-[#AAB8CC] sm:text-base">
+                <p className="mt-3 text-sm leading-relaxed text-[#4C6285] sm:text-base">
                   We develop websites for businesses across different industries.
                 </p>
               </div>
               <Link
                 href="/industries"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#00C8F0] transition-colors hover:text-white shrink-0"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1274C0] transition-colors hover:text-[#FF6C00] shrink-0"
               >
                 <span>Explore Industry Solutions</span>
                 <ArrowRight className="h-4 w-4" />
@@ -984,22 +995,22 @@ export default function WebsiteDevelopmentLandingPage() {
                   <Link
                     key={industry.label}
                     href={industry.href}
-                    className="glass-card group flex items-center justify-between gap-3 rounded-xl px-5 py-4 transition-colors hover:border-[#00C8F0]/55"
+                    className="glass-card group flex items-center justify-between gap-3 rounded-xl px-5 py-4 transition-colors hover:border-[#1274C0]/55"
                   >
-                    <span className="font-display text-sm font-bold text-white group-hover:text-[#00C8F0]">
+                    <span className="font-display text-sm font-bold text-[#002060] group-hover:text-[#1274C0]">
                       {industry.label}
                     </span>
-                    <ArrowRight className="h-4 w-4 shrink-0 text-[#00C8F0] transition-transform group-hover:translate-x-0.5" />
+                    <ArrowRight className="h-4 w-4 shrink-0 text-[#1274C0] transition-transform group-hover:translate-x-0.5" />
                   </Link>
                 ) : (
                   <div
                     key={industry.label}
                     className="glass-card flex items-center justify-between gap-3 rounded-xl px-5 py-4"
                   >
-                    <span className="font-display text-sm font-bold text-white">
+                    <span className="font-display text-sm font-bold text-[#002060]">
                       {industry.label}
                     </span>
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#00C8F0]" />
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#FF6C00]" />
                   </div>
                 )
               )}
@@ -1008,13 +1019,13 @@ export default function WebsiteDevelopmentLandingPage() {
         </section>
 
         {/* 9. Frequently Asked Questions */}
-        <section className="atmospheric-bg border-b border-[#1B2B43] py-16 lg:py-20">
+        <section className="atmospheric-bg border-b border-[#DCE7F5] py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-6">
             <div className="max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#FF6C00]">
                 Frequently Asked Questions
               </p>
-              <h2 className="mt-2 font-display text-[clamp(1.65rem,3vw,2.45rem)] font-extrabold text-white [text-wrap:balance]">
+              <h2 className="mt-2 font-display text-[clamp(1.65rem,3vw,2.45rem)] font-extrabold text-[#002060] [text-wrap:balance]">
                 Common Questions About Website Development
               </h2>
             </div>
@@ -1025,13 +1036,13 @@ export default function WebsiteDevelopmentLandingPage() {
                   key={faq.id}
                   className="glass-card flex flex-col gap-2.5 rounded-xl p-6"
                 >
-                  <span className="font-mono text-xs font-bold text-[#00C8F0] tabular-nums">
+                  <span className="font-mono text-xs font-bold text-[#1274C0] tabular-nums">
                     {faq.id}
                   </span>
-                  <h3 className="font-display text-base font-bold leading-snug text-white">
+                  <h3 className="font-display text-base font-bold leading-snug text-[#002060]">
                     {faq.q}
                   </h3>
-                  <p className="text-sm leading-relaxed text-[#AAB8CC]">
+                  <p className="text-sm leading-relaxed text-[#4C6285]">
                     {faq.a}
                   </p>
                 </article>
@@ -1043,37 +1054,37 @@ export default function WebsiteDevelopmentLandingPage() {
         {/* 10. Ready to Take Your Business Online? + Quote Form */}
         <section
           id="quote-section"
-          className="atmospheric-quote-bg border-b border-[#1B2B43] py-20"
+          className="atmospheric-quote-bg border-b border-[#DCE7F5] py-20"
         >
           <div className="mx-auto max-w-4xl space-y-10 px-6">
             <div className="glass-card rounded-2xl p-7 text-center sm:p-10">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#1274C0]">
                 Ready to Take Your Business Online?
               </p>
-              <h2 className="mt-2 font-display text-2xl font-extrabold text-white sm:text-3xl [text-wrap:balance]">
+              <h2 className="mt-2 font-display text-2xl font-extrabold text-[#002060] sm:text-3xl [text-wrap:balance]">
                 Let&apos;s Build a Professional Website for Your Business!
               </h2>
-              <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-[#AAB8CC] sm:text-base">
+              <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-[#4C6285] sm:text-base">
                 Your business deserves a professional digital presence. Get
                 started with {COMPANY_INFO.name} and turn your business idea into
                 a professional online experience.
               </p>
 
-              <div className="mt-5 font-display text-xl font-extrabold text-[#00C8F0] tabular-nums">
+              <div className="mt-5 font-display text-xl font-extrabold text-[#FF6C00] tabular-nums">
                 Starting at ₹9,950*
               </div>
 
               <div className="mt-6 flex flex-wrap items-center justify-center gap-3.5">
                 <a
                   href="#quote-form-anchor"
-                  className="inline-flex items-center justify-center gap-2 rounded-lg btn-glow-primary px-6 py-3.5 text-sm font-semibold text-white transition-all whitespace-nowrap shrink-0"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg btn-orange-primary px-6 py-3.5 text-sm font-semibold text-white transition-all whitespace-nowrap shrink-0"
                 >
                   <span>Discuss Your Project</span>
                   <ArrowRight className="h-4 w-4" />
                 </a>
                 <Link
                   href="/contact#quote-section"
-                  className="inline-flex items-center justify-center rounded-lg border border-[#1B2B43] bg-[#0B1428] px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:border-[#00C8F0] whitespace-nowrap shrink-0"
+                  className="inline-flex items-center justify-center rounded-lg border border-[#1274C0]/30 bg-white px-5 py-3.5 text-sm font-semibold text-[#002060] transition-colors hover:border-[#1274C0] hover:bg-[#F2F7FE] whitespace-nowrap shrink-0"
                 >
                   Get a Free Consultation
                 </Link>
@@ -1088,9 +1099,9 @@ export default function WebsiteDevelopmentLandingPage() {
                 </a>
               </div>
 
-              <div className="mt-8 grid grid-cols-1 gap-3 border-t border-[#1B2B43] pt-6 text-xs text-[#AAB8CC] sm:grid-cols-3">
+              <div className="mt-8 grid grid-cols-1 gap-3 border-t border-[#DCE7F5] pt-6 text-xs text-[#4C6285] sm:grid-cols-3">
                 <div>
-                  <span className="font-semibold text-white">
+                  <span className="font-semibold text-[#002060]">
                     {COMPANY_INFO.name}
                   </span>
                   <p className="mt-0.5">
@@ -1098,24 +1109,24 @@ export default function WebsiteDevelopmentLandingPage() {
                   </p>
                 </div>
                 <div>
-                  <span className="font-semibold text-white">Website</span>
+                  <span className="font-semibold text-[#002060]">Website</span>
                   <p className="mt-0.5">
                     <Link
                       href="/"
-                      className="text-[#00C8F0] hover:underline"
+                      className="font-semibold text-[#1274C0] hover:underline"
                     >
                       https://stackearn.com
                     </Link>
                   </p>
                 </div>
                 <div>
-                  <span className="font-semibold text-white">
+                  <span className="font-semibold text-[#002060]">
                     Phone / WhatsApp
                   </span>
                   <p className="mt-0.5">
                     <a
                       href={COMPANY_INFO.phoneHref}
-                      className="text-[#00C8F0] hover:underline tabular-nums"
+                      className="font-semibold text-[#1274C0] hover:underline tabular-nums"
                     >
                       +91 78509 72904
                     </a>

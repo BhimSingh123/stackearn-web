@@ -131,7 +131,7 @@ export default async function ServiceDetailPage({
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#050816] text-white">
+    <div className="flex min-h-screen flex-col bg-[#F7FAFF] text-[#002060]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -142,32 +142,34 @@ export default async function ServiceDetailPage({
 
       <main className="flex-1">
         {/* A. Service Hero Section */}
-        <section className="atmospheric-bg border-b border-[#1B2B43] py-16 lg:py-22">
+        <section className="atmospheric-bg border-b border-[#DCE7F5] py-16 lg:py-22">
           <div className="mx-auto max-w-7xl px-6">
             <nav
               aria-label="Breadcrumb"
-              className="flex flex-wrap items-center gap-2 text-xs text-[#AAB8CC]"
+              className="flex flex-wrap items-center gap-2 text-xs text-[#4C6285]"
             >
-              <Link href="/" className="hover:text-[#00C8F0]">
+              <Link href="/" className="hover:text-[#1274C0]">
                 Home
               </Link>
               <span aria-hidden="true">/</span>
-              <Link href="/services" className="hover:text-[#00C8F0]">
+              <Link href="/services" className="hover:text-[#1274C0]">
                 Services
               </Link>
               <span aria-hidden="true">/</span>
-              <span className="font-semibold text-[#00C8F0]">{service.title}</span>
+              <span className="font-semibold text-[#1274C0]">
+                {service.title}
+              </span>
             </nav>
 
             <div className="mt-6 grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
               <div className="lg:col-span-7">
-                <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+                <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#FF6C00]">
                   SERVICE {service.index} · {service.tagline}
                 </p>
-                <h1 className="mt-3 font-display text-[clamp(2rem,3.6vw,3.15rem)] font-extrabold leading-[1.15] tracking-tight text-white [text-wrap:balance]">
+                <h1 className="mt-3 font-display text-[clamp(2rem,3.6vw,3.15rem)] font-extrabold leading-[1.15] tracking-tight text-[#002060] [text-wrap:balance]">
                   {service.title}
                 </h1>
-                <p className="mt-4 max-w-[62ch] text-base leading-relaxed text-[#AAB8CC]">
+                <p className="mt-4 max-w-[62ch] text-base leading-relaxed text-[#4C6285]">
                   {service.overview}
                 </p>
 
@@ -185,14 +187,14 @@ export default async function ServiceDetailPage({
                         ? '#relevant-projects'
                         : '/portfolio'
                     }
-                    className="inline-flex items-center rounded-lg border border-[#1B2B43] bg-[#0B1428] px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:border-[#00C8F0]"
+                    className="inline-flex items-center rounded-lg border border-[#1274C0]/30 bg-white px-6 py-3.5 text-sm font-semibold text-[#002060] transition-colors hover:border-[#1274C0] hover:bg-[#F2F7FE]"
                   >
                     View Our Work
                   </Link>
                   {service.slug === 'website-development' && (
                     <Link
                       href="/website-development"
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#00C8F0]/45 bg-[#0B1428] px-5 py-3.5 text-sm font-semibold text-[#00C8F0] transition-colors hover:border-[#00C8F0] hover:text-white"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#FF6C00]/45 bg-[#FFF7F0] px-5 py-3.5 text-sm font-semibold text-[#FF6C00] transition-colors hover:bg-[#FF6C00] hover:text-white"
                     >
                       <span>Business Package Starting at ₹9,950*</span>
                       <ArrowRight className="h-4 w-4" />
@@ -200,13 +202,13 @@ export default async function ServiceDetailPage({
                   )}
                 </div>
 
-                <div className="mt-7 flex flex-wrap items-center gap-6 border-t border-[#1B2B43] pt-5 text-xs text-[#AAB8CC]">
+                <div className="mt-7 flex flex-wrap items-center gap-6 border-t border-[#DCE7F5] pt-5 text-xs text-[#4C6285]">
                   <span className="inline-flex items-center gap-2">
-                    <Users className="h-4 w-4 text-[#00C8F0]" />
+                    <Users className="h-4 w-4 text-[#1274C0]" />
                     <span>Engagement: {service.engagementModel}</span>
                   </span>
                   <span className="inline-flex items-center gap-2">
-                    <ShieldCheck className="h-4 w-4 text-[#00C8F0]" />
+                    <ShieldCheck className="h-4 w-4 text-[#FF6C00]" />
                     <span>Tailored Scope &amp; Transparent Delivery</span>
                   </span>
                 </div>
@@ -225,13 +227,13 @@ export default async function ServiceDetailPage({
         </section>
 
         {/* B. Service Overview */}
-        <section className="border-b border-[#1B2B43] bg-[#080E20] py-16 lg:py-20">
+        <section className="border-b border-[#DCE7F5] bg-white py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-6">
             <div className="max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#1274C0]">
                 Service Overview
               </p>
-              <h2 className="mt-2 font-display text-2xl font-extrabold text-white sm:text-3xl">
+              <h2 className="mt-2 font-display text-2xl font-extrabold text-[#002060] sm:text-3xl">
                 Understanding How {service.shortTitle} Drives Business Value
               </h2>
             </div>
@@ -242,11 +244,11 @@ export default async function ServiceDetailPage({
                   <span className="service-tile-blue flex h-10 w-10 items-center justify-center rounded-lg text-white">
                     <Layers className="h-5 w-5" />
                   </span>
-                  <h3 className="font-display text-lg font-bold text-white">
+                  <h3 className="font-display text-lg font-bold text-[#002060]">
                     What This Service Covers
                   </h3>
                 </div>
-                <p className="mt-3 text-sm leading-relaxed text-[#AAB8CC]">
+                <p className="mt-3 text-sm leading-relaxed text-[#4C6285]">
                   {service.overviewDetails.whatItIs}
                 </p>
               </div>
@@ -256,11 +258,11 @@ export default async function ServiceDetailPage({
                   <span className="service-tile-cyan flex h-10 w-10 items-center justify-center rounded-lg text-white">
                     <Target className="h-5 w-5" />
                   </span>
-                  <h3 className="font-display text-lg font-bold text-white">
+                  <h3 className="font-display text-lg font-bold text-[#002060]">
                     Why Businesses Need It
                   </h3>
                 </div>
-                <p className="mt-3 text-sm leading-relaxed text-[#AAB8CC]">
+                <p className="mt-3 text-sm leading-relaxed text-[#4C6285]">
                   {service.overviewDetails.whyBusinessesNeedIt}
                 </p>
               </div>
@@ -270,11 +272,11 @@ export default async function ServiceDetailPage({
                   <span className="service-tile-cyan flex h-10 w-10 items-center justify-center rounded-lg text-white">
                     <Compass className="h-5 w-5" />
                   </span>
-                  <h3 className="font-display text-lg font-bold text-white">
+                  <h3 className="font-display text-lg font-bold text-[#002060]">
                     Business Problems It Solves
                   </h3>
                 </div>
-                <p className="mt-3 text-sm leading-relaxed text-[#AAB8CC]">
+                <p className="mt-3 text-sm leading-relaxed text-[#4C6285]">
                   {service.overviewDetails.problemsSolved}
                 </p>
               </div>
@@ -284,27 +286,27 @@ export default async function ServiceDetailPage({
                   <span className="service-tile-blue flex h-10 w-10 items-center justify-center rounded-lg text-white">
                     <Cpu className="h-5 w-5" />
                   </span>
-                  <h3 className="font-display text-lg font-bold text-white">
+                  <h3 className="font-display text-lg font-bold text-[#002060]">
                     How StackEarn Delivers
                   </h3>
                 </div>
-                <p className="mt-3 text-sm leading-relaxed text-[#AAB8CC]">
+                <p className="mt-3 text-sm leading-relaxed text-[#4C6285]">
                   {service.overviewDetails.howStackEarnDelivers}
                 </p>
               </div>
             </div>
 
             <div className="glass-card mt-6 rounded-xl p-6 sm:p-7">
-              <h3 className="font-display text-lg font-bold text-white">
+              <h3 className="font-display text-lg font-bold text-[#002060]">
                 Organizations &amp; Teams That Benefit Most
               </h3>
               <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {service.overviewDetails.idealClients.map((client) => (
                   <li
                     key={client}
-                    className="flex items-start gap-2.5 text-sm text-[#AAB8CC]"
+                    className="flex items-start gap-2.5 text-sm text-[#4C6285]"
                   >
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#00C8F0]" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#1274C0]" />
                     <span>{client}</span>
                   </li>
                 ))}
@@ -314,13 +316,13 @@ export default async function ServiceDetailPage({
         </section>
 
         {/* C. What We Deliver & E. Technology & Tools */}
-        <section className="atmospheric-bg border-b border-[#1B2B43] py-16 lg:py-20">
+        <section className="atmospheric-bg border-b border-[#DCE7F5] py-16 lg:py-20">
           <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-6 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#FF6C00]">
                 Deliverables
               </p>
-              <h2 className="mt-2 font-display text-2xl font-extrabold text-white sm:text-3xl">
+              <h2 className="mt-2 font-display text-2xl font-extrabold text-[#002060] sm:text-3xl">
                 What We Deliver
               </h2>
               <ul className="mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
@@ -329,8 +331,8 @@ export default async function ServiceDetailPage({
                     key={item}
                     className="glass-card flex items-start gap-3 rounded-xl p-4"
                   >
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#00C8F0]" />
-                    <span className="text-sm leading-relaxed text-white">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#1274C0]" />
+                    <span className="text-sm leading-relaxed text-[#002060]">
                       {item}
                     </span>
                   </li>
@@ -340,13 +342,13 @@ export default async function ServiceDetailPage({
 
             <div className="space-y-6 lg:col-span-5">
               <div className="glass-card rounded-xl p-6 sm:p-7">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#1274C0]">
                   Technology &amp; Tools
                 </p>
-                <h2 className="mt-2 font-display text-xl font-bold text-white">
+                <h2 className="mt-2 font-display text-xl font-bold text-[#002060]">
                   Technologies Used for {service.shortTitle}
                 </h2>
-                <p className="mt-2 text-xs leading-relaxed text-[#AAB8CC]">
+                <p className="mt-2 text-xs leading-relaxed text-[#4C6285]">
                   Stack selection is finalized per project based on maintainability,
                   performance, and integration needs.
                 </p>
@@ -354,7 +356,7 @@ export default async function ServiceDetailPage({
                   {service.technologies.map((tech) => (
                     <div
                       key={tech}
-                      className="rounded-lg border border-[#1B2B43] bg-[#050816]/80 px-3.5 py-2.5 text-sm font-medium text-[#00C8F0]"
+                      className="rounded-lg border border-[#DCE7F5] bg-[#F7FAFF] px-3.5 py-2.5 text-sm font-medium text-[#1274C0]"
                     >
                       {tech}
                     </div>
@@ -363,26 +365,29 @@ export default async function ServiceDetailPage({
               </div>
 
               <div className="glass-card rounded-xl p-6">
-                <h3 className="font-display text-lg font-bold text-white">
+                <h3 className="font-display text-lg font-bold text-[#002060]">
                   Need Architecture Guidance First?
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#AAB8CC]">
+                <p className="mt-2 text-sm leading-relaxed text-[#4C6285]">
                   Speak directly with {COMPANY_INFO.name} via{' '}
                   <a
                     href={`mailto:${COMPANY_INFO.email}`}
-                    className="text-[#00C8F0] hover:underline"
+                    className="font-semibold text-[#1274C0] hover:underline"
                   >
                     {COMPANY_INFO.email}
                   </a>
                   , call{' '}
                   <a
                     href={COMPANY_INFO.phoneHref}
-                    className="text-[#00C8F0] hover:underline"
+                    className="font-semibold text-[#1274C0] hover:underline"
                   >
                     {COMPANY_INFO.phoneDisplay}
                   </a>
                   , or explore our{' '}
-                  <Link href="/hire-me" className="text-[#00C8F0] hover:underline">
+                  <Link
+                    href="/hire-me"
+                    className="font-semibold text-[#FF6C00] hover:underline"
+                  >
                     Hire StackEarn
                   </Link>{' '}
                   engagement options.
@@ -393,13 +398,13 @@ export default async function ServiceDetailPage({
         </section>
 
         {/* D. 7-Step Development Process */}
-        <section className="border-b border-[#1B2B43] bg-[#080E20] py-16 lg:py-20">
+        <section className="border-b border-[#DCE7F5] bg-white py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-6">
             <div className="max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#1274C0]">
                 Structured Workflow
               </p>
-              <h2 className="mt-2 font-display text-2xl font-extrabold text-white sm:text-3xl">
+              <h2 className="mt-2 font-display text-2xl font-extrabold text-[#002060] sm:text-3xl">
                 Our 7-Step {service.shortTitle} Process
               </h2>
             </div>
@@ -410,13 +415,13 @@ export default async function ServiceDetailPage({
                   key={phase.step}
                   className="glass-card flex flex-col gap-2.5 rounded-xl p-6"
                 >
-                  <span className="font-mono text-sm font-bold text-[#00C8F0]">
+                  <span className="font-mono text-sm font-bold text-[#FF6C00]">
                     {phase.step}.
                   </span>
-                  <h3 className="font-display text-base font-bold text-white">
+                  <h3 className="font-display text-base font-bold text-[#002060]">
                     {phase.title}
                   </h3>
-                  <p className="text-sm leading-relaxed text-[#AAB8CC]">
+                  <p className="text-sm leading-relaxed text-[#4C6285]">
                     {phase.description}
                   </p>
                 </div>
@@ -429,21 +434,21 @@ export default async function ServiceDetailPage({
         {relatedProjects.length > 0 && (
           <section
             id="relevant-projects"
-            className="atmospheric-bg border-b border-[#1B2B43] py-16 lg:py-20"
+            className="atmospheric-bg border-b border-[#DCE7F5] py-16 lg:py-20"
           >
             <div className="mx-auto max-w-7xl px-6">
               <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#1274C0]">
                     Relevant Project Showcase
                   </p>
-                  <h2 className="mt-2 font-display text-2xl font-extrabold text-white sm:text-3xl">
+                  <h2 className="mt-2 font-display text-2xl font-extrabold text-[#002060] sm:text-3xl">
                     Selected StackEarn Work Related to {service.shortTitle}
                   </h2>
                 </div>
                 <Link
                   href="/portfolio"
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#00C8F0] hover:text-white shrink-0"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1274C0] transition-colors hover:text-[#FF6C00] shrink-0"
                 >
                   <span>Explore All Projects</span>
                   <ArrowRight className="h-4 w-4" />
@@ -460,13 +465,13 @@ export default async function ServiceDetailPage({
         )}
 
         {/* G. FAQs & Related Services */}
-        <section className="border-b border-[#1B2B43] bg-[#080E20] py-16 lg:py-20">
+        <section className="border-b border-[#DCE7F5] bg-white py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-6">
             <div className="max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#FF6C00]">
                 Common Questions
               </p>
-              <h2 className="mt-2 font-display text-2xl font-extrabold text-white sm:text-3xl">
+              <h2 className="mt-2 font-display text-2xl font-extrabold text-[#002060] sm:text-3xl">
                 {service.shortTitle} Frequently Asked Questions
               </h2>
             </div>
@@ -474,24 +479,24 @@ export default async function ServiceDetailPage({
             <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
               {service.faqs.map((faq) => (
                 <div key={faq.q} className="glass-card rounded-xl p-6">
-                  <h3 className="font-display text-base font-bold text-white">
+                  <h3 className="font-display text-base font-bold text-[#002060]">
                     {faq.q}
                   </h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-[#AAB8CC]">
+                  <p className="mt-2.5 text-sm leading-relaxed text-[#4C6285]">
                     {faq.a}
                   </p>
                 </div>
               ))}
             </div>
 
-            <div className="mt-14 border-t border-[#1B2B43] pt-10">
+            <div className="mt-14 border-t border-[#DCE7F5] pt-10">
               <div className="flex items-center justify-between gap-4">
-                <h3 className="font-display text-lg font-bold text-white">
+                <h3 className="font-display text-lg font-bold text-[#002060]">
                   Explore Related Services
                 </h3>
                 <Link
                   href="/services"
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#00C8F0] hover:text-white"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1274C0] hover:text-[#FF6C00]"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
                   <span>All {SERVICES.length} Services</span>
@@ -502,15 +507,15 @@ export default async function ServiceDetailPage({
                   <Link
                     key={rel.slug}
                     href={`/services/${rel.slug}`}
-                    className="glass-card rounded-xl p-5 transition-colors hover:border-[#00C8F0]/55"
+                    className="glass-card rounded-xl p-5 transition-colors hover:border-[#1274C0]/55"
                   >
-                    <div className="font-mono text-xs text-[#00C8F0]">
+                    <div className="font-mono text-xs font-semibold text-[#FF6C00]">
                       {rel.index}
                     </div>
-                    <div className="mt-1.5 font-display text-base font-bold text-white">
+                    <div className="mt-1.5 font-display text-base font-bold text-[#002060]">
                       {rel.title}
                     </div>
-                    <p className="mt-1.5 line-clamp-2 text-xs text-[#AAB8CC]">
+                    <p className="mt-1.5 line-clamp-2 text-xs text-[#4C6285]">
                       {rel.summary}
                     </p>
                   </Link>
@@ -523,15 +528,15 @@ export default async function ServiceDetailPage({
         {/* H. Strong Conversion CTA & Quote Form */}
         <section
           id="quote-section"
-          className="atmospheric-quote-bg border-b border-[#1B2B43] py-20"
+          className="atmospheric-quote-bg border-b border-[#DCE7F5] py-20"
         >
           <div className="mx-auto max-w-4xl px-6 space-y-10">
             <div className="glass-card rounded-xl p-7 text-center sm:p-9">
-              <h2 className="font-display text-2xl font-extrabold text-white sm:text-3xl">
+              <h2 className="font-display text-2xl font-extrabold text-[#002060] sm:text-3xl">
                 Ready to Build Your Next{' '}
-                <span className="text-[#00C8F0]">Digital Solution?</span>
+                <span className="text-[#1274C0]">Digital Solution?</span>
               </h2>
-              <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-[#AAB8CC]">
+              <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-[#4C6285]">
                 Discuss your {service.title.toLowerCase()} requirements with{' '}
                 {COMPANY_INFO.name} for an honest technical scope review and
                 tailored milestone proposal.
@@ -540,14 +545,14 @@ export default async function ServiceDetailPage({
               <div className="mt-6 flex flex-wrap items-center justify-center gap-3.5">
                 <a
                   href="#quote-form-anchor"
-                  className="inline-flex items-center gap-2 rounded-lg btn-glow-primary px-5 py-3 text-sm font-semibold text-white"
+                  className="inline-flex items-center gap-2 rounded-lg btn-orange-primary px-5 py-3 text-sm font-semibold text-white"
                 >
                   <span>Get a Quote</span>
                   <ArrowRight className="h-4 w-4" />
                 </a>
                 <Link
                   href="/contact"
-                  className="inline-flex items-center rounded-lg border border-[#1B2B43] bg-[#0B1428] px-5 py-3 text-sm font-semibold text-white transition-colors hover:border-[#00C8F0]"
+                  className="inline-flex items-center rounded-lg border border-[#1274C0]/30 bg-white px-5 py-3 text-sm font-semibold text-[#002060] transition-colors hover:border-[#1274C0] hover:bg-[#F2F7FE]"
                 >
                   Contact StackEarn
                 </Link>

@@ -151,7 +151,7 @@ export default async function IndustryDetailPage({
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#050816] text-white">
+    <div className="flex min-h-screen flex-col bg-[#F7FAFF] text-[#002060]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -162,21 +162,23 @@ export default async function IndustryDetailPage({
 
       <main className="flex-1">
         {/* 1. Industry Hero Section */}
-        <section className="atmospheric-bg border-b border-[#1B2B43] py-16 lg:py-20">
+        <section className="atmospheric-bg border-b border-[#DCE7F5] py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-6">
             <nav
               aria-label="Breadcrumb"
-              className="mb-6 flex flex-wrap items-center gap-2 text-xs text-[#AAB8CC]"
+              className="mb-6 flex flex-wrap items-center gap-2 text-xs text-[#4C6285]"
             >
-              <Link href="/" className="hover:text-[#00C8F0]">
+              <Link href="/" className="hover:text-[#1274C0]">
                 Home
               </Link>
               <span aria-hidden="true">/</span>
-              <Link href="/industries" className="hover:text-[#00C8F0]">
+              <Link href="/industries" className="hover:text-[#1274C0]">
                 Industries
               </Link>
               <span aria-hidden="true">/</span>
-              <span className="text-[#00C8F0]">{industry.name}</span>
+              <span className="font-semibold text-[#1274C0]">
+                {industry.name}
+              </span>
             </nav>
 
             <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
@@ -191,30 +193,30 @@ export default async function IndustryDetailPage({
                   >
                     <Icon className="h-5 w-5" />
                   </span>
-                  <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+                  <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#FF6C00]">
                     Industry Solutions · {industry.name}
                   </span>
                 </div>
 
-                <h1 className="mt-4 font-display text-[clamp(2rem,3.6vw,3.1rem)] font-extrabold leading-[1.15] tracking-tight text-white [text-wrap:balance]">
+                <h1 className="mt-4 font-display text-[clamp(2rem,3.6vw,3.1rem)] font-extrabold leading-[1.15] tracking-tight text-[#002060] [text-wrap:balance]">
                   {industry.heroHeadline}
                 </h1>
 
-                <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#AAB8CC] sm:text-lg">
+                <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#4C6285] sm:text-lg">
                   {industry.heroSummary}
                 </p>
 
                 <div className="mt-7 flex flex-wrap items-center gap-4">
                   <Link
                     href="#quote-section"
-                    className="inline-flex items-center gap-2 rounded-lg btn-glow-primary px-6 py-3.5 text-sm font-semibold text-white whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-2 rounded-lg btn-orange-primary px-6 py-3.5 text-sm font-semibold text-white whitespace-nowrap shrink-0"
                   >
                     <span>Get a Quote</span>
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                   <Link
                     href="/contact"
-                    className="inline-flex items-center rounded-lg border border-[#1B2B43] bg-[#0B1428] px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:border-[#00C8F0] whitespace-nowrap shrink-0"
+                    className="inline-flex items-center rounded-lg border border-[#1274C0]/30 bg-white px-6 py-3.5 text-sm font-semibold text-[#002060] transition-colors hover:border-[#1274C0] hover:bg-[#F2F7FE] whitespace-nowrap shrink-0"
                   >
                     Book Industry Consultation
                   </Link>
@@ -222,7 +224,7 @@ export default async function IndustryDetailPage({
               </div>
 
               <div className="lg:col-span-6">
-                <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-[#1B2B43] bg-[#050816] shadow-[0_20px_50px_rgba(0,200,240,0.12)]">
+                <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-[#DCE7F5] bg-white p-2 shadow-[0_18px_40px_rgba(0,32,96,0.09)]">
                   <Image
                     src={industry.heroImage.src}
                     alt={industry.heroImage.alt}
@@ -231,7 +233,7 @@ export default async function IndustryDetailPage({
                     priority
                     sizes="(max-width: 1024px) 100vw, 50vw"
                     referrerPolicy="no-referrer"
-                    className="h-full w-full object-contain"
+                    className="h-full w-full rounded-xl object-contain"
                   />
                 </div>
               </div>
@@ -240,16 +242,16 @@ export default async function IndustryDetailPage({
         </section>
 
         {/* 2 & 3. Industry Overview & Business Challenges */}
-        <section className="border-b border-[#1B2B43] bg-[#080E20] py-16 lg:py-20">
+        <section className="border-b border-[#DCE7F5] bg-white py-16 lg:py-20">
           <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-6 lg:grid-cols-12">
             <div className="glass-card rounded-xl p-7 sm:p-9 lg:col-span-6">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#1274C0]">
                 Industry Overview
               </p>
-              <h2 className="mt-2 font-display text-2xl font-extrabold text-white">
+              <h2 className="mt-2 font-display text-2xl font-extrabold text-[#002060]">
                 Technology Built for {industry.name} Teams
               </h2>
-              <div className="mt-4 space-y-4 text-sm leading-relaxed text-[#CBD5E1] sm:text-base">
+              <div className="mt-4 space-y-4 text-sm leading-relaxed text-[#4C6285] sm:text-base">
                 {industry.overview.map((paragraph) => (
                   <p key={paragraph}>{paragraph}</p>
                 ))}
@@ -257,19 +259,19 @@ export default async function IndustryDetailPage({
             </div>
 
             <div className="glass-card rounded-xl p-7 sm:p-9 lg:col-span-6">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#FF6C00]">
                 Business Challenges
               </p>
-              <h2 className="mt-2 font-display text-2xl font-extrabold text-white">
+              <h2 className="mt-2 font-display text-2xl font-extrabold text-[#002060]">
                 Operational Bottlenecks We Solve
               </h2>
               <ul className="mt-5 space-y-3.5">
                 {industry.businessChallenges.map((challenge) => (
                   <li
                     key={challenge}
-                    className="flex items-start gap-3 rounded-lg border border-[#1B2B43] bg-[#050816]/80 p-3.5 text-sm text-[#CBD5E1]"
+                    className="flex items-start gap-3 rounded-lg border border-[#DCE7F5] bg-[#F7FAFF] p-3.5 text-sm text-[#385073]"
                   >
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#00C8F0]" />
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#FF6C00]" />
                     <span>{challenge}</span>
                   </li>
                 ))}
@@ -279,13 +281,13 @@ export default async function IndustryDetailPage({
         </section>
 
         {/* 4. Digital Solutions StackEarn Can Provide */}
-        <section className="atmospheric-bg border-b border-[#1B2B43] py-16 lg:py-20">
+        <section className="atmospheric-bg border-b border-[#DCE7F5] py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-6">
             <div className="max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#1274C0]">
                 Digital Solutions
               </p>
-              <h2 className="mt-2 font-display text-2xl font-extrabold text-white sm:text-3xl">
+              <h2 className="mt-2 font-display text-2xl font-extrabold text-[#002060] sm:text-3xl">
                 What StackEarn Builds for {industry.name}
               </h2>
             </div>
@@ -294,15 +296,15 @@ export default async function IndustryDetailPage({
               {industry.digitalSolutions.map((solution) => (
                 <div
                   key={solution.title}
-                  className="glass-card rounded-xl p-6 transition-colors hover:border-[#00C8F0]/55"
+                  className="glass-card rounded-xl p-6 transition-colors hover:border-[#1274C0]/55"
                 >
                   <div className="flex items-center gap-2.5">
-                    <Layers className="h-4 w-4 shrink-0 text-[#00C8F0]" />
-                    <h3 className="font-display text-lg font-bold text-white">
+                    <Layers className="h-4 w-4 shrink-0 text-[#1274C0]" />
+                    <h3 className="font-display text-lg font-bold text-[#002060]">
                       {solution.title}
                     </h3>
                   </div>
-                  <p className="mt-3 text-sm leading-relaxed text-[#AAB8CC]">
+                  <p className="mt-3 text-sm leading-relaxed text-[#4C6285]">
                     {solution.description}
                   </p>
                 </div>
@@ -312,27 +314,27 @@ export default async function IndustryDetailPage({
         </section>
 
         {/* 5, 6 & 7. Deliverables, Relevant Tech Stack & Contextual Architecture Image */}
-        <section className="border-b border-[#1B2B43] bg-[#080E20] py-16 lg:py-20">
+        <section className="border-b border-[#DCE7F5] bg-white py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-6">
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
               <div className="glass-card rounded-xl p-7 sm:p-8 lg:col-span-6">
-                <h2 className="font-display text-2xl font-extrabold text-white">
+                <h2 className="font-display text-2xl font-extrabold text-[#002060]">
                   Key Features &amp; Deliverables
                 </h2>
                 <ul className="mt-5 space-y-3">
                   {industry.keyDeliverables.map((item) => (
                     <li
                       key={item}
-                      className="flex items-start gap-3 text-sm text-[#CBD5E1]"
+                      className="flex items-start gap-3 text-sm text-[#385073]"
                     >
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#00C8F0]" />
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#1274C0]" />
                       <span>{item}</span>
                     </li>
                   ))}
                 </ul>
 
-                <div className="mt-8 border-t border-[#1B2B43] pt-6">
-                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+                <div className="mt-8 border-t border-[#DCE7F5] pt-6">
+                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#FF6C00]">
                     <Code2 className="h-4 w-4" />
                     <span>Relevant Technology Stack</span>
                   </div>
@@ -340,7 +342,7 @@ export default async function IndustryDetailPage({
                     {industry.technologies.map((tech) => (
                       <span
                         key={tech}
-                        className="rounded-lg border border-[#1B2B43] bg-[#050816]/85 px-3 py-1.5 text-xs font-medium text-white"
+                        className="rounded-lg border border-[#DCE7F5] bg-[#F7FAFF] px-3 py-1.5 text-xs font-medium text-[#002060]"
                       >
                         {tech}
                       </span>
@@ -350,10 +352,10 @@ export default async function IndustryDetailPage({
               </div>
 
               <div className="glass-card overflow-hidden rounded-xl p-5 sm:p-6 lg:col-span-6">
-                <div className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+                <div className="text-xs font-semibold uppercase tracking-[0.14em] text-[#1274C0]">
                   Platform Showcase
                 </div>
-                <div className="relative mt-4 aspect-video w-full overflow-hidden rounded-xl border border-[#1B2B43] bg-[#050816]">
+                <div className="relative mt-4 aspect-video w-full overflow-hidden rounded-xl border border-[#DCE7F5] bg-[#EEF4FC]">
                   <Image
                     src={industry.secondaryImage.src}
                     alt={industry.secondaryImage.alt}
@@ -365,7 +367,7 @@ export default async function IndustryDetailPage({
                     className="h-full w-full object-contain"
                   />
                 </div>
-                <p className="mt-3 text-xs leading-relaxed text-[#AAB8CC]">
+                <p className="mt-3 text-xs leading-relaxed text-[#4C6285]">
                   {industry.secondaryImage.caption}
                 </p>
               </div>
@@ -374,20 +376,20 @@ export default async function IndustryDetailPage({
         </section>
 
         {/* 8. Relevant Portfolio Projects (if available) */}
-        <section className="atmospheric-bg border-b border-[#1B2B43] py-16 lg:py-20">
+        <section className="atmospheric-bg border-b border-[#DCE7F5] py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-6">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#FF6C00]">
                   Portfolio Evidence
                 </p>
-                <h2 className="mt-2 font-display text-2xl font-extrabold text-white sm:text-3xl">
+                <h2 className="mt-2 font-display text-2xl font-extrabold text-[#002060] sm:text-3xl">
                   Relevant {industry.name} Experience
                 </h2>
               </div>
               <Link
                 href="/portfolio"
-                className="inline-flex items-center gap-2 text-sm font-semibold text-[#00C8F0] hover:text-white"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-[#1274C0] hover:text-[#FF6C00]"
               >
                 <span>Open Full Portfolio</span>
                 <ArrowRight className="h-4 w-4" />
@@ -401,8 +403,8 @@ export default async function IndustryDetailPage({
                 ))}
               </div>
             ) : (
-              <div className="glass-card mt-8 flex items-start gap-3 rounded-xl p-6 text-sm leading-relaxed text-[#AAB8CC]">
-                <Info className="mt-0.5 h-5 w-5 shrink-0 text-[#00C8F0]" />
+              <div className="glass-card mt-8 flex items-start gap-3 rounded-xl p-6 text-sm leading-relaxed text-[#4C6285]">
+                <Info className="mt-0.5 h-5 w-5 shrink-0 text-[#1274C0]" />
                 <p>{industry.portfolioEmptyNote}</p>
               </div>
             )}
@@ -410,13 +412,13 @@ export default async function IndustryDetailPage({
         </section>
 
         {/* 9. Development Process */}
-        <section className="border-b border-[#1B2B43] bg-[#080E20] py-16 lg:py-20">
+        <section className="border-b border-[#DCE7F5] bg-white py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-6">
             <div className="max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#1274C0]">
                 Delivery Process
               </p>
-              <h2 className="mt-2 font-display text-2xl font-extrabold text-white sm:text-3xl">
+              <h2 className="mt-2 font-display text-2xl font-extrabold text-[#002060] sm:text-3xl">
                 How We Build {industry.name} Software
               </h2>
             </div>
@@ -425,15 +427,15 @@ export default async function IndustryDetailPage({
               {industry.processSteps.map((step) => (
                 <div
                   key={step.step}
-                  className="glass-card rounded-xl p-6 transition-colors hover:border-[#00C8F0]/50"
+                  className="glass-card rounded-xl p-6 transition-colors hover:border-[#1274C0]/50"
                 >
-                  <div className="font-mono text-sm font-semibold text-[#00C8F0]">
+                  <div className="font-mono text-sm font-semibold text-[#FF6C00]">
                     {step.step}.
                   </div>
-                  <h3 className="mt-2 font-display text-base font-bold text-white">
+                  <h3 className="mt-2 font-display text-base font-bold text-[#002060]">
                     {step.title}
                   </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#AAB8CC]">
+                  <p className="mt-2 text-sm leading-relaxed text-[#4C6285]">
                     {step.description}
                   </p>
                 </div>
@@ -443,23 +445,23 @@ export default async function IndustryDetailPage({
         </section>
 
         {/* 10. Industry-Specific FAQs */}
-        <section className="atmospheric-bg border-b border-[#1B2B43] py-16 lg:py-20">
+        <section className="atmospheric-bg border-b border-[#DCE7F5] py-16 lg:py-20">
           <div className="mx-auto max-w-5xl px-6">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#FF6C00]">
               <HelpCircle className="h-4 w-4" />
               <span>Frequently Asked Questions</span>
             </div>
-            <h2 className="mt-2 font-display text-2xl font-extrabold text-white sm:text-3xl">
+            <h2 className="mt-2 font-display text-2xl font-extrabold text-[#002060] sm:text-3xl">
               {industry.name} Technology FAQs
             </h2>
 
             <div className="mt-8 space-y-4">
               {industry.faqs.map((faq) => (
                 <div key={faq.q} className="glass-card rounded-xl p-6">
-                  <h3 className="font-display text-base font-bold text-white sm:text-lg">
+                  <h3 className="font-display text-base font-bold text-[#002060] sm:text-lg">
                     {faq.q}
                   </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#AAB8CC]">
+                  <p className="mt-2 text-sm leading-relaxed text-[#4C6285]">
                     {faq.a}
                   </p>
                 </div>
@@ -469,20 +471,20 @@ export default async function IndustryDetailPage({
         </section>
 
         {/* 11. Related Services */}
-        <section className="border-b border-[#1B2B43] bg-[#080E20] py-16 lg:py-20">
+        <section className="border-b border-[#DCE7F5] bg-white py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-6">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#1274C0]">
                   Related Services
                 </p>
-                <h2 className="mt-2 font-display text-2xl font-extrabold text-white sm:text-3xl">
+                <h2 className="mt-2 font-display text-2xl font-extrabold text-[#002060] sm:text-3xl">
                   Core Engineering Capabilities for {industry.name}
                 </h2>
               </div>
               <Link
                 href="/services"
-                className="inline-flex items-center gap-2 text-sm font-semibold text-[#00C8F0] hover:text-white"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-[#1274C0] hover:text-[#FF6C00]"
               >
                 <span>All {SERVICES.length} Services</span>
                 <ArrowRight className="h-4 w-4" />
@@ -500,14 +502,14 @@ export default async function IndustryDetailPage({
         {/* 12. Get a Quote Conversion CTA & Form */}
         <section
           id="quote-section"
-          className="atmospheric-quote-bg border-b border-[#1B2B43] py-20"
+          className="atmospheric-quote-bg border-b border-[#DCE7F5] py-20"
         >
           <div className="mx-auto max-w-4xl px-6">
             <div className="mb-10 text-center">
-              <h2 className="font-display text-2xl font-extrabold text-white sm:text-3xl">
+              <h2 className="font-display text-2xl font-extrabold text-[#002060] sm:text-3xl">
                 Ready to Build Your {industry.name} Solution?
               </h2>
-              <p className="mt-2 text-sm text-[#AAB8CC] sm:text-base">
+              <p className="mt-2 text-sm text-[#4C6285] sm:text-base">
                 Share your goals and workflow requirements with{' '}
                 {COMPANY_INFO.name} for a tailored consultation.
               </p>

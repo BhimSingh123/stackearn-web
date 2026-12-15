@@ -34,18 +34,18 @@ export function HeroPlatformShowcase() {
     <div className="relative w-full">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -inset-4 rounded-3xl bg-[radial-gradient(circle_at_55%_45%,rgba(0,200,240,0.22),rgba(8,102,213,0.14)_50%,transparent_75%)] blur-2xl"
+        className="pointer-events-none absolute -inset-4 rounded-3xl bg-[radial-gradient(circle_at_55%_45%,rgba(18,116,192,0.16),rgba(255,108,0,0.08)_55%,transparent_75%)] blur-2xl"
       />
 
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl">
+      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-[#DCE7F5] bg-white p-2 shadow-[0_14px_34px_rgba(0,32,96,0.08)]">
         <Image
-          src="/assets/aistudio/image_ca9c1c30.png"
+          src="/images/hero-stackearn-light-showcase.png"
           alt="StackEarn IT Solutions enterprise software engineering, AI automation workflows, web portals, mobile applications, CRM dashboards, and cloud architecture"
           fill
           priority
           sizes="(max-width: 1024px) 100vw, 52vw"
           referrerPolicy="no-referrer"
-          className="object-contain drop-shadow-[0_18px_42px_rgba(0,200,240,0.16)]"
+          className="object-contain"
         />
       </div>
     </div>
@@ -59,10 +59,33 @@ export function PortfolioProjectThumbnail({
   project: PortfolioProject;
   size?: 'card' | 'hero';
 }) {
-  if (project.heroImage) {
-    const isContain = project.heroImage.fit === 'contain';
+  if (project.visualVariant === 'bindash-voice' && project.heroImage) {
     return (
-      <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_center,rgba(0,200,240,0.08),#050816_75%)]">
+      <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_74%_24%,rgba(236,72,153,0.34),transparent_54%),radial-gradient(circle_at_18%_82%,rgba(79,70,229,0.28),transparent_55%),linear-gradient(135deg,#08051E_0%,#150D3A_55%,#070517_100%)]">
+        <div className="relative h-[78%] aspect-[550/608] overflow-hidden rounded-2xl shadow-[0_18px_38px_rgba(0,0,0,0.45)] transition-transform duration-300 group-hover:scale-[1.04]">
+          <Image
+            src={project.heroImage.src}
+            alt={project.heroImage.alt}
+            fill
+            priority={size === 'hero'}
+            loading={size === 'hero' ? undefined : 'lazy'}
+            sizes={
+              size === 'hero'
+                ? '(max-width: 1024px) 100vw, 45vw'
+                : '(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw'
+            }
+            referrerPolicy="no-referrer"
+            className="scale-[1.16] object-cover object-center"
+          />
+        </div>
+      </div>
+    );
+  }
+
+  if (project.heroImage) {
+    const isHeroDetailContain = size === 'hero' && project.heroImage.fit === 'contain';
+    return (
+      <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#EBF2FC]">
         <Image
           src={project.heroImage.src}
           alt={project.heroImage.alt}
@@ -77,28 +100,28 @@ export function PortfolioProjectThumbnail({
           }
           referrerPolicy="no-referrer"
           className={
-            isContain
-              ? 'h-full w-full object-contain p-1.5 transition-transform duration-300 group-hover:scale-[1.02]'
-              : 'h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]'
+            isHeroDetailContain
+              ? 'h-full w-full object-contain p-1.5'
+              : 'h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]'
           }
         />
         {project.heroImage.isIllustrativeMockup && (
           <>
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050816]/80 via-transparent to-transparent"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#002060]/70 via-transparent to-transparent"
             />
             <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between gap-2 text-[11px]">
-              <span className="rounded border border-[#1B2B43] bg-[#050816]/85 px-2 py-0.5 font-medium text-[#00C8F0] backdrop-blur-sm">
+              <span className="rounded border border-[#DCE7F5] bg-white/95 px-2 py-0.5 font-semibold text-[#1274C0] shadow-xs">
                 Illustrative Mockup
               </span>
               {project.linkType === 'website' && project.externalUrl && (
-                <span className="truncate font-mono text-[#AAB8CC]">
+                <span className="truncate font-mono text-white">
                   {project.externalUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')}
                 </span>
               )}
               {project.linkType === 'google-play' && (
-                <span className="font-mono text-[#AAB8CC]">Google Play App</span>
+                <span className="font-mono text-white">Google Play App</span>
               )}
             </div>
           </>
@@ -112,39 +135,39 @@ export function PortfolioProjectThumbnail({
       <div
         role="img"
         aria-label="Jeeva Estates responsive real estate website UI presentation for property information and digital services"
-        className="flex h-full w-full flex-col justify-between bg-gradient-to-br from-[#0A1F3D] via-[#0B1428] to-[#050816] p-5 transition-transform duration-300 group-hover:scale-[1.02]"
+        className="flex h-full w-full flex-col justify-between bg-gradient-to-br from-[#FFFFFF] via-[#F3F8FF] to-[#E5EFFC] p-5 transition-transform duration-300 group-hover:scale-[1.02]"
       >
         <div className="flex items-center justify-between">
           <span className="service-tile-blue flex h-9 w-9 items-center justify-center rounded-lg text-white">
             <Building2 className="h-4 w-4" />
           </span>
-          <span className="font-mono text-[11px] text-[#00C8F0]">
+          <span className="font-mono text-[11px] font-medium text-[#1274C0]">
             jivaestates.vercel.app
           </span>
         </div>
 
-        <div className="mt-3 rounded-lg border border-[#1B2B43] bg-[#050816]/90 p-3.5">
-          <div className="flex items-center justify-between border-b border-[#1B2B43] pb-2">
-            <span className="text-xs font-bold text-white">Jeeva Estates</span>
-            <span className="text-[10px] font-medium text-[#00C8F0]">
+        <div className="mt-3 rounded-lg border border-[#DCE7F5] bg-white p-3.5 shadow-xs">
+          <div className="flex items-center justify-between border-b border-[#DCE7F5] pb-2">
+            <span className="text-xs font-bold text-[#002060]">Jeeva Estates</span>
+            <span className="text-[10px] font-semibold text-[#FF6C00]">
               Property Services
             </span>
           </div>
-          <div className="mt-2.5 grid grid-cols-2 gap-2 text-[11px] text-[#AAB8CC]">
-            <div className="rounded border border-[#1B2B43] bg-[#080E20] px-2.5 py-2">
-              <div className="font-semibold text-white">Listings</div>
-              <div className="text-[10px] text-[#AAB8CC]">Property Overview</div>
+          <div className="mt-2.5 grid grid-cols-2 gap-2 text-[11px] text-[#4C6285]">
+            <div className="rounded border border-[#DCE7F5] bg-[#F7FAFF] px-2.5 py-2">
+              <div className="font-semibold text-[#002060]">Listings</div>
+              <div className="text-[10px] text-[#4C6285]">Property Overview</div>
             </div>
-            <div className="rounded border border-[#1B2B43] bg-[#080E20] px-2.5 py-2">
-              <div className="font-semibold text-white">Advisory</div>
-              <div className="text-[10px] text-[#AAB8CC]">Direct Enquiries</div>
+            <div className="rounded border border-[#DCE7F5] bg-[#F7FAFF] px-2.5 py-2">
+              <div className="font-semibold text-[#002060]">Advisory</div>
+              <div className="text-[10px] text-[#4C6285]">Direct Enquiries</div>
             </div>
           </div>
         </div>
 
-        <div className="mt-3 flex items-center justify-between text-[11px] text-[#AAB8CC]">
+        <div className="mt-3 flex items-center justify-between text-[11px] text-[#4C6285]">
           <span>Real Estate Web Portal</span>
-          <span className="font-mono text-[#00C8F0]">Vercel Cloud</span>
+          <span className="font-mono font-medium text-[#1274C0]">Vercel Cloud</span>
         </div>
       </div>
     );
@@ -155,44 +178,44 @@ export function PortfolioProjectThumbnail({
     <div
       role="img"
       aria-label="Neutral architectural mobile and dashboard preview of Property and Visitor Management application workflows"
-      className="flex h-full w-full flex-col justify-between bg-gradient-to-br from-[#091A32] via-[#0B1428] to-[#050816] p-5 transition-transform duration-300 group-hover:scale-[1.02]"
+      className="flex h-full w-full flex-col justify-between bg-gradient-to-br from-[#FFFFFF] via-[#F3F8FF] to-[#E5EFFC] p-5 transition-transform duration-300 group-hover:scale-[1.02]"
     >
       <div className="flex items-center justify-between">
         <span className="service-tile-cyan flex h-9 w-9 items-center justify-center rounded-lg text-white">
           <ShieldCheck className="h-4 w-4" />
         </span>
-        <span className="rounded border border-[#1B2B43] bg-[#050816]/80 px-2 py-0.5 font-mono text-[10px] text-[#AAB8CC]">
+        <span className="rounded border border-[#DCE7F5] bg-white px-2 py-0.5 font-mono text-[10px] font-medium text-[#4C6285]">
           Neutral Architecture
         </span>
       </div>
 
       <div className="mt-3 grid grid-cols-12 gap-2.5">
-        <div className="col-span-7 rounded-lg border border-[#1B2B43] bg-[#050816]/90 p-3">
-          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-white">
-            <LayoutGrid className="h-3.5 w-3.5 text-[#00C8F0]" />
+        <div className="col-span-7 rounded-lg border border-[#DCE7F5] bg-white p-3 shadow-xs">
+          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#002060]">
+            <LayoutGrid className="h-3.5 w-3.5 text-[#1274C0]" />
             <span>Property Oversight</span>
           </div>
-          <div className="mt-2 space-y-1.5 text-[10px] text-[#AAB8CC]">
-            <div className="rounded border border-[#1B2B43] bg-[#080E20] px-2 py-1">
+          <div className="mt-2 space-y-1.5 text-[10px] text-[#4C6285]">
+            <div className="rounded border border-[#DCE7F5] bg-[#F7FAFF] px-2 py-1">
               Unit Directory Structure
             </div>
-            <div className="rounded border border-[#1B2B43] bg-[#080E20] px-2 py-1">
+            <div className="rounded border border-[#DCE7F5] bg-[#F7FAFF] px-2 py-1">
               Gate Entry Log Flow
             </div>
           </div>
         </div>
 
-        <div className="col-span-5 flex flex-col items-center justify-center rounded-lg border border-[#00C8F0]/35 bg-[#050816]/90 p-2.5 text-center">
-          <ClipboardCheck className="h-5 w-5 text-[#00C8F0]" />
-          <div className="mt-1.5 text-[10px] font-semibold text-white">
+        <div className="col-span-5 flex flex-col items-center justify-center rounded-lg border border-[#FF6C00]/35 bg-[#FFF7F0] p-2.5 text-center">
+          <ClipboardCheck className="h-5 w-5 text-[#FF6C00]" />
+          <div className="mt-1.5 text-[10px] font-semibold text-[#002060]">
             Visitor Check-In
           </div>
-          <div className="mt-0.5 text-[9px] text-[#AAB8CC]">Mobile Workflow</div>
+          <div className="mt-0.5 text-[9px] text-[#4C6285]">Mobile Workflow</div>
         </div>
       </div>
 
-      <div className="mt-3 flex items-center gap-1.5 text-[11px] text-[#AAB8CC]">
-        <Layers className="h-3.5 w-3.5 text-[#00C8F0]" />
+      <div className="mt-3 flex items-center gap-1.5 text-[11px] text-[#4C6285]">
+        <Layers className="h-3.5 w-3.5 text-[#1274C0]" />
         <span>Mobile Application / Property Management</span>
       </div>
     </div>
@@ -209,7 +232,7 @@ export function PortfolioGalleryPanel({
   if (item.image) {
     const isContain = item.image.fit === 'contain';
     return (
-      <div className="relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-lg border border-[#1B2B43] bg-[#050816]">
+      <div className="relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-lg border border-[#DCE7F5] bg-[#EEF4FC]">
         <Image
           src={item.image.src}
           alt={item.image.alt}
@@ -231,7 +254,7 @@ export function PortfolioGalleryPanel({
   if (item.viewType === 'primary-image' && project.heroImage) {
     const isContain = project.heroImage.fit === 'contain';
     return (
-      <div className="relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-lg border border-[#1B2B43] bg-[#050816]">
+      <div className="relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-lg border border-[#DCE7F5] bg-[#EEF4FC]">
         <Image
           src={project.heroImage.src}
           alt={`${project.title} — ${item.title}`}
@@ -259,31 +282,33 @@ export function PortfolioGalleryPanel({
       <div
         role="img"
         aria-label={`${project.title} mobile workflow visualization`}
-        className="flex aspect-video w-full items-center justify-center rounded-lg border border-[#1B2B43] bg-gradient-to-br from-[#081228] to-[#050816] p-4"
+        className="flex aspect-video w-full items-center justify-center rounded-lg border border-[#DCE7F5] bg-gradient-to-br from-[#FFFFFF] via-[#F2F7FE] to-[#E5EFFC] p-4"
       >
-        <div className="flex w-full max-w-[260px] flex-col gap-2 rounded-xl border border-[#1B2B43] bg-[#0B1428] p-3.5">
-          <div className="flex items-center justify-between border-b border-[#1B2B43] pb-2">
-            <span className="flex items-center gap-1.5 text-xs font-bold text-white">
+        <div className="flex w-full max-w-[260px] flex-col gap-2 rounded-xl border border-[#DCE7F5] bg-white p-3.5 shadow-xs">
+          <div className="flex items-center justify-between border-b border-[#DCE7F5] pb-2">
+            <span className="flex items-center gap-1.5 text-xs font-bold text-[#002060]">
               {isVoice ? (
-                <Mic className="h-3.5 w-3.5 text-[#00C8F0]" />
+                <Mic className="h-3.5 w-3.5 text-[#1274C0]" />
               ) : isLive ? (
-                <Radio className="h-3.5 w-3.5 text-[#00C8F0]" />
+                <Radio className="h-3.5 w-3.5 text-[#FF6C00]" />
               ) : isCommerce ? (
-                <ShoppingBag className="h-3.5 w-3.5 text-[#00C8F0]" />
+                <ShoppingBag className="h-3.5 w-3.5 text-[#1274C0]" />
               ) : (
-                <Smartphone className="h-3.5 w-3.5 text-[#00C8F0]" />
+                <Smartphone className="h-3.5 w-3.5 text-[#1274C0]" />
               )}
               <span>{project.title.split(' / ')[0]}</span>
             </span>
-            <span className="font-mono text-[10px] text-[#00C8F0]">Mobile</span>
+            <span className="font-mono text-[10px] font-semibold text-[#1274C0]">
+              Mobile
+            </span>
           </div>
           <div className="space-y-1.5">
             {project.keyFeatures.slice(0, 2).map((feat) => (
               <div
                 key={feat}
-                className="flex items-start gap-2 rounded border border-[#1B2B43] bg-[#050816]/85 px-2.5 py-1.5 text-[11px] text-[#AAB8CC]"
+                className="flex items-start gap-2 rounded border border-[#DCE7F5] bg-[#F7FAFF] px-2.5 py-1.5 text-[11px] text-[#4C6285]"
               >
-                <CheckCircle2 className="mt-0.5 h-3 w-3 shrink-0 text-[#00C8F0]" />
+                <CheckCircle2 className="mt-0.5 h-3 w-3 shrink-0 text-[#1274C0]" />
                 <span className="line-clamp-1">{feat}</span>
               </div>
             ))}
@@ -298,14 +323,14 @@ export function PortfolioGalleryPanel({
       <div
         role="img"
         aria-label={`${project.title} user interface structure preview`}
-        className="flex aspect-video w-full flex-col justify-between rounded-lg border border-[#1B2B43] bg-gradient-to-br from-[#0B1A34] to-[#050816] p-4"
+        className="flex aspect-video w-full flex-col justify-between rounded-lg border border-[#DCE7F5] bg-gradient-to-br from-[#FFFFFF] via-[#F2F7FE] to-[#E5EFFC] p-4"
       >
-        <div className="flex items-center justify-between border-b border-[#1B2B43] pb-2">
+        <div className="flex items-center justify-between border-b border-[#DCE7F5] pb-2">
           <div className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#00C8F0]" />
-            <span className="h-2 w-2 rounded-full bg-[#0866D5]" />
+            <span className="h-2 w-2 rounded-full bg-[#FF6C00]" />
+            <span className="h-2 w-2 rounded-full bg-[#1274C0]" />
           </div>
-          <span className="font-mono text-[10px] text-[#AAB8CC]">
+          <span className="font-mono text-[10px] font-medium text-[#4C6285]">
             {project.category}
           </span>
         </div>
@@ -313,16 +338,18 @@ export function PortfolioGalleryPanel({
           {project.objectives.slice(0, 2).map((obj, idx) => (
             <div
               key={obj}
-              className="rounded-md border border-[#1B2B43] bg-[#050816]/85 p-2.5 text-[11px] text-[#AAB8CC]"
+              className="rounded-md border border-[#DCE7F5] bg-white p-2.5 text-[11px] text-[#4C6285] shadow-xs"
             >
-              <div className="font-mono text-[10px] text-[#00C8F0]">
+              <div className="font-mono text-[10px] font-semibold text-[#FF6C00]">
                 0{idx + 1}
               </div>
-              <div className="mt-1 line-clamp-2 text-white/90">{obj}</div>
+              <div className="mt-1 line-clamp-2 font-medium text-[#002060]">
+                {obj}
+              </div>
             </div>
           ))}
         </div>
-        <div className="text-[10px] text-[#00C8F0]">
+        <div className="text-[10px] font-semibold text-[#1274C0]">
           Verified Interface Structure
         </div>
       </div>
@@ -334,23 +361,23 @@ export function PortfolioGalleryPanel({
     <div
       role="img"
       aria-label={`${project.title} verified platform and deployment architecture`}
-      className="flex aspect-video w-full flex-col justify-between rounded-lg border border-[#1B2B43] bg-gradient-to-br from-[#09152B] to-[#050816] p-4"
+      className="flex aspect-video w-full flex-col justify-between rounded-lg border border-[#DCE7F5] bg-gradient-to-br from-[#FFFFFF] via-[#F2F7FE] to-[#E5EFFC] p-4"
     >
       <div className="flex items-center justify-between">
-        <span className="text-xs font-bold text-white">Verified Scope</span>
-        <Globe className="h-4 w-4 text-[#00C8F0]" />
+        <span className="text-xs font-bold text-[#002060]">Verified Scope</span>
+        <Globe className="h-4 w-4 text-[#1274C0]" />
       </div>
       <div className="flex flex-wrap gap-1.5">
         {project.verifiedTechnologies.map((tech) => (
           <span
             key={tech}
-            className="rounded border border-[#1B2B43] bg-[#0B1428] px-2.5 py-1 text-[11px] text-[#00C8F0]"
+            className="rounded border border-[#DCE7F5] bg-white px-2.5 py-1 text-[11px] font-medium text-[#1274C0]"
           >
             {tech}
           </span>
         ))}
       </div>
-      <div className="text-[11px] text-[#AAB8CC]">
+      <div className="text-[11px] text-[#4C6285]">
         {project.externalUrl
           ? project.externalUrl.replace(/^https?:\/\//, '')
           : 'Confidential / Internal Scope'}
@@ -369,7 +396,7 @@ export function BlogArticleVisual({
   if (article.featuredImage) {
     const isContain = article.featuredImage.fit === 'contain';
     return (
-      <div className="relative flex aspect-video w-full items-center justify-center overflow-hidden bg-[#050816]">
+      <div className="relative flex aspect-video w-full items-center justify-center overflow-hidden bg-[#EEF4FC]">
         <Image
           src={article.featuredImage.src}
           alt={article.featuredImage.alt}
@@ -393,44 +420,43 @@ export function BlogArticleVisual({
     );
   }
 
-  // Unique, topic-matched UI diagrams for every non-raster blog post (zero repeats!)
   switch (article.visualVariant) {
     case 'website-seo':
       return (
         <div
           role="img"
           aria-label="Modern website architecture, semantic HTML landmarks, and Schema.org technical SEO blueprint"
-          className="flex aspect-video w-full flex-col justify-between bg-gradient-to-br from-[#0A2246] via-[#0B1428] to-[#050816] p-5"
+          className="flex aspect-video w-full flex-col justify-between bg-gradient-to-br from-[#FFFFFF] via-[#F2F7FE] to-[#E3EEFC] p-5"
         >
           <div className="flex items-center justify-between">
             <span className="service-tile-blue flex h-9 w-9 items-center justify-center rounded-lg text-white">
               <Code2 className="h-4 w-4" />
             </span>
-            <span className="font-mono text-[11px] text-[#00C8F0]">
+            <span className="font-mono text-[11px] font-medium text-[#1274C0]">
               Next.js SSR · JSON-LD
             </span>
           </div>
           <div className="grid grid-cols-3 gap-2">
-            <div className="rounded border border-[#1B2B43] bg-[#050816]/85 p-2.5 text-center">
-              <Globe className="mx-auto h-4 w-4 text-[#00C8F0]" />
-              <div className="mt-1 text-[10px] font-semibold text-white">
+            <div className="rounded border border-[#DCE7F5] bg-white p-2.5 text-center shadow-xs">
+              <Globe className="mx-auto h-4 w-4 text-[#1274C0]" />
+              <div className="mt-1 text-[10px] font-semibold text-[#002060]">
                 Semantic URL
               </div>
             </div>
-            <div className="rounded border border-[#1B2B43] bg-[#050816]/85 p-2.5 text-center">
-              <Search className="mx-auto h-4 w-4 text-[#00C8F0]" />
-              <div className="mt-1 text-[10px] font-semibold text-white">
+            <div className="rounded border border-[#DCE7F5] bg-white p-2.5 text-center shadow-xs">
+              <Search className="mx-auto h-4 w-4 text-[#FF6C00]" />
+              <div className="mt-1 text-[10px] font-semibold text-[#002060]">
                 Sitemap XML
               </div>
             </div>
-            <div className="rounded border border-[#1B2B43] bg-[#050816]/85 p-2.5 text-center">
-              <Layers className="mx-auto h-4 w-4 text-[#00C8F0]" />
-              <div className="mt-1 text-[10px] font-semibold text-white">
+            <div className="rounded border border-[#DCE7F5] bg-white p-2.5 text-center shadow-xs">
+              <Layers className="mx-auto h-4 w-4 text-[#1274C0]" />
+              <div className="mt-1 text-[10px] font-semibold text-[#002060]">
                 Schema.org
               </div>
             </div>
           </div>
-          <div className="text-[11px] text-[#AAB8CC]">
+          <div className="text-[11px] font-medium text-[#4C6285]">
             Website Architecture &amp; Technical SEO
           </div>
         </div>
@@ -441,30 +467,30 @@ export function BlogArticleVisual({
         <div
           role="img"
           aria-label="Flutter and Android mobile app development UI wireframe and release pipeline visual"
-          className="flex aspect-video w-full flex-col justify-between bg-gradient-to-br from-[#0C2747] via-[#0B1428] to-[#050816] p-5"
+          className="flex aspect-video w-full flex-col justify-between bg-gradient-to-br from-[#FFFFFF] via-[#F2F7FE] to-[#E3EEFC] p-5"
         >
           <div className="flex items-center justify-between">
             <span className="service-tile-cyan flex h-9 w-9 items-center justify-center rounded-lg text-white">
               <Smartphone className="h-4 w-4" />
             </span>
-            <span className="font-mono text-[11px] text-[#00C8F0]">
+            <span className="font-mono text-[11px] font-medium text-[#FF6C00]">
               Flutter · Android SDK
             </span>
           </div>
-          <div className="flex items-center gap-3 rounded-lg border border-[#1B2B43] bg-[#050816]/85 p-3">
-            <div className="flex h-12 w-10 shrink-0 items-center justify-center rounded-md border border-[#00C8F0]/40 bg-[#080E20]">
-              <Smartphone className="h-5 w-5 text-[#00C8F0]" />
+          <div className="flex items-center gap-3 rounded-lg border border-[#DCE7F5] bg-white p-3 shadow-xs">
+            <div className="flex h-12 w-10 shrink-0 items-center justify-center rounded-md border border-[#1274C0]/30 bg-[#EAF3FE]">
+              <Smartphone className="h-5 w-5 text-[#1274C0]" />
             </div>
             <div className="space-y-1 text-xs">
-              <div className="font-semibold text-white">
+              <div className="font-semibold text-[#002060]">
                 Cross-Platform Mobile Engineering
               </div>
-              <div className="text-[11px] text-[#AAB8CC]">
+              <div className="text-[11px] text-[#4C6285]">
                 REST APIs · Real-Time Sync · Play Release
               </div>
             </div>
           </div>
-          <div className="text-[11px] text-[#AAB8CC]">
+          <div className="text-[11px] font-medium text-[#4C6285]">
             Mobile App &amp; Flutter Release Guide
           </div>
         </div>
@@ -475,37 +501,37 @@ export function BlogArticleVisual({
         <div
           role="img"
           aria-label="Custom CRM and ERP business automation pipeline and team permission dashboard illustration"
-          className="flex aspect-video w-full flex-col justify-between bg-gradient-to-br from-[#10204A] via-[#0B1428] to-[#050816] p-5"
+          className="flex aspect-video w-full flex-col justify-between bg-gradient-to-br from-[#FFFFFF] via-[#F2F7FE] to-[#E3EEFC] p-5"
         >
           <div className="flex items-center justify-between">
             <span className="service-tile-blue flex h-9 w-9 items-center justify-center rounded-lg text-white">
               <Workflow className="h-4 w-4" />
             </span>
-            <span className="font-mono text-[11px] text-[#00C8F0]">
+            <span className="font-mono text-[11px] font-medium text-[#1274C0]">
               CRM · ERP Pipeline
             </span>
           </div>
-          <div className="grid grid-cols-2 gap-2.5 rounded-lg border border-[#1B2B43] bg-[#050816]/85 p-3">
+          <div className="grid grid-cols-2 gap-2.5 rounded-lg border border-[#DCE7F5] bg-white p-3 shadow-xs">
             <div>
-              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-white">
-                <Users className="h-3.5 w-3.5 text-[#00C8F0]" />
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#002060]">
+                <Users className="h-3.5 w-3.5 text-[#1274C0]" />
                 <span>Lead Stages</span>
               </div>
-              <div className="mt-1 text-[10px] text-[#AAB8CC]">
+              <div className="mt-1 text-[10px] text-[#4C6285]">
                 Enquiry → Qualified → Proposal
               </div>
             </div>
             <div>
-              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-white">
-                <Cpu className="h-3.5 w-3.5 text-[#00C8F0]" />
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#002060]">
+                <Cpu className="h-3.5 w-3.5 text-[#FF6C00]" />
                 <span>Role Rules</span>
               </div>
-              <div className="mt-1 text-[10px] text-[#AAB8CC]">
+              <div className="mt-1 text-[10px] text-[#4C6285]">
                 Access Control &amp; Logs
               </div>
             </div>
           </div>
-          <div className="text-[11px] text-[#AAB8CC]">
+          <div className="text-[11px] font-medium text-[#4C6285]">
             Custom Software &amp; CRM Automation
           </div>
         </div>
@@ -516,25 +542,25 @@ export function BlogArticleVisual({
         <div
           role="img"
           aria-label="Jeeva Estates real estate website layout preview showing property information and advisory links"
-          className="flex aspect-video w-full flex-col justify-between bg-gradient-to-br from-[#0A213F] via-[#0B1428] to-[#050816] p-5"
+          className="flex aspect-video w-full flex-col justify-between bg-gradient-to-br from-[#FFFFFF] via-[#F2F7FE] to-[#E3EEFC] p-5"
         >
           <div className="flex items-center justify-between">
             <span className="service-tile-blue flex h-9 w-9 items-center justify-center rounded-lg text-white">
               <Building2 className="h-4 w-4" />
             </span>
-            <span className="font-mono text-[11px] text-[#00C8F0]">
+            <span className="font-mono text-[11px] font-medium text-[#1274C0]">
               jivaestates.vercel.app
             </span>
           </div>
-          <div className="rounded-lg border border-[#1B2B43] bg-[#050816]/85 p-3.5">
-            <div className="text-xs font-bold text-white">
+          <div className="rounded-lg border border-[#DCE7F5] bg-white p-3.5 shadow-xs">
+            <div className="text-xs font-bold text-[#002060]">
               Jeeva Estates Web Platform
             </div>
-            <div className="mt-1 text-[11px] text-[#AAB8CC]">
+            <div className="mt-1 text-[11px] text-[#4C6285]">
               Property discovery &amp; real estate advisory web portal
             </div>
           </div>
-          <div className="text-[11px] text-[#AAB8CC]">
+          <div className="text-[11px] font-medium text-[#4C6285]">
             Real Estate Website Case Overview
           </div>
         </div>
@@ -545,25 +571,25 @@ export function BlogArticleVisual({
         <div
           role="img"
           aria-label="Property and Visitor Management mobile check-in and unit oversight architectural blueprint"
-          className="flex aspect-video w-full flex-col justify-between bg-gradient-to-br from-[#091D38] via-[#0B1428] to-[#050816] p-5"
+          className="flex aspect-video w-full flex-col justify-between bg-gradient-to-br from-[#FFFFFF] via-[#F2F7FE] to-[#E3EEFC] p-5"
         >
           <div className="flex items-center justify-between">
             <span className="service-tile-cyan flex h-9 w-9 items-center justify-center rounded-lg text-white">
               <ClipboardCheck className="h-4 w-4" />
             </span>
-            <span className="font-mono text-[11px] text-[#00C8F0]">
+            <span className="font-mono text-[11px] font-medium text-[#FF6C00]">
               Mobile Workflow
             </span>
           </div>
-          <div className="rounded-lg border border-[#1B2B43] bg-[#050816]/85 p-3.5">
-            <div className="text-xs font-bold text-white">
+          <div className="rounded-lg border border-[#DCE7F5] bg-white p-3.5 shadow-xs">
+            <div className="text-xs font-bold text-[#002060]">
               Property &amp; Visitor Check-In Architecture
             </div>
-            <div className="mt-1 text-[11px] text-[#AAB8CC]">
+            <div className="mt-1 text-[11px] text-[#4C6285]">
               Structured entry logging &amp; unit management screens
             </div>
           </div>
-          <div className="text-[11px] text-[#AAB8CC]">
+          <div className="text-[11px] font-medium text-[#4C6285]">
             Neutral Product Workflow Spotlight
           </div>
         </div>
@@ -575,31 +601,31 @@ export function BlogArticleVisual({
         <div
           role="img"
           aria-label="Technical SEO analytics and Meta Ads conversion landing page alignment diagram"
-          className="flex aspect-video w-full flex-col justify-between bg-gradient-to-br from-[#0B234A] via-[#0B1428] to-[#050816] p-5"
+          className="flex aspect-video w-full flex-col justify-between bg-gradient-to-br from-[#FFFFFF] via-[#F2F7FE] to-[#E3EEFC] p-5"
         >
           <div className="flex items-center justify-between">
             <span className="service-tile-cyan flex h-9 w-9 items-center justify-center rounded-lg text-white">
               <TrendingUp className="h-4 w-4" />
             </span>
-            <span className="font-mono text-[11px] text-[#00C8F0]">
+            <span className="font-mono text-[11px] font-medium text-[#FF6C00]">
               SEO · Meta Ads
             </span>
           </div>
-          <div className="grid grid-cols-2 gap-2.5 rounded-lg border border-[#1B2B43] bg-[#050816]/85 p-3">
+          <div className="grid grid-cols-2 gap-2.5 rounded-lg border border-[#DCE7F5] bg-white p-3 shadow-xs">
             <div className="flex items-center gap-2">
-              <BarChart3 className="h-4 w-4 shrink-0 text-[#00C8F0]" />
-              <span className="text-[11px] font-semibold text-white">
+              <BarChart3 className="h-4 w-4 shrink-0 text-[#1274C0]" />
+              <span className="text-[11px] font-semibold text-[#002060]">
                 Organic Search
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <Megaphone className="h-4 w-4 shrink-0 text-[#00C8F0]" />
-              <span className="text-[11px] font-semibold text-white">
+              <Megaphone className="h-4 w-4 shrink-0 text-[#FF6C00]" />
+              <span className="text-[11px] font-semibold text-[#002060]">
                 Meta Campaigns
               </span>
             </div>
           </div>
-          <div className="text-[11px] text-[#AAB8CC]">
+          <div className="text-[11px] font-medium text-[#4C6285]">
             Digital Marketing &amp; Funnel Alignment
           </div>
         </div>
@@ -616,7 +642,7 @@ export function BlogSectionIllustration({
     <div className="glass-card rounded-xl p-5 sm:p-6">
       {article.sectionImage && (
         <div className="mb-5">
-          <div className="relative aspect-video w-full overflow-hidden rounded-lg border border-[#1B2B43] bg-[#050816]">
+          <div className="relative aspect-video w-full overflow-hidden rounded-lg border border-[#DCE7F5] bg-[#EEF4FC]">
             <Image
               src={article.sectionImage.src}
               alt={article.sectionImage.alt}
@@ -632,13 +658,13 @@ export function BlogSectionIllustration({
               }
             />
           </div>
-          <p className="mt-2 text-xs text-[#AAB8CC]">
+          <p className="mt-2 text-xs text-[#4C6285]">
             {article.sectionImage.caption}
           </p>
         </div>
       )}
 
-      <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#00C8F0]">
+      <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#1274C0]">
         {article.visualVariant === 'ai-software' ? (
           <Bot className="h-4 w-4" />
         ) : article.visualVariant === 'beego-live' ? (
@@ -652,16 +678,18 @@ export function BlogSectionIllustration({
         )}
         <span>Architecture &amp; Takeaway Summary</span>
       </div>
-      <p className="mt-2 text-sm leading-relaxed text-[#AAB8CC]">
+      <p className="mt-2 text-sm leading-relaxed text-[#4C6285]">
         {article.metaDescription}
       </p>
       <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
         {article.toc.map((heading, i) => (
           <div
             key={heading}
-            className="flex items-start gap-2 rounded-lg border border-[#1B2B43] bg-[#050816]/75 px-3 py-2 text-xs text-white"
+            className="flex items-start gap-2 rounded-lg border border-[#DCE7F5] bg-[#F7FAFF] px-3 py-2 text-xs font-medium text-[#002060]"
           >
-            <span className="font-mono text-[#00C8F0]">0{i + 1}.</span>
+            <span className="font-mono font-semibold text-[#FF6C00]">
+              0{i + 1}.
+            </span>
             <span>{heading}</span>
           </div>
         ))}
@@ -693,9 +721,9 @@ export function ServiceHeroVisual({
     }
   > = {
     'ai-development-automation': {
-      src: '/assets/aistudio/image_ca9c1c30.png',
-      width: 1672,
-      height: 941,
+      src: '/images/hero-stackearn-light-showcase.png',
+      width: 948,
+      height: 625,
       fit: 'contain',
       alt: `${title} — StackEarn AI workflow orchestration and business automation illustration`,
       badge: 'AI Workflows & API Automation',
@@ -745,8 +773,8 @@ export function ServiceHeroVisual({
   const photo = imageBySlug[slug];
   if (photo) {
     return (
-      <div className="glass-card-elevated overflow-hidden rounded-2xl border border-[#1B2B43] bg-[#050816] p-2.5">
-        <div className="relative aspect-video overflow-hidden rounded-xl border border-[#1B2B43] bg-[#050816]">
+      <div className="glass-card-elevated overflow-hidden rounded-2xl p-2.5">
+        <div className="relative aspect-video overflow-hidden rounded-xl border border-[#DCE7F5] bg-[#EEF4FC]">
           <Image
             src={photo.src}
             alt={photo.alt}
@@ -763,11 +791,11 @@ export function ServiceHeroVisual({
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050816]/60 via-transparent to-transparent"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#002060]/70 via-transparent to-transparent"
           />
-          <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between rounded-lg border border-[#1B2B43] bg-[#050816]/85 px-3.5 py-2 text-xs backdrop-blur-md">
-            <span className="font-semibold text-white">{shortTitle}</span>
-            <span className="font-mono text-[11px] text-[#00C8F0]">
+          <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between rounded-lg border border-[#DCE7F5] bg-white/95 px-3.5 py-2 text-xs shadow-sm backdrop-blur-md">
+            <span className="font-semibold text-[#002060]">{shortTitle}</span>
+            <span className="font-mono text-[11px] font-semibold text-[#1274C0]">
               {photo.badge}
             </span>
           </div>
@@ -780,9 +808,9 @@ export function ServiceHeroVisual({
     <div
       role="img"
       aria-label={`${title} architecture and engineering overview diagram`}
-      className="glass-card-elevated relative overflow-hidden rounded-2xl border border-[#1B2B43] bg-gradient-to-br from-[#0B1C3A] via-[#0B1428] to-[#050816] p-6"
+      className="glass-card-elevated relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#FFFFFF] via-[#F2F7FE] to-[#E5EFFC] p-6"
     >
-      <div className="flex items-center justify-between border-b border-[#1B2B43] pb-4">
+      <div className="flex items-center justify-between border-b border-[#DCE7F5] pb-4">
         <div className="flex items-center gap-3">
           <span className="glow-tile flex h-10 w-10 items-center justify-center rounded-xl text-white">
             {slug === 'ui-ux-design' ? (
@@ -800,10 +828,10 @@ export function ServiceHeroVisual({
             )}
           </span>
           <div>
-            <div className="font-display text-base font-bold text-white">
+            <div className="font-display text-base font-bold text-[#002060]">
               {title}
             </div>
-            <div className="text-xs text-[#00C8F0]">
+            <div className="text-xs font-medium text-[#1274C0]">
               StackEarn Engineering Blueprint
             </div>
           </div>
@@ -814,17 +842,19 @@ export function ServiceHeroVisual({
         {technologies.slice(0, 6).map((tech) => (
           <div
             key={tech}
-            className="flex items-center gap-2 rounded-lg border border-[#1B2B43] bg-[#050816]/80 px-3 py-2.5 text-xs font-medium text-white"
+            className="flex items-center gap-2 rounded-lg border border-[#DCE7F5] bg-white px-3 py-2.5 text-xs font-medium text-[#002060] shadow-xs"
           >
-            <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#00C8F0]" />
+            <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#1274C0]" />
             <span className="truncate">{tech}</span>
           </div>
         ))}
       </div>
 
-      <div className="mt-5 flex items-center justify-between rounded-lg border border-[#1B2B43] bg-[#050816]/75 px-3.5 py-2.5 text-xs text-[#AAB8CC]">
+      <div className="mt-5 flex items-center justify-between rounded-lg border border-[#DCE7F5] bg-white px-3.5 py-2.5 text-xs text-[#4C6285]">
         <span>Structured Scope → Clean Delivery</span>
-        <span className="font-mono text-[#00C8F0]">stackearn.com</span>
+        <span className="font-mono font-semibold text-[#FF6C00]">
+          stackearn.com
+        </span>
       </div>
     </div>
   );

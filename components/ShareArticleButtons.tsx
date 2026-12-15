@@ -28,24 +28,24 @@ export default function ShareArticleButtons({
 
   return (
     <div className="flex flex-wrap items-center gap-2.5">
-      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#AAB8CC]">
-        <Share2 className="h-3.5 w-3.5 text-[#00C8F0]" />
+      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#4C6285]">
+        <Share2 className="h-3.5 w-3.5 text-[#1274C0]" />
         <span>Share:</span>
       </span>
 
       <button
         type="button"
         onClick={() => void handleCopy()}
-        className="inline-flex items-center gap-1.5 rounded-lg border border-[#1B2B43] bg-[#0B1428] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:border-[#00C8F0]"
+        className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCE7F5] bg-white px-3 py-1.5 text-xs font-bold text-[#002060] transition-colors hover:border-[#1274C0] hover:bg-[#EFF6FE]"
       >
         {copied ? (
           <>
-            <Check className="h-3.5 w-3.5 text-[#00C8F0]" />
+            <Check className="h-3.5 w-3.5 text-[#1274C0]" />
             <span>Copied</span>
           </>
         ) : (
           <>
-            <Link2 className="h-3.5 w-3.5 text-[#00C8F0]" />
+            <Link2 className="h-3.5 w-3.5 text-[#1274C0]" />
             <span>Copy Link</span>
           </>
         )}
@@ -55,7 +55,7 @@ export default function ShareArticleButtons({
         href={`https://www.linkedin.com/feed/?shareActive=true&text=${encodedTitle}%20${articleUrl}`}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-1.5 rounded-lg border border-[#1B2B43] bg-[#0B1428] px-3 py-1.5 text-xs font-semibold text-[#AAB8CC] transition-colors hover:border-[#0A66C2] hover:text-white"
+        className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCE7F5] bg-white px-3 py-1.5 text-xs font-bold text-[#4C6285] transition-colors hover:border-[#0A66C2] hover:text-[#002060]"
       >
         <Linkedin className="h-3.5 w-3.5 text-[#0A66C2]" />
         <span>LinkedIn</span>
@@ -65,7 +65,7 @@ export default function ShareArticleButtons({
         href={`https://www.facebook.com/sharer/sharer.php?u=${articleUrl}`}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-1.5 rounded-lg border border-[#1B2B43] bg-[#0B1428] px-3 py-1.5 text-xs font-semibold text-[#AAB8CC] transition-colors hover:border-[#1877F2] hover:text-white"
+        className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCE7F5] bg-white px-3 py-1.5 text-xs font-bold text-[#4C6285] transition-colors hover:border-[#1877F2] hover:text-[#002060]"
       >
         <Facebook className="h-3.5 w-3.5 text-[#1877F2]" />
         <span>Facebook</span>

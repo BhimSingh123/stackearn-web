@@ -209,6 +209,9 @@ export default function QuoteForm({
     void loadCaptcha();
   };
 
+  const inputClassName =
+    'w-full rounded-lg border border-[#D4E2F4] bg-[#F7FAFF] px-4 py-3 text-sm text-[#002060] placeholder:text-[#6E84A3] transition-colors focus:border-[#1274C0] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1274C0]';
+
   return (
     <div
       className={`glass-card-elevated rounded-xl ${
@@ -221,37 +224,38 @@ export default function QuoteForm({
         }`}
       >
         <h2
-          className={`font-display font-extrabold tracking-tight text-white ${
+          className={`font-display font-extrabold tracking-tight text-[#002060] ${
             compact
               ? 'text-2xl sm:text-3xl'
               : 'text-[clamp(1.85rem,3vw,2.65rem)]'
           }`}
         >
           {headingPrefix}{' '}
-          <span className="text-[#00C8F0]">{headingHighlight}</span>
+          <span className="text-[#1274C0]">{headingHighlight}</span>
         </h2>
-        <p className="mt-2.5 text-sm leading-relaxed text-[#AAB8CC] sm:text-base">
+        <p className="mt-2.5 text-sm leading-relaxed text-[#4C6285] sm:text-base">
           {subtitle}
         </p>
       </div>
 
       {receipt ? (
-        <div className="rounded-xl border border-[#00C8F0]/35 bg-[#050816]/80 p-8 text-center">
+        <div className="rounded-xl border border-[#1274C0]/30 bg-[#F2F7FE] p-8 text-center">
           <div className="glow-tile mx-auto flex h-14 w-14 items-center justify-center rounded-xl text-white">
             <CheckCircle2 className="h-7 w-7" />
           </div>
-          <h3 className="mt-5 font-display text-2xl font-bold text-white">
+          <h3 className="mt-5 font-display text-2xl font-bold text-[#002060]">
             Enquiry Confirmed
           </h3>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[#AAB8CC]">
-            Thank you, <span className="font-semibold text-white">{fullName}</span>.
+          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[#4C6285]">
+            Thank you,{' '}
+            <span className="font-semibold text-[#002060]">{fullName}</span>.
             Our team at StackEarn IT Solutions has received your enquiry and will
             follow up at{' '}
-            <span className="font-semibold text-[#00C8F0]">{email}</span>.
+            <span className="font-semibold text-[#1274C0]">{email}</span>.
           </p>
-          <div className="mx-auto mt-6 inline-flex flex-wrap items-center justify-center gap-4 rounded-lg border border-[#1B2B43] bg-[#0B1428] px-5 py-3 text-xs">
-            <span className="text-[#AAB8CC]">Reference ID:</span>
-            <span className="font-mono font-semibold text-white">
+          <div className="mx-auto mt-6 inline-flex flex-wrap items-center justify-center gap-4 rounded-lg border border-[#DCE7F5] bg-white px-5 py-3 text-xs">
+            <span className="text-[#4C6285]">Reference ID:</span>
+            <span className="font-mono font-semibold text-[#002060]">
               {receipt.referenceId}
             </span>
           </div>
@@ -259,7 +263,7 @@ export default function QuoteForm({
             <button
               type="button"
               onClick={handleNewEnquiry}
-              className="inline-flex items-center justify-center rounded-lg border border-[#1B2B43] bg-[#0B1428] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:border-[#00C8F0]"
+              className="inline-flex items-center justify-center rounded-lg border border-[#DCE7F5] bg-white px-5 py-2.5 text-sm font-semibold text-[#002060] transition-colors hover:border-[#1274C0] hover:text-[#1274C0]"
             >
               Submit Another Request
             </button>
@@ -272,7 +276,7 @@ export default function QuoteForm({
             <div>
               <label
                 htmlFor="quote-full-name"
-                className="mb-1.5 block text-xs font-semibold text-[#AAB8CC]"
+                className="mb-1.5 block text-xs font-semibold text-[#002060]"
               >
                 Full Name*
               </label>
@@ -283,14 +287,14 @@ export default function QuoteForm({
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Enter Your Full Name"
-                className="w-full rounded-lg border border-[#1B2B43] bg-[#050816]/75 px-4 py-3 text-sm text-white placeholder:text-[#AAB8CC]/60 transition-colors focus:border-[#00C8F0] focus:outline-none focus:ring-1 focus:ring-[#00C8F0]"
+                className={inputClassName}
               />
             </div>
 
             <div>
               <label
                 htmlFor="quote-phone"
-                className="mb-1.5 block text-xs font-semibold text-[#AAB8CC]"
+                className="mb-1.5 block text-xs font-semibold text-[#002060]"
               >
                 Phone Number*
               </label>
@@ -301,7 +305,7 @@ export default function QuoteForm({
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="Enter Phone Number*"
-                className="w-full rounded-lg border border-[#1B2B43] bg-[#050816]/75 px-4 py-3 text-sm text-white placeholder:text-[#AAB8CC]/60 transition-colors focus:border-[#00C8F0] focus:outline-none focus:ring-1 focus:ring-[#00C8F0]"
+                className={inputClassName}
               />
             </div>
           </div>
@@ -311,7 +315,7 @@ export default function QuoteForm({
             <div>
               <label
                 htmlFor="quote-email"
-                className="mb-1.5 block text-xs font-semibold text-[#AAB8CC]"
+                className="mb-1.5 block text-xs font-semibold text-[#002060]"
               >
                 Business Email*
               </label>
@@ -322,14 +326,14 @@ export default function QuoteForm({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Enter Email Address*"
-                className="w-full rounded-lg border border-[#1B2B43] bg-[#050816]/75 px-4 py-3 text-sm text-white placeholder:text-[#AAB8CC]/60 transition-colors focus:border-[#00C8F0] focus:outline-none focus:ring-1 focus:ring-[#00C8F0]"
+                className={inputClassName}
               />
             </div>
 
             <div>
               <label
                 htmlFor="quote-service"
-                className="mb-1.5 block text-xs font-semibold text-[#AAB8CC]"
+                className="mb-1.5 block text-xs font-semibold text-[#002060]"
               >
                 Service Required
               </label>
@@ -337,16 +341,16 @@ export default function QuoteForm({
                 id="quote-service"
                 value={service}
                 onChange={(e) => setService(e.target.value)}
-                className="w-full rounded-lg border border-[#1B2B43] bg-[#050816]/75 px-4 py-3 text-sm text-white transition-colors focus:border-[#00C8F0] focus:outline-none focus:ring-1 focus:ring-[#00C8F0]"
+                className={inputClassName}
               >
-                <option value="" className="bg-[#080E20] text-[#AAB8CC]">
+                <option value="" className="bg-white text-[#4C6285]">
                   Select Service Required
                 </option>
                 {SERVICES.map((s) => (
                   <option
                     key={s.slug}
                     value={s.title}
-                    className="bg-[#080E20] text-white"
+                    className="bg-white text-[#002060]"
                   >
                     {s.title}
                   </option>
@@ -360,7 +364,7 @@ export default function QuoteForm({
             <div>
               <label
                 htmlFor="quote-budget"
-                className="mb-1.5 block text-xs font-semibold text-[#AAB8CC]"
+                className="mb-1.5 block text-xs font-semibold text-[#002060]"
               >
                 Estimated Budget
               </label>
@@ -368,13 +372,17 @@ export default function QuoteForm({
                 id="quote-budget"
                 value={budget}
                 onChange={(e) => setBudget(e.target.value)}
-                className="w-full rounded-lg border border-[#1B2B43] bg-[#050816]/75 px-4 py-3 text-sm text-white transition-colors focus:border-[#00C8F0] focus:outline-none focus:ring-1 focus:ring-[#00C8F0]"
+                className={inputClassName}
               >
-                <option value="" className="bg-[#080E20] text-[#AAB8CC]">
+                <option value="" className="bg-white text-[#4C6285]">
                   Select Budget (INR / USD)
                 </option>
                 {BUDGET_OPTIONS.map((opt) => (
-                  <option key={opt} value={opt} className="bg-[#080E20] text-white">
+                  <option
+                    key={opt}
+                    value={opt}
+                    className="bg-white text-[#002060]"
+                  >
                     {opt}
                   </option>
                 ))}
@@ -384,7 +392,7 @@ export default function QuoteForm({
             <div>
               <label
                 htmlFor="quote-country"
-                className="mb-1.5 block text-xs font-semibold text-[#AAB8CC]"
+                className="mb-1.5 block text-xs font-semibold text-[#002060]"
               >
                 Country
               </label>
@@ -392,13 +400,17 @@ export default function QuoteForm({
                 id="quote-country"
                 value={country}
                 onChange={(e) => setCountry(e.target.value)}
-                className="w-full rounded-lg border border-[#1B2B43] bg-[#050816]/75 px-4 py-3 text-sm text-white transition-colors focus:border-[#00C8F0] focus:outline-none focus:ring-1 focus:ring-[#00C8F0]"
+                className={inputClassName}
               >
-                <option value="" className="bg-[#080E20] text-[#AAB8CC]">
+                <option value="" className="bg-white text-[#4C6285]">
                   Select Country
                 </option>
                 {COUNTRY_OPTIONS.map((c) => (
-                  <option key={c} value={c} className="bg-[#080E20] text-white">
+                  <option
+                    key={c}
+                    value={c}
+                    className="bg-white text-[#002060]"
+                  >
                     {c}
                   </option>
                 ))}
@@ -408,13 +420,13 @@ export default function QuoteForm({
 
           {/* Row 4: Attachment */}
           <div>
-            <span className="mb-1.5 block text-xs font-semibold text-[#AAB8CC]">
+            <span className="mb-1.5 block text-xs font-semibold text-[#002060]">
               Attach Project Brief / Reference File (Optional)
             </span>
-            <div className="flex items-center gap-3 rounded-lg border border-[#1B2B43] bg-[#050816]/75 px-3 py-2">
+            <div className="flex items-center gap-3 rounded-lg border border-[#D4E2F4] bg-[#F7FAFF] px-3 py-2">
               <label
                 htmlFor="quote-attachment"
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-gradient-to-r from-[#0866D5] to-[#00C8F0] px-3.5 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90 shrink-0"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-[#1274C0] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#0D5FA1] shrink-0"
               >
                 <Upload className="h-3.5 w-3.5" />
                 <span>Choose file</span>
@@ -427,7 +439,7 @@ export default function QuoteForm({
                 onChange={handleFileChange}
                 className="sr-only"
               />
-              <span className="truncate text-xs text-[#AAB8CC]">
+              <span className="truncate text-xs text-[#4C6285]">
                 {selectedFile
                   ? `${selectedFile.name} (${Math.max(
                       1,
@@ -442,7 +454,7 @@ export default function QuoteForm({
           <div>
             <label
               htmlFor="quote-requirements"
-              className="mb-1.5 block text-xs font-semibold text-[#AAB8CC]"
+              className="mb-1.5 block text-xs font-semibold text-[#002060]"
             >
               Project Details*
             </label>
@@ -453,7 +465,7 @@ export default function QuoteForm({
               value={requirements}
               onChange={(e) => setRequirements(e.target.value)}
               placeholder="Describe your website, mobile app, software, or marketing requirements"
-              className="w-full rounded-lg border border-[#1B2B43] bg-[#050816]/75 px-4 py-3 text-sm text-white placeholder:text-[#AAB8CC]/60 transition-colors focus:border-[#00C8F0] focus:outline-none focus:ring-1 focus:ring-[#00C8F0]"
+              className={inputClassName}
             />
           </div>
 
@@ -461,7 +473,7 @@ export default function QuoteForm({
           <div>
             <label
               htmlFor="quote-captcha"
-              className="mb-1.5 block text-xs font-semibold text-[#AAB8CC]"
+              className="mb-1.5 block text-xs font-semibold text-[#002060]"
             >
               Security Verification*
             </label>
@@ -476,12 +488,12 @@ export default function QuoteForm({
                   value={captchaInput}
                   onChange={(e) => setCaptchaInput(e.target.value.toUpperCase())}
                   placeholder="Enter Captcha code*"
-                  className="h-full w-full rounded-lg border border-[#1B2B43] bg-[#050816]/75 px-4 py-3 text-sm uppercase tracking-widest text-white placeholder:normal-case placeholder:tracking-normal placeholder:text-[#AAB8CC]/60 transition-colors focus:border-[#00C8F0] focus:outline-none focus:ring-1 focus:ring-[#00C8F0]"
+                  className="h-full w-full rounded-lg border border-[#D4E2F4] bg-[#F7FAFF] px-4 py-3 text-sm uppercase tracking-widest text-[#002060] placeholder:normal-case placeholder:tracking-normal placeholder:text-[#6E84A3] transition-colors focus:border-[#1274C0] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1274C0]"
                 />
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
-                <div className="flex h-[46px] w-[134px] items-center justify-center overflow-hidden rounded-lg border border-[#0866D5]/60 bg-[#0866D5]">
+                <div className="flex h-[46px] w-[134px] items-center justify-center overflow-hidden rounded-lg border border-[#1274C0]/40 bg-[#1274C0]">
                   {captchaLoading || !captchaImageUrl ? (
                     <Loader2 className="h-5 w-5 animate-spin text-white" />
                   ) : (
@@ -498,7 +510,7 @@ export default function QuoteForm({
                   onClick={() => void loadCaptcha()}
                   aria-label="Refresh verification code"
                   title="Refresh verification code"
-                  className="flex h-[46px] w-[46px] items-center justify-center rounded-lg border border-[#1B2B43] bg-[#050816]/75 text-[#AAB8CC] transition-colors hover:border-[#00C8F0] hover:text-white"
+                  className="flex h-[46px] w-[46px] items-center justify-center rounded-lg border border-[#D4E2F4] bg-[#F7FAFF] text-[#4C6285] transition-colors hover:border-[#1274C0] hover:text-[#002060]"
                 >
                   <RefreshCw className="h-4 w-4" />
                 </button>
@@ -506,8 +518,8 @@ export default function QuoteForm({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 text-xs text-[#AAB8CC]">
-            <ShieldCheck className="h-4 w-4 shrink-0 text-[#00C8F0]" />
+          <div className="flex items-center gap-2 text-xs text-[#4C6285]">
+            <ShieldCheck className="h-4 w-4 shrink-0 text-[#1274C0]" />
             <span>
               Protected by server-side validation, file checks, and cryptographic
               anti-spam verification.
@@ -517,7 +529,7 @@ export default function QuoteForm({
           {errorMsg && (
             <p
               role="alert"
-              className="rounded-lg border border-red-500/45 bg-red-950/50 px-4 py-2.5 text-sm text-red-200"
+              className="rounded-lg border border-red-300 bg-red-50 px-4 py-2.5 text-sm font-medium text-red-700"
             >
               {errorMsg}
             </p>
@@ -527,7 +539,7 @@ export default function QuoteForm({
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex min-w-[200px] items-center justify-center gap-2 rounded-lg btn-glow-primary px-8 py-3.5 text-sm font-semibold text-white transition-all duration-150 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00C8F0]"
+              className="inline-flex min-w-[200px] items-center justify-center gap-2 rounded-lg btn-orange-primary px-8 py-3.5 text-sm font-semibold text-white transition-all duration-150 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6C00]"
             >
               {submitting ? (
                 <>

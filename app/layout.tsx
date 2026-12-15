@@ -49,10 +49,10 @@ export const metadata: Metadata = {
     siteName: 'StackEarn IT Solutions',
     images: [
       {
-        url: '/assets/aistudio/image_ca9c1c30.png',
+        url: '/assets/aistudio/image_9bbb4f97.png',
         width: 1672,
         height: 941,
-        alt: 'StackEarn IT Solutions enterprise software, AI automation, web and mobile engineering',
+        alt: 'StackEarn IT Solutions software development, web, mobile app, CRM and digital marketing company',
       },
     ],
   },
@@ -110,11 +110,11 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${mulish.variable} ${instrumentSans.variable} ${splineSansMono.variable} dark scroll-smooth`}
+      className={`${mulish.variable} ${instrumentSans.variable} ${splineSansMono.variable} scroll-smooth`}
     >
       <body
         suppressHydrationWarning
-        className="bg-[#050816] text-white font-sans antialiased selection:bg-[#00C8F0]/25 selection:text-white"
+        className="bg-[#F7FAFF] text-[#002060] font-sans antialiased selection:bg-[#1274C0]/15 selection:text-[#002060]"
       >
         <script
           type="application/ld+json"

@@ -90,7 +90,7 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#050816] text-white">
+    <div className="flex min-h-screen flex-col bg-[#F7FAFF] text-[#002060]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -101,28 +101,28 @@ export default function ContactPage() {
 
       <main className="flex-1">
         {/* Top Hero Intro */}
-        <section className="atmospheric-bg border-b border-[#1B2B43] py-16">
+        <section className="atmospheric-bg border-b border-[#DCE7F5] py-16">
           <div className="mx-auto max-w-7xl px-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00C8F0]">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#FF6C00]">
               Contact {COMPANY_INFO.name}
             </p>
-            <h1 className="mt-3 max-w-3xl font-display text-[clamp(2rem,3.6vw,3rem)] font-extrabold leading-[1.15] tracking-tight text-white [text-wrap:balance]">
+            <h1 className="mt-3 max-w-3xl font-display text-[clamp(2rem,3.6vw,3rem)] font-extrabold leading-[1.15] tracking-tight text-[#002060] [text-wrap:balance]">
               Let&rsquo;s Build Your Next{' '}
-              <span className="text-[#00C8F0]">Digital Solution Together</span>
+              <span className="text-[#1274C0]">Digital Solution Together</span>
             </h1>
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#AAB8CC]">
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#4C6285]">
               Planning a website, mobile app, custom CRM/ERP, e-commerce store,
               or digital marketing campaign? Connect with our Jaipur team or
               submit your project details below.
             </p>
 
-            <div className="mt-7 flex flex-wrap items-center gap-6 text-sm text-[#AAB8CC]">
-              <span className="inline-flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-[#00C8F0]" />
+            <div className="mt-7 flex flex-wrap items-center gap-6 text-sm text-[#4C6285]">
+              <span className="inline-flex items-center gap-2 font-medium text-[#002060]">
+                <MapPin className="h-4 w-4 text-[#FF6C00]" />
                 <span>Jaipur Headquarters · India</span>
               </span>
-              <span className="inline-flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4 text-[#00C8F0]" />
+              <span className="inline-flex items-center gap-2 font-medium text-[#002060]">
+                <ShieldCheck className="h-4 w-4 text-[#1274C0]" />
                 <span>Direct Team Consultation</span>
               </span>
             </div>
@@ -132,39 +132,39 @@ export default function ContactPage() {
         {/* Get In Touch + Request A Quote Form */}
         <section
           id="quote-section"
-          className="atmospheric-quote-bg border-b border-[#1B2B43] py-16 lg:py-20"
+          className="atmospheric-quote-bg border-b border-[#DCE7F5] py-16 lg:py-20"
         >
           <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-6 lg:grid-cols-12">
             {/* Left Column: Direct Jaipur HQ + WhatsApp + Social Links */}
             <div className="flex flex-col gap-6 lg:col-span-5">
               <div className="glass-card rounded-xl p-6 sm:p-8">
-                <h2 className="font-display text-2xl font-extrabold text-white">
-                  Get in <span className="text-[#00C8F0]">Touch</span>
+                <h2 className="font-display text-2xl font-extrabold text-[#002060]">
+                  Get in <span className="text-[#1274C0]">Touch</span>
                 </h2>
-                <p className="mt-2 text-sm text-[#AAB8CC]">
+                <p className="mt-2 text-sm text-[#4C6285]">
                   Reach {COMPANY_INFO.name} directly via phone, email, or our
                   Jaipur headquarters.
                 </p>
 
-                <div className="mt-6 space-y-3.5 text-sm text-[#AAB8CC]">
+                <div className="mt-6 space-y-3.5 text-sm text-[#385073]">
                   <a
                     href={COMPANY_INFO.phoneHref}
-                    className="flex items-center gap-3 rounded-lg border border-[#1B2B43] bg-[#050816]/60 px-4 py-3.5 transition-colors hover:border-[#00C8F0] hover:text-white"
+                    className="flex items-center gap-3 rounded-lg border border-[#DCE7F5] bg-[#F7FAFF] px-4 py-3.5 font-medium transition-colors hover:border-[#1274C0] hover:text-[#1274C0]"
                   >
-                    <Phone className="h-4 w-4 shrink-0 text-[#00C8F0]" />
+                    <Phone className="h-4 w-4 shrink-0 text-[#1274C0]" />
                     <span>{COMPANY_INFO.phoneDisplay}</span>
                   </a>
 
                   <a
                     href={`mailto:${COMPANY_INFO.email}`}
-                    className="flex items-center gap-3 rounded-lg border border-[#1B2B43] bg-[#050816]/60 px-4 py-3.5 transition-colors hover:border-[#00C8F0] hover:text-white"
+                    className="flex items-center gap-3 rounded-lg border border-[#DCE7F5] bg-[#F7FAFF] px-4 py-3.5 font-medium transition-colors hover:border-[#1274C0] hover:text-[#1274C0]"
                   >
-                    <Mail className="h-4 w-4 shrink-0 text-[#00C8F0]" />
+                    <Mail className="h-4 w-4 shrink-0 text-[#1274C0]" />
                     <span>{COMPANY_INFO.email}</span>
                   </a>
 
-                  <div className="flex items-start gap-3 rounded-lg border border-[#1B2B43] bg-[#050816]/60 px-4 py-3.5">
-                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#00C8F0]" />
+                  <div className="flex items-start gap-3 rounded-lg border border-[#DCE7F5] bg-[#F7FAFF] px-4 py-3.5">
+                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#FF6C00]" />
                     <span className="leading-relaxed">
                       {COMPANY_INFO.address}
                     </span>
@@ -172,7 +172,7 @@ export default function ContactPage() {
                 </div>
 
                 {/* WhatsApp CTA */}
-                <div className="mt-6 border-t border-[#1B2B43] pt-6">
+                <div className="mt-6 border-t border-[#DCE7F5] pt-6">
                   <a
                     href={COMPANY_INFO.whatsappUrl}
                     target="_blank"
@@ -185,8 +185,8 @@ export default function ContactPage() {
                 </div>
 
                 {/* Official @stackearn Social Channels */}
-                <div className="mt-6 border-t border-[#1B2B43] pt-5">
-                  <div className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#AAB8CC]">
+                <div className="mt-6 border-t border-[#DCE7F5] pt-5">
+                  <div className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#4C6285]">
                     Connect With @stackearn
                   </div>
                   <SocialLinks />
@@ -195,20 +195,20 @@ export default function ContactPage() {
 
               {/* Working Process */}
               <div className="glass-card rounded-xl p-6 sm:p-7">
-                <h2 className="font-display text-lg font-bold text-white">
+                <h2 className="font-display text-lg font-bold text-[#002060]">
                   What Happens After You Reach Out
                 </h2>
                 <div className="mt-4 space-y-4">
                   {WORKING_STEPS.map((item) => (
                     <div key={item.step} className="flex items-start gap-3">
-                      <span className="pt-0.5 font-mono text-xs font-semibold text-[#00C8F0]">
+                      <span className="pt-0.5 font-mono text-xs font-bold text-[#FF6C00]">
                         {item.step}.
                       </span>
                       <div>
-                        <div className="text-sm font-semibold text-white">
+                        <div className="text-sm font-semibold text-[#002060]">
                           {item.title}
                         </div>
-                        <p className="mt-0.5 text-xs leading-relaxed text-[#AAB8CC]">
+                        <p className="mt-0.5 text-xs leading-relaxed text-[#4C6285]">
                           {item.detail}
                         </p>
                       </div>
