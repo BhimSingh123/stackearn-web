@@ -11,6 +11,7 @@ import {
   HumanVerificationField,
   useHumanVerification,
 } from './HumanVerificationField';
+import { submitPublicLeadRequest } from '@/lib/submit-lead-client';
 
 const PREFERRED_CONTACT_OPTIONS = [
   'Email',
@@ -29,7 +30,7 @@ export default function HireConsultationForm() {
   const [preferredContact, setPreferredContact] = useState('Email');
   const [requirements, setRequirements] = useState('');
 
-  const verification = useHumanVerification();
+  const verification = useHumanVerification('hire-stackearn');
   const serviceOptions = verification.dynamicServices ?? SERVICES.map((s) => s.title);
 
   const [submitting, setSubmitting] = useState(false);
@@ -37,6 +38,7 @@ export default function HireConsultationForm() {
   const [receipt, setReceipt] = useState<{
     referenceId: string;
     submittedAt: string;
+    message?: string;
   } | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -74,39 +76,28 @@ export default function HireConsultationForm() {
     setSubmitting(true);
     try {
       const searchParams = new URLSearchParams(window.location.search);
-      const formData = new FormData();
-      formData.append('submissionType', 'hire-consultation');
-      formData.append('leadSource', 'hire-stackearn');
-      formData.append('landingPageUrl', window.location.pathname || '/hire-me');
-      formData.append('utmSource', searchParams.get('utm_source') || '');
-      formData.append('utmMedium', searchParams.get('utm_medium') || '');
-      formData.append('utmCampaign', searchParams.get('utm_campaign') || '');
-      formData.append('gclid', searchParams.get('gclid') || '');
-      formData.append('fullName', fullName.trim());
-      formData.append('companyName', companyName.trim());
-      formData.append('email', email.trim());
-      formData.append('phone', phone.trim());
-      formData.append('service', service);
-      formData.append('budget', budget || 'To be confirmed after scope analysis');
-      formData.append('preferredContact', preferredContact);
-      formData.append('requirements', requirements.trim());
-      formData.append('captchaToken', verification.captchaToken);
-      formData.append('captchaInput', verification.captchaInput.trim());
-      formData.append('turnstileToken', verification.turnstileToken);
-
-      const res = await fetch('/api/v1/leads/public', {
-        method: 'POST',
-        body: formData,
+      const payload = await submitPublicLeadRequest({
+        submissionType: 'hire-consultation',
+        leadSource: 'hire-stackearn',
+        landingPageUrl: window.location.pathname || '/hire-me',
+        utmSource: searchParams.get('utm_source') || '',
+        utmMedium: searchParams.get('utm_medium') || '',
+        utmCampaign: searchParams.get('utm_campaign') || '',
+        gclid: searchParams.get('gclid') || '',
+        fullName: fullName.trim(),
+        companyName: companyName.trim(),
+        email: email.trim(),
+        phone: phone.trim(),
+        service,
+        budget: budget || 'To be confirmed after scope analysis',
+        preferredContact,
+        requirements: requirements.trim(),
+        captchaToken: verification.captchaToken,
+        captchaInput: verification.captchaInput.trim(),
+        turnstileToken: verification.turnstileToken,
       });
 
-      const payload = (await res.json()) as {
-        success?: boolean;
-        referenceId?: string;
-        submittedAt?: string;
-        error?: string;
-      };
-
-      if (!res.ok || !payload.success || !payload.referenceId) {
+      if (!payload.ok || !payload.referenceId) {
         setErrorMsg(payload.error ?? 'Consultation request could not be verified.');
         await verification.reset();
         return;
@@ -115,10 +106,11 @@ export default function HireConsultationForm() {
       setReceipt({
         referenceId: payload.referenceId,
         submittedAt: payload.submittedAt ?? new Date().toISOString(),
+        message: payload.message,
       });
     } catch {
       setErrorMsg(
-        'Network error submitting your request. Please try again or email sales@stackearn.com.'
+        'Unable to submit your request right now. Please try again or email sales@stackearn.com.'
       );
       await verification.reset();
     } finally {
@@ -156,7 +148,24 @@ export default function HireConsultationForm() {
         </p>
       </div>
 
-      {receipt ? (
+      {!verification.formEnabled ? (
+        <div className="rounded-xl border border-[#DCE7F5] bg-[#F7FAFF] p-8 text-center">
+          <h3 className="font-display text-xl font-bold text-[#002060]">
+            Consultation Form Temporarily Paused
+          </h3>
+          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[#4C6285]">
+            This hiring consultation form is currently paused. Reach StackEarn IT
+            Solutions directly at{' '}
+            <a
+              href="mailto:sales@stackearn.com"
+              className="font-semibold text-[#1274C0] underline"
+            >
+              sales@stackearn.com
+            </a>{' '}
+            or on WhatsApp.
+          </p>
+        </div>
+      ) : receipt ? (
         <div className="rounded-xl border border-[#1274C0]/30 bg-[#F2F7FE] p-8 text-center">
           <div className="glow-tile mx-auto flex h-14 w-14 items-center justify-center rounded-xl text-white">
             <CheckCircle2 className="h-7 w-7" />
@@ -165,14 +174,18 @@ export default function HireConsultationForm() {
             Consultation Request Logged
           </h3>
           <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[#4C6285]">
-            Thank you,{' '}
-            <span className="font-semibold text-[#002060]">{fullName}</span>.
-            StackEarn IT Solutions has recorded your hiring consultation request
-            and will follow up via{' '}
-            <span className="font-semibold text-[#FF6C00]">
-              {preferredContact}
-            </span>{' '}
-            or <span className="font-semibold text-[#1274C0]">{email}</span>.
+            {receipt.message || verification.formSuccessMessage || (
+              <>
+                Thank you,{' '}
+                <span className="font-semibold text-[#002060]">{fullName}</span>.
+                StackEarn IT Solutions has recorded your hiring consultation
+                request and will follow up via{' '}
+                <span className="font-semibold text-[#FF6C00]">
+                  {preferredContact}
+                </span>{' '}
+                or <span className="font-semibold text-[#1274C0]">{email}</span>.
+              </>
+            )}
           </p>
           <div className="mx-auto mt-6 inline-flex flex-wrap items-center justify-center gap-3 rounded-lg border border-[#DCE7F5] bg-white px-5 py-3 text-xs">
             <span className="text-[#4C6285]">Reference ID:</span>

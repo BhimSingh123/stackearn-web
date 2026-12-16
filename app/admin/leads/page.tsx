@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import AdminShell from '@/components/admin/AdminShell';
+import ConfirmDialog from '@/components/admin/ConfirmDialog';
 import { useAdminAuth } from '@/components/admin/AdminAuthContext';
 import {
   LEAD_SOURCES,
@@ -38,12 +39,21 @@ export default function AdminLeadsPage() {
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState<string>('All');
   const [sourceFilter, setSourceFilter] = useState<string>('all');
+  const [serviceFilter, setServiceFilter] = useState<string>('all');
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [bulkStatus, setBulkStatus] = useState<LeadStatus>('Contacted');
   const [feedback, setFeedback] = useState('');
+  const [confirmTarget, setConfirmTarget] = useState<
+    | { mode: 'single'; lead: LeadRecord }
+    | { mode: 'bulk'; count: number }
+    | null
+  >(null);
+  const [deleting, setDeleting] = useState(false);
 
   // Manual Lead Modal
   const [addOpen, setAddOpen] = useState(false);
@@ -66,6 +76,9 @@ export default function AdminLeadsPage() {
     params.set('limit', '20');
     if (statusFilter !== 'All') params.set('status', statusFilter);
     if (sourceFilter !== 'all') params.set('source', sourceFilter);
+    if (serviceFilter !== 'all') params.set('service', serviceFilter);
+    if (fromDate) params.set('from', fromDate);
+    if (toDate) params.set('to', toDate);
     if (search.trim()) params.set('search', search.trim());
 
     const res = await apiFetch<LeadRecord[]>(
@@ -77,10 +90,25 @@ export default function AdminLeadsPage() {
       setTotalPages(res.meta?.totalPages || 1);
     }
     setLoading(false);
-  }, [apiFetch, page, statusFilter, sourceFilter, search]);
+  }, [
+    apiFetch,
+    page,
+    statusFilter,
+    sourceFilter,
+    serviceFilter,
+    fromDate,
+    toDate,
+    search,
+  ]);
 
   useEffect(() => {
-    void loadLeads();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) void loadLeads();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadLeads]);
 
   const handleExportCsv = async () => {
@@ -88,6 +116,9 @@ export default function AdminLeadsPage() {
     params.set('export', 'csv');
     if (statusFilter !== 'All') params.set('status', statusFilter);
     if (sourceFilter !== 'all') params.set('source', sourceFilter);
+    if (serviceFilter !== 'all') params.set('service', serviceFilter);
+    if (fromDate) params.set('from', fromDate);
+    if (toDate) params.set('to', toDate);
     if (search.trim()) params.set('search', search.trim());
 
     const headers: Record<string, string> = {};
@@ -111,35 +142,58 @@ export default function AdminLeadsPage() {
 
   const handleBulkAction = async (bulkAction: 'status' | 'delete') => {
     if (selectedIds.length === 0) return;
+    if (bulkAction === 'delete') {
+      setConfirmTarget({ mode: 'bulk', count: selectedIds.length });
+      return;
+    }
     const res = await apiFetch('/api/v1/leads', {
       method: 'POST',
       body: JSON.stringify({
         bulkAction,
         ids: selectedIds,
-        ...(bulkAction === 'status' ? { status: bulkStatus } : {}),
+        status: bulkStatus,
       }),
     });
     if (res.ok) {
       setSelectedIds([]);
-      setFeedback(
-        bulkAction === 'delete'
-          ? 'Selected enquiries deleted.'
-          : `Updated selected enquiries to ${bulkStatus}.`
-      );
+      setFeedback(`Updated selected enquiries to ${bulkStatus}.`);
       void loadLeads();
     } else if (res.error) {
       setFeedback(res.error);
     }
   };
 
-  const handleDeleteOne = async (id: string) => {
-    const res = await apiFetch(`/api/v1/leads/${id}`, { method: 'DELETE' });
-    if (res.ok) {
-      setFeedback('Lead deleted.');
-      void loadLeads();
-    } else if (res.error) {
-      setFeedback(res.error);
+  const confirmDeleteAction = async () => {
+    if (!confirmTarget) return;
+    setDeleting(true);
+    if (confirmTarget.mode === 'single') {
+      const res = await apiFetch(`/api/v1/leads/${confirmTarget.lead.id}`, {
+        method: 'DELETE',
+      });
+      if (res.ok) {
+        setFeedback(`Deleted lead ${confirmTarget.lead.leadId}.`);
+        void loadLeads();
+      } else if (res.error) {
+        setFeedback(res.error);
+      }
+    } else {
+      const res = await apiFetch('/api/v1/leads', {
+        method: 'POST',
+        body: JSON.stringify({
+          bulkAction: 'delete',
+          ids: selectedIds,
+        }),
+      });
+      if (res.ok) {
+        setSelectedIds([]);
+        setFeedback('Selected enquiries deleted.');
+        void loadLeads();
+      } else if (res.error) {
+        setFeedback(res.error);
+      }
     }
+    setDeleting(false);
+    setConfirmTarget(null);
   };
 
   const handleCreateLead = async (e: React.FormEvent) => {
@@ -288,6 +342,63 @@ export default function AdminLeadsPage() {
               </option>
             ))}
           </select>
+
+          <select
+            value={serviceFilter}
+            onChange={(e) => {
+              setServiceFilter(e.target.value);
+              setPage(1);
+            }}
+            className="h-9 rounded-xl border border-[#DCE7F5] bg-[#F7FAFF] px-3 text-xs font-medium text-[#002060] focus:border-[#1274C0] focus:outline-none"
+          >
+            <option value="all">All Services</option>
+            <option value="website">Website Development</option>
+            <option value="mobile">Mobile App Development</option>
+            <option value="software">Custom Software</option>
+            <option value="crm">CRM / SaaS</option>
+            <option value="ecommerce">E-Commerce</option>
+            <option value="ui">UI/UX &amp; Branding</option>
+          </select>
+
+          <div className="flex items-center gap-1.5 text-xs text-[#4C6285]">
+            <input
+              type="date"
+              value={fromDate}
+              onChange={(e) => {
+                setFromDate(e.target.value);
+                setPage(1);
+              }}
+              aria-label="From date"
+              className="h-9 rounded-xl border border-[#DCE7F5] bg-[#F7FAFF] px-2.5 text-xs text-[#002060] focus:border-[#1274C0] focus:outline-none"
+            />
+            <span>to</span>
+            <input
+              type="date"
+              value={toDate}
+              onChange={(e) => {
+                setToDate(e.target.value);
+                setPage(1);
+              }}
+              aria-label="To date"
+              className="h-9 rounded-xl border border-[#DCE7F5] bg-[#F7FAFF] px-2.5 text-xs text-[#002060] focus:border-[#1274C0] focus:outline-none"
+            />
+            {(fromDate || toDate || serviceFilter !== 'all' || sourceFilter !== 'all' || search) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearch('');
+                  setSourceFilter('all');
+                  setServiceFilter('all');
+                  setFromDate('');
+                  setToDate('');
+                  setPage(1);
+                }}
+                className="rounded-lg border border-[#DCE7F5] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#1274C0] hover:border-[#1274C0]"
+              >
+                Reset
+              </button>
+            )}
+          </div>
         </div>
 
         {selectedIds.length > 0 && hasPermission('leads:update') && (
@@ -440,7 +551,9 @@ export default function AdminLeadsPage() {
                         {hasPermission('leads:delete') && (
                           <button
                             type="button"
-                            onClick={() => handleDeleteOne(lead.id)}
+                            onClick={() =>
+                              setConfirmTarget({ mode: 'single', lead })
+                            }
                             className="rounded-lg border border-red-200 bg-white p-1.5 text-red-600 hover:bg-red-50"
                             title="Delete"
                           >
@@ -606,6 +719,24 @@ export default function AdminLeadsPage() {
           </div>
         </div>
       )}
+      <ConfirmDialog
+        open={Boolean(confirmTarget)}
+        title={
+          confirmTarget?.mode === 'bulk'
+            ? `Delete ${confirmTarget.count} Selected Enquiries`
+            : 'Delete Enquiry'
+        }
+        message={
+          confirmTarget?.mode === 'bulk'
+            ? `Are you sure you want to permanently remove ${confirmTarget.count} selected enquiries from the CRM?`
+            : confirmTarget?.mode === 'single'
+              ? `Permanently delete ${confirmTarget.lead.fullName} (${confirmTarget.lead.leadId}) from the CRM?`
+              : ''
+        }
+        busy={deleting}
+        onCancel={() => setConfirmTarget(null)}
+        onConfirm={() => void confirmDeleteAction()}
+      />
     </AdminShell>
   );
 }

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ExternalLink, Globe, Plus, Save, Trash2, X } from 'lucide-react';
 import AdminShell from '@/components/admin/AdminShell';
+import ConfirmDialog from '@/components/admin/ConfirmDialog';
 import { useAdminAuth } from '@/components/admin/AdminAuthContext';
 import type {
   RedirectRuleRecord,
@@ -23,6 +24,8 @@ export default function AdminSeoPage() {
     toPath: '',
     statusCode: 301 as 301 | 302,
   });
+  const [deleteRule, setDeleteRule] = useState<RedirectRuleRecord | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const loadSeo = useCallback(async () => {
     setLoading(true);
@@ -38,7 +41,13 @@ export default function AdminSeoPage() {
   }, [apiFetch]);
 
   useEffect(() => {
-    void loadSeo();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) void loadSeo();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadSeo]);
 
   const handleSaveSeo = async (e: React.FormEvent) => {
@@ -72,10 +81,16 @@ export default function AdminSeoPage() {
     }
   };
 
-  const handleDeleteRedirect = async (id: string) => {
-    const res = await apiFetch(`/api/v1/seo/${id}`, { method: 'DELETE' });
+  const confirmDeleteRedirect = async () => {
+    if (!deleteRule) return;
+    setDeleting(true);
+    const res = await apiFetch(`/api/v1/seo/${deleteRule.id}`, {
+      method: 'DELETE',
+    });
+    setDeleting(false);
     if (res.ok) {
-      setFeedback('Redirect rule deleted.');
+      setFeedback(`Deleted redirect ${deleteRule.fromPath}.`);
+      setDeleteRule(null);
       void loadSeo();
     }
   };
@@ -309,7 +324,7 @@ export default function AdminSeoPage() {
                     </div>
                     <button
                       type="button"
-                      onClick={() => handleDeleteRedirect(r.id)}
+                      onClick={() => setDeleteRule(r)}
                       className="rounded-lg border border-red-200 p-1.5 text-red-600"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -321,6 +336,18 @@ export default function AdminSeoPage() {
           </div>
         </div>
       )}
+      <ConfirmDialog
+        open={Boolean(deleteRule)}
+        title="Delete Redirect Rule"
+        message={
+          deleteRule
+            ? `Remove redirect rule ${deleteRule.fromPath} -> ${deleteRule.toPath}?`
+            : ''
+        }
+        busy={deleting}
+        onCancel={() => setDeleteRule(null)}
+        onConfirm={() => void confirmDeleteRedirect()}
+      />
     </AdminShell>
   );
 }

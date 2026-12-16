@@ -28,7 +28,7 @@ export interface VerificationPayload {
   turnstileToken: string;
 }
 
-export function useHumanVerification() {
+export function useHumanVerification(formKey?: string) {
   const [mode, setMode] = useState<'svg-captcha' | 'turnstile' | 'none'>('svg-captcha');
   const [turnstileSiteKey, setTurnstileSiteKey] = useState('');
   const [captchaToken, setCaptchaToken] = useState('');
@@ -37,6 +37,10 @@ export function useHumanVerification() {
   const [turnstileToken, setTurnstileToken] = useState('');
   const [loading, setLoading] = useState(true);
   const [dynamicServices, setDynamicServices] = useState<string[] | null>(null);
+  const [formEnabled, setFormEnabled] = useState(true);
+  const [formSuccessMessage, setFormSuccessMessage] = useState<string | null>(
+    null
+  );
 
   const loadSvgCaptcha = useCallback(async () => {
     setLoading(true);
@@ -63,19 +67,46 @@ export function useHumanVerification() {
               services?: Array<{ title: string }>;
               siteSettings?: {
                 securitySettings?: {
-                  captchaMode?: 'svg-captcha' | 'turnstile' | 'none';
+                  captchaMode?: 'svg-captcha' | 'turnstile' | 'disabled' | 'none';
                   turnstileSiteKey?: string;
                 };
+                forms?: Array<{
+                  key: string;
+                  enabled: boolean;
+                  captchaProtected: boolean;
+                  successMessage: string;
+                }>;
               };
             };
           };
           const sec = json.data?.siteSettings?.securitySettings;
+          const forms = json.data?.siteSettings?.forms || [];
+          const formConfig = formKey
+            ? forms.find((f) => f.key === formKey)
+            : undefined;
+
           if (active && json.data?.services?.length) {
             setDynamicServices(json.data.services.map((s) => s.title));
           }
+          if (active && formConfig) {
+            setFormEnabled(formConfig.enabled);
+            if (formConfig.successMessage) {
+              setFormSuccessMessage(formConfig.successMessage);
+            }
+          }
+
           const desiredMode = sec?.captchaMode || 'svg-captcha';
           const siteKey = sec?.turnstileSiteKey || '';
-          if (active && desiredMode === 'none') {
+          const formRequiresCaptcha = formConfig
+            ? formConfig.captchaProtected
+            : true;
+
+          if (
+            active &&
+            (desiredMode === 'none' ||
+              desiredMode === 'disabled' ||
+              !formRequiresCaptcha)
+          ) {
             setMode('none');
             setLoading(false);
             return;
@@ -99,7 +130,7 @@ export function useHumanVerification() {
     return () => {
       active = false;
     };
-  }, [loadSvgCaptcha]);
+  }, [formKey, loadSvgCaptcha]);
 
   const reset = useCallback(async () => {
     setTurnstileToken('');
@@ -110,6 +141,7 @@ export function useHumanVerification() {
   }, [loadSvgCaptcha, mode]);
 
   const validateBeforeSubmit = useCallback((): string | null => {
+    if (!formEnabled) return 'This form is currently closed by the administrator.';
     if (mode === 'none') return null;
     if (mode === 'turnstile' && turnstileSiteKey) {
       if (!turnstileToken) {
@@ -121,7 +153,14 @@ export function useHumanVerification() {
       return 'Please enter the security verification code.';
     }
     return null;
-  }, [captchaInput, captchaToken, mode, turnstileSiteKey, turnstileToken]);
+  }, [
+    captchaInput,
+    captchaToken,
+    formEnabled,
+    mode,
+    turnstileSiteKey,
+    turnstileToken,
+  ]);
 
   return {
     mode,
@@ -137,6 +176,8 @@ export function useHumanVerification() {
     reset,
     validateBeforeSubmit,
     dynamicServices,
+    formEnabled,
+    formSuccessMessage,
   };
 }
 

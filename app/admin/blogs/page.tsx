@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import AdminShell from '@/components/admin/AdminShell';
+import ConfirmDialog from '@/components/admin/ConfirmDialog';
 import MediaPickerModal from '@/components/admin/MediaPickerModal';
 import RichTextToolbar from '@/components/admin/RichTextToolbar';
 import { useAdminAuth } from '@/components/admin/AdminAuthContext';
@@ -26,6 +27,8 @@ export default function AdminBlogsPage() {
   const [feedback, setFeedback] = useState('');
   const [editing, setEditing] = useState<BlogRecord | null>(null);
   const [mediaOpen, setMediaOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<BlogRecord | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const loadBlogs = useCallback(async () => {
     setLoading(true);
@@ -38,7 +41,13 @@ export default function AdminBlogsPage() {
   }, [apiFetch, statusFilter, search]);
 
   useEffect(() => {
-    void loadBlogs();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) void loadBlogs();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadBlogs]);
 
   const togglePublish = async (b: BlogRecord) => {
@@ -53,10 +62,16 @@ export default function AdminBlogsPage() {
     }
   };
 
-  const handleDelete = async (b: BlogRecord) => {
-    const res = await apiFetch(`/api/v1/blogs/${b.id}`, { method: 'DELETE' });
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    const res = await apiFetch(`/api/v1/blogs/${deleteTarget.id}`, {
+      method: 'DELETE',
+    });
+    setDeleting(false);
     if (res.ok) {
-      setFeedback(`Deleted "${b.title}".`);
+      setFeedback(`Deleted "${deleteTarget.title}".`);
+      setDeleteTarget(null);
       void loadBlogs();
     }
   };
@@ -205,7 +220,7 @@ export default function AdminBlogsPage() {
                         {hasPermission('blogs:delete') && (
                           <button
                             type="button"
-                            onClick={() => handleDelete(b)}
+                            onClick={() => setDeleteTarget(b)}
                             className="rounded-lg border border-red-200 bg-white p-1.5 text-red-600"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
@@ -381,6 +396,19 @@ export default function AdminBlogsPage() {
         onSelect={(url) => {
           if (editing) setEditing({ ...editing, featuredImageUrl: url });
         }}
+      />
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete Blog Post"
+        message={
+          deleteTarget
+            ? `Permanently delete article "${deleteTarget.title}"?`
+            : ''
+        }
+        busy={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={() => void confirmDelete()}
       />
     </AdminShell>
   );

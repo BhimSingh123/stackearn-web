@@ -16,6 +16,7 @@ import {
   HumanVerificationField,
   useHumanVerification,
 } from './HumanVerificationField';
+import { submitPublicLeadRequest } from '@/lib/submit-lead-client';
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const ALLOWED_EXT_REGEX = /\.(pdf|doc|docx|zip|png|jpe?g)$/i;
@@ -46,7 +47,17 @@ export default function QuoteForm({
   const [requirements, setRequirements] = useState('');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
-  const verification = useHumanVerification();
+  const [resolvedFormKey] = useState<string>(() => {
+    if (leadSource) return leadSource;
+    if (typeof window !== 'undefined') {
+      const p = window.location.pathname || '';
+      if (p.includes('contact')) return 'contact-us';
+      if (p.includes('website-development')) return 'website-development';
+    }
+    return 'get-a-quote';
+  });
+
+  const verification = useHumanVerification(resolvedFormKey);
   const serviceOptions = verification.dynamicServices ?? SERVICES.map((s) => s.title);
 
   const [submitting, setSubmitting] = useState(false);
@@ -54,6 +65,7 @@ export default function QuoteForm({
   const [receipt, setReceipt] = useState<{
     referenceId: string;
     submittedAt: string;
+    message?: string;
   } | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -122,40 +134,29 @@ export default function QuoteForm({
             ? 'website-development'
             : 'get-a-quote');
 
-      const formData = new FormData();
-      formData.append('fullName', fullName.trim());
-      formData.append('phone', phone.trim());
-      formData.append('email', email.trim());
-      formData.append('service', service);
-      formData.append('budget', budget);
-      formData.append('country', country);
-      formData.append('requirements', requirements.trim());
-      formData.append('leadSource', resolvedSource);
-      formData.append('landingPageUrl', pathName);
-      formData.append('utmSource', searchParams.get('utm_source') || '');
-      formData.append('utmMedium', searchParams.get('utm_medium') || '');
-      formData.append('utmCampaign', searchParams.get('utm_campaign') || '');
-      formData.append('gclid', searchParams.get('gclid') || '');
-      formData.append('captchaToken', verification.captchaToken);
-      formData.append('captchaInput', verification.captchaInput.trim());
-      formData.append('turnstileToken', verification.turnstileToken);
-      if (selectedFile) {
-        formData.append('attachment', selectedFile);
-      }
+      const payload = await submitPublicLeadRequest(
+        {
+          fullName: fullName.trim(),
+          phone: phone.trim(),
+          email: email.trim(),
+          service,
+          budget,
+          country,
+          requirements: requirements.trim(),
+          leadSource: resolvedSource,
+          landingPageUrl: pathName,
+          utmSource: searchParams.get('utm_source') || '',
+          utmMedium: searchParams.get('utm_medium') || '',
+          utmCampaign: searchParams.get('utm_campaign') || '',
+          gclid: searchParams.get('gclid') || '',
+          captchaToken: verification.captchaToken,
+          captchaInput: verification.captchaInput.trim(),
+          turnstileToken: verification.turnstileToken,
+        },
+        selectedFile
+      );
 
-      const res = await fetch('/api/v1/leads/public', {
-        method: 'POST',
-        body: formData,
-      });
-
-      const payload = (await res.json()) as {
-        success?: boolean;
-        referenceId?: string;
-        submittedAt?: string;
-        error?: string;
-      };
-
-      if (!res.ok || !payload.success || !payload.referenceId) {
+      if (!payload.ok || !payload.referenceId) {
         setErrorMsg(payload.error ?? 'Submission could not be verified.');
         await verification.reset();
         return;
@@ -164,9 +165,10 @@ export default function QuoteForm({
       setReceipt({
         referenceId: payload.referenceId,
         submittedAt: payload.submittedAt ?? new Date().toISOString(),
+        message: payload.message,
       });
     } catch {
-      setErrorMsg('Network error submitting enquiry. Please try again.');
+      setErrorMsg('Unable to submit enquiry right now. Please try again.');
       await verification.reset();
     } finally {
       setSubmitting(false);
@@ -217,7 +219,24 @@ export default function QuoteForm({
         </p>
       </div>
 
-      {receipt ? (
+      {!verification.formEnabled ? (
+        <div className="rounded-xl border border-[#DCE7F5] bg-[#F7FAFF] p-8 text-center">
+          <h3 className="font-display text-xl font-bold text-[#002060]">
+            Enquiry Form Temporarily Paused
+          </h3>
+          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[#4C6285]">
+            This online form is currently paused by the administrator. Please
+            reach StackEarn IT Solutions directly at{' '}
+            <a
+              href="mailto:sales@stackearn.com"
+              className="font-semibold text-[#1274C0] underline"
+            >
+              sales@stackearn.com
+            </a>{' '}
+            or on WhatsApp.
+          </p>
+        </div>
+      ) : receipt ? (
         <div className="rounded-xl border border-[#1274C0]/30 bg-[#F2F7FE] p-8 text-center">
           <div className="glow-tile mx-auto flex h-14 w-14 items-center justify-center rounded-xl text-white">
             <CheckCircle2 className="h-7 w-7" />
@@ -226,11 +245,15 @@ export default function QuoteForm({
             Enquiry Confirmed
           </h3>
           <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[#4C6285]">
-            Thank you,{' '}
-            <span className="font-semibold text-[#002060]">{fullName}</span>.
-            Our team at StackEarn IT Solutions has received your enquiry and will
-            follow up at{' '}
-            <span className="font-semibold text-[#1274C0]">{email}</span>.
+            {receipt.message || verification.formSuccessMessage || (
+              <>
+                Thank you,{' '}
+                <span className="font-semibold text-[#002060]">{fullName}</span>.
+                Our team at StackEarn IT Solutions has received your enquiry and
+                will follow up at{' '}
+                <span className="font-semibold text-[#1274C0]">{email}</span>.
+              </>
+            )}
           </p>
           <div className="mx-auto mt-6 inline-flex flex-wrap items-center justify-center gap-4 rounded-lg border border-[#DCE7F5] bg-white px-5 py-3 text-xs">
             <span className="text-[#4C6285]">Reference ID:</span>

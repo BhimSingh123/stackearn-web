@@ -25,28 +25,48 @@ import TechStackExplorer from '@/components/TechStackExplorer';
 import HireConsultationForm from '@/components/HireConsultationForm';
 import { HIRE_ENGAGEMENT_MODELS } from '@/lib/ai-knowledge';
 import { COMPANY_INFO, PORTFOLIO_PROJECTS } from '@/lib/stackearn-data';
+import {
+  getPublicNavigationAndFooter,
+  getPublishedPageBySlug,
+  getPublishedProjects,
+} from '@/lib/server/cms-public';
+import { mapProjectRecordToPortfolio } from '@/lib/server/public-mappers';
 
-export const metadata: Metadata = {
-  title: 'Hire StackEarn IT Solutions | Founder-Led Software & Digital Engineering',
-  description:
-    'Work with StackEarn IT Solutions led by Founder & CEO Bhim Singh Saini for web development, mobile apps, custom software, CRM & ERP, e-commerce, AI automation, and SEO growth.',
-  keywords: [
-    'Hire StackEarn IT Solutions',
-    'Bhim Singh Saini StackEarn',
-    'Custom Software Development Company Jaipur',
-    'Dedicated Software Development Collaboration India',
-  ],
-  alternates: {
-    canonical: '/hire-me',
-  },
-  openGraph: {
-    title: 'Hire StackEarn IT Solutions | Build Something Great Together',
-    description:
-      'Partner with StackEarn IT Solutions and Founder & CEO Bhim Singh Saini for web platforms, mobile apps, CRM/ERP, e-commerce, and AI automation.',
-    url: '/hire-me',
-    type: 'website',
-  },
-};
+export const dynamic = 'force-dynamic';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const [pageDoc, bundle] = await Promise.all([
+    getPublishedPageBySlug('hire-me'),
+    getPublicNavigationAndFooter(),
+  ]);
+  const siteName = bundle.siteSettings.siteName || COMPANY_INFO.name;
+  const title =
+    pageDoc?.seoTitle ||
+    `Hire ${siteName} | Founder-Led Software & Digital Engineering`;
+  const description =
+    pageDoc?.metaDescription ||
+    `Work with ${siteName} led by Founder & CEO ${COMPANY_INFO.founder} for web development, mobile apps, custom software, CRM & ERP, e-commerce, AI automation, and SEO growth.`;
+
+  return {
+    title,
+    description,
+    keywords: [
+      'Hire StackEarn IT Solutions',
+      'Bhim Singh Saini StackEarn',
+      'Custom Software Development Company Jaipur',
+      'Dedicated Software Development Collaboration India',
+    ],
+    alternates: {
+      canonical: pageDoc?.canonicalUrl || '/hire-me',
+    },
+    openGraph: {
+      title,
+      description,
+      url: '/hire-me',
+      type: 'website',
+    },
+  };
+}
 
 const HIRE_CAPABILITIES = [
   {
@@ -155,24 +175,50 @@ const LEADERSHIP_PILLARS = [
   'Disciplined digital innovation including practical AI workflows',
 ];
 
-export default function HireMePage() {
+export default async function HireMePage() {
+  const [bundle, pageDoc, dbProjects, aboutPage] = await Promise.all([
+    getPublicNavigationAndFooter(),
+    getPublishedPageBySlug('hire-me'),
+    getPublishedProjects(),
+    getPublishedPageBySlug('about'),
+  ]);
+
+  const site = bundle.siteSettings;
+  const siteName = site.siteName || COMPANY_INFO.name;
+  const email = site.contactEmail || COMPANY_INFO.email;
+  const phoneDisplay = site.phoneDisplay || COMPANY_INFO.phoneDisplay;
+  const phoneHref = `tel:${phoneDisplay.replace(/[^+\d]/g, '')}`;
+  const whatsappUrl = site.whatsappUrl || COMPANY_INFO.whatsappUrl;
+  const founderName =
+    aboutPage?.aboutContent?.founderName || COMPANY_INFO.founder;
+  const founderTitle =
+    aboutPage?.aboutContent?.founderTitle || COMPANY_INFO.founderTitle;
+  const founderPhotoUrl =
+    aboutPage?.aboutContent?.founderPhotoUrl ||
+    '/assets/aistudio/WhatsApp_Image_2026-12-12_at_01.31.26_d81661a5.jpeg';
+
+  const projects =
+    dbProjects.length > 0
+      ? dbProjects.map(mapProjectRecordToPortfolio).slice(0, 6)
+      : PORTFOLIO_PROJECTS;
+
   const organizationJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
-    name: `Hire ${COMPANY_INFO.name}`,
+    name: `Hire ${siteName}`,
     url: 'https://stackearn.com/hire-me',
     description:
       'Official hiring and project collaboration page for StackEarn IT Solutions, led by Founder & CEO Bhim Singh Saini.',
     about: {
       '@type': 'Organization',
-      name: COMPANY_INFO.name,
+      name: siteName,
       founder: {
         '@type': 'Person',
-        name: COMPANY_INFO.founder,
-        jobTitle: COMPANY_INFO.founderTitle,
+        name: founderName,
+        jobTitle: founderTitle,
       },
-      email: COMPANY_INFO.email,
-      telephone: COMPANY_INFO.phoneDisplay,
+      email,
+      telephone: phoneDisplay,
     },
   };
 
@@ -211,16 +257,19 @@ export default function HireMePage() {
           <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-6 lg:grid-cols-12">
             <div className="lg:col-span-7">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#FF6C00]">
-                Hire {COMPANY_INFO.name}
+                {pageDoc?.heroBadge || `Hire ${siteName}`}
               </p>
               <h1 className="mt-3 font-display text-[clamp(2.1rem,3.9vw,3.3rem)] font-extrabold leading-[1.13] tracking-tight text-[#002060] [text-wrap:balance]">
-                Let&rsquo;s Build Something{' '}
-                <span className="text-[#1274C0]">Great Together.</span>
+                {pageDoc?.heroHeadline || (
+                  <>
+                    Let&rsquo;s Build Something{' '}
+                    <span className="text-[#1274C0]">Great Together.</span>
+                  </>
+                )}
               </h1>
               <p className="mt-4 max-w-[60ch] text-base leading-relaxed text-[#4C6285] sm:text-lg">
-                Work with {COMPANY_INFO.name} for professional web development,
-                mobile applications, custom software and digital business
-                solutions.
+                {pageDoc?.heroDescription ||
+                  `Work with ${siteName} for professional web development, mobile applications, custom software and digital business solutions.`}
               </p>
 
               <div className="mt-6 inline-flex items-center gap-3.5 rounded-xl border border-[#DCE7F5] bg-white px-4 py-3 shadow-xs">
@@ -229,10 +278,10 @@ export default function HireMePage() {
                 </span>
                 <div>
                   <div className="font-display text-sm font-bold text-[#002060]">
-                    {COMPANY_INFO.founder}
+                    {founderName}
                   </div>
                   <div className="text-xs font-semibold text-[#1274C0]">
-                    {COMPANY_INFO.founderTitle}
+                    {founderTitle}
                   </div>
                 </div>
               </div>
@@ -242,7 +291,7 @@ export default function HireMePage() {
                   href="#hire-form"
                   className="inline-flex items-center gap-2 rounded-lg btn-orange-primary px-6 py-3.5 text-sm font-semibold text-white"
                 >
-                  <span>Hire StackEarn</span>
+                  <span>{pageDoc?.ctaText || 'Hire StackEarn'}</span>
                   <ArrowRight className="h-4 w-4" />
                 </a>
                 <Link
@@ -272,7 +321,7 @@ export default function HireMePage() {
                       Jaipur · Global Client Delivery
                     </span>
                     <span className="font-mono text-[11px] font-semibold text-[#1274C0]">
-                      {COMPANY_INFO.founder}
+                      {founderName}
                     </span>
                   </div>
                 </div>
@@ -290,8 +339,8 @@ export default function HireMePage() {
                   <div className="overflow-hidden rounded-xl border border-[#DCE7F5] bg-white shadow-xs">
                     <div className="relative aspect-[4/4.3] w-full overflow-hidden border-b border-[#DCE7F5] bg-[#EEF4FC]">
                       <Image
-                        src="/assets/aistudio/WhatsApp_Image_2026-12-12_at_01.31.26_d81661a5.jpeg"
-                        alt="Bhim Singh Saini — Founder & CEO of StackEarn IT Solutions"
+                        src={founderPhotoUrl}
+                        alt={`${founderName} — ${founderTitle} of ${siteName}`}
                         fill
                         sizes="(max-width: 1024px) 100vw, 340px"
                         referrerPolicy="no-referrer"
@@ -300,13 +349,13 @@ export default function HireMePage() {
                     </div>
                     <div className="p-6">
                       <h2 className="font-display text-xl font-extrabold text-[#002060]">
-                        {COMPANY_INFO.founder}
+                        {founderName}
                       </h2>
                       <p className="mt-1 text-xs font-semibold text-[#1274C0]">
-                        {COMPANY_INFO.founderTitle}
+                        {founderTitle}
                       </p>
                       <p className="mt-3 text-xs leading-relaxed text-[#4C6285]">
-                        Leading {COMPANY_INFO.name} in Jaipur, Rajasthan, India—partnering
+                        Leading {siteName} in Jaipur, Rajasthan, India—partnering
                         with founders and businesses on practical web, mobile, and
                         business software systems.
                       </p>
@@ -322,10 +371,10 @@ export default function HireMePage() {
                     Leadership Focused on Practical Software &amp; Measurable Clarity
                   </h2>
                   <p className="mt-4 text-sm leading-relaxed text-[#4C6285] sm:text-base">
-                    As Founder &amp; CEO of {COMPANY_INFO.name},{' '}
-                    {COMPANY_INFO.founder} directs engineering collaborations
-                    around real operational goals—avoiding unnecessary jargon
-                    and focusing on dependable digital execution.
+                    As {founderTitle} of {siteName}, {founderName} directs
+                    engineering collaborations around real operational
+                    goals—avoiding unnecessary jargon and focusing on dependable
+                    digital execution.
                   </p>
 
                   <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -505,7 +554,7 @@ export default function HireMePage() {
             </div>
 
             <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {PORTFOLIO_PROJECTS.map((project) => (
+              {projects.map((project) => (
                 <PortfolioCard key={project.slug} project={project} />
               ))}
             </div>
@@ -556,27 +605,27 @@ export default function HireMePage() {
                 <span className="text-[#1274C0]">Let&rsquo;s Discuss It.</span>
               </h2>
               <p className="mx-auto mt-2.5 max-w-xl text-sm text-[#4C6285]">
-                Reach {COMPANY_INFO.name} directly from anywhere in India or
-                globally via email, phone, or WhatsApp.
+                Reach {siteName} directly from anywhere in India or globally via
+                email, phone, or WhatsApp.
               </p>
 
               <div className="mt-6 flex flex-wrap items-center justify-center gap-3.5">
                 <a
-                  href={`mailto:${COMPANY_INFO.email}`}
+                  href={`mailto:${email}`}
                   className="inline-flex items-center gap-2 rounded-lg border border-[#DCE7F5] bg-[#F7FAFF] px-5 py-3 text-sm font-semibold text-[#002060] transition-colors hover:border-[#1274C0] hover:text-[#1274C0]"
                 >
                   <Mail className="h-4 w-4 text-[#1274C0]" />
-                  <span>{COMPANY_INFO.email}</span>
+                  <span>{email}</span>
                 </a>
                 <a
-                  href={COMPANY_INFO.phoneHref}
+                  href={phoneHref}
                   className="inline-flex items-center gap-2 rounded-lg border border-[#DCE7F5] bg-[#F7FAFF] px-5 py-3 text-sm font-semibold text-[#002060] transition-colors hover:border-[#1274C0] hover:text-[#1274C0]"
                 >
                   <Phone className="h-4 w-4 text-[#1274C0]" />
-                  <span>{COMPANY_INFO.phoneDisplay}</span>
+                  <span>{phoneDisplay}</span>
                 </a>
                 <a
-                  href={COMPANY_INFO.whatsappUrl}
+                  href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 rounded-lg bg-[#25D366] px-5 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-95"

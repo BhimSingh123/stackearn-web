@@ -24,6 +24,9 @@ export interface AdminUserRecord {
   passwordHash: string;
   roleSlug: string;
   status: 'active' | 'inactive';
+  emailVerified?: boolean;
+  verificationTokenHash?: string;
+  verificationExpiresAt?: string;
   avatarUrl?: string;
   lastLoginAt?: string;
   lastLoginIp?: string;
@@ -435,12 +438,18 @@ export interface SiteSettingsConfig {
   maintenanceMessage: string;
   forms: FormConfigItem[];
   emailSettings: {
-    provider: 'smtp' | 'resend' | 'disabled';
+    provider: 'smtp' | 'resend' | 'ses' | 'disabled';
     smtpHost: string;
     smtpPort: number;
+    smtpUser?: string;
+    smtpSecure?: boolean;
+    awsRegion?: string;
     fromEmail: string;
     fromName: string;
     notifyRecipients: string[];
+    notifySuperAdmins?: boolean;
+    customerAckEnabled?: boolean;
+    customerAckSubject?: string;
     configured: boolean;
   };
   securitySettings: {
@@ -518,6 +527,21 @@ export interface AuditLogRecord {
   resourceId?: string;
   details: string;
   ip: string;
+  createdAt: string;
+}
+
+export interface EmailNotificationLogRecord {
+  id: string;
+  kind: 'lead_admin' | 'lead_customer' | 'email_verification' | 'test';
+  provider: 'smtp' | 'resend' | 'ses' | 'disabled';
+  recipient: string;
+  subject: string;
+  status: 'sent' | 'failed' | 'skipped';
+  attempts: number;
+  idempotencyKey?: string;
+  leadId?: string;
+  messageId?: string;
+  error?: string;
   createdAt: string;
 }
 

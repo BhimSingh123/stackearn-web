@@ -21,7 +21,13 @@ export default function AdminPopupsPage() {
   }, [apiFetch]);
 
   useEffect(() => {
-    void loadPopup();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) void loadPopup();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadPopup]);
 
   const handleSave = async (e: React.FormEvent) => {

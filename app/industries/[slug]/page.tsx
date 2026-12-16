@@ -21,16 +21,20 @@ import Footer from '@/components/Footer';
 import PortfolioCard from '@/components/PortfolioCard';
 import ServiceCard from '@/components/ServiceCard';
 import QuoteForm from '@/components/QuoteForm';
+import { COMPANY_INFO } from '@/lib/stackearn-data';
+import type { IndustryIconName } from '@/lib/industries-data';
 import {
-  COMPANY_INFO,
-  PORTFOLIO_PROJECTS,
-  SERVICES,
-} from '@/lib/stackearn-data';
+  getPublishedIndustryBySlug,
+  getPublishedProjects,
+  getPublishedServices,
+} from '@/lib/server/cms-public';
 import {
-  INDUSTRIES,
-  getIndustryBySlug,
-  type IndustryIconName,
-} from '@/lib/industries-data';
+  mapIndustryRecordToItem,
+  mapProjectRecordToPortfolio,
+  mapServiceRecordToItem,
+} from '@/lib/server/public-mappers';
+
+export const dynamic = 'force-dynamic';
 
 const INDUSTRY_ICONS: Record<
   IndustryIconName,
@@ -43,18 +47,15 @@ const INDUSTRY_ICONS: Record<
   GraduationCap,
 };
 
-export function generateStaticParams() {
-  return INDUSTRIES.map((industry) => ({ slug: industry.slug }));
-}
-
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const industry = getIndustryBySlug(slug);
-  if (!industry) return { title: 'Industry Not Found' };
+  const record = await getPublishedIndustryBySlug(slug);
+  if (!record) return { title: 'Industry Not Found' };
+  const industry = mapIndustryRecordToItem(record);
 
   return {
     title: industry.seoTitle,
@@ -86,16 +87,21 @@ export default async function IndustryDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const industry = getIndustryBySlug(slug);
-  if (!industry) notFound();
+  const [record, allProjects, allServices] = await Promise.all([
+    getPublishedIndustryBySlug(slug),
+    getPublishedProjects(),
+    getPublishedServices(),
+  ]);
+  if (!record) notFound();
 
-  const Icon = INDUSTRY_ICONS[industry.iconName];
-  const relatedProjects = PORTFOLIO_PROJECTS.filter((p) =>
-    industry.relatedProjectSlugs.includes(p.slug)
-  );
-  const relatedServices = SERVICES.filter((s) =>
-    industry.relatedServiceSlugs.includes(s.slug)
-  );
+  const industry = mapIndustryRecordToItem(record);
+  const Icon = INDUSTRY_ICONS[industry.iconName] || Building2;
+  const relatedProjects = allProjects
+    .filter((p) => industry.relatedProjectSlugs.includes(p.slug))
+    .map(mapProjectRecordToPortfolio);
+  const relatedServices = allServices
+    .filter((s) => industry.relatedServiceSlugs.includes(s.slug))
+    .map(mapServiceRecordToItem);
 
   const serviceJsonLd = {
     '@context': 'https://schema.org',
@@ -161,7 +167,6 @@ export default async function IndustryDetailPage({
       <Navbar />
 
       <main className="flex-1">
-        {/* 1. Industry Hero Section */}
         <section className="atmospheric-bg border-b border-[#DCE7F5] py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-6">
             <nav
@@ -241,7 +246,6 @@ export default async function IndustryDetailPage({
           </div>
         </section>
 
-        {/* 2 & 3. Industry Overview & Business Challenges */}
         <section className="border-b border-[#DCE7F5] bg-white py-16 lg:py-20">
           <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-6 lg:grid-cols-12">
             <div className="glass-card rounded-xl p-7 sm:p-9 lg:col-span-6">
@@ -280,7 +284,6 @@ export default async function IndustryDetailPage({
           </div>
         </section>
 
-        {/* 4. Digital Solutions StackEarn Can Provide */}
         <section className="atmospheric-bg border-b border-[#DCE7F5] py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-6">
             <div className="max-w-2xl">
@@ -313,7 +316,6 @@ export default async function IndustryDetailPage({
           </div>
         </section>
 
-        {/* 5, 6 & 7. Deliverables, Relevant Tech Stack & Contextual Architecture Image */}
         <section className="border-b border-[#DCE7F5] bg-white py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-6">
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
@@ -375,7 +377,6 @@ export default async function IndustryDetailPage({
           </div>
         </section>
 
-        {/* 8. Relevant Portfolio Projects (if available) */}
         <section className="atmospheric-bg border-b border-[#DCE7F5] py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-6">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -411,7 +412,6 @@ export default async function IndustryDetailPage({
           </div>
         </section>
 
-        {/* 9. Development Process */}
         <section className="border-b border-[#DCE7F5] bg-white py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-6">
             <div className="max-w-2xl">
@@ -444,7 +444,6 @@ export default async function IndustryDetailPage({
           </div>
         </section>
 
-        {/* 10. Industry-Specific FAQs */}
         <section className="atmospheric-bg border-b border-[#DCE7F5] py-16 lg:py-20">
           <div className="mx-auto max-w-5xl px-6">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#FF6C00]">
@@ -470,7 +469,6 @@ export default async function IndustryDetailPage({
           </div>
         </section>
 
-        {/* 11. Related Services */}
         <section className="border-b border-[#DCE7F5] bg-white py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-6">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -486,7 +484,7 @@ export default async function IndustryDetailPage({
                 href="/services"
                 className="inline-flex items-center gap-2 text-sm font-semibold text-[#1274C0] hover:text-[#FF6C00]"
               >
-                <span>All {SERVICES.length} Services</span>
+                <span>All {allServices.length} Services</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
@@ -499,7 +497,6 @@ export default async function IndustryDetailPage({
           </div>
         </section>
 
-        {/* 12. Get a Quote Conversion CTA & Form */}
         <section
           id="quote-section"
           className="atmospheric-quote-bg border-b border-[#DCE7F5] py-20"

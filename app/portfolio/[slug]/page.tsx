@@ -22,11 +22,14 @@ import {
   PortfolioProjectThumbnail,
 } from '@/components/ProjectVisual';
 import QuoteForm from '@/components/QuoteForm';
-import { COMPANY_INFO, PORTFOLIO_PROJECTS } from '@/lib/stackearn-data';
+import {
+  getPublishedProjectBySlug,
+  getPublishedProjects,
+} from '@/lib/server/cms-public';
+import { mapProjectRecordToPortfolio } from '@/lib/server/public-mappers';
+import { COMPANY_INFO } from '@/lib/stackearn-data';
 
-export function generateStaticParams() {
-  return PORTFOLIO_PROJECTS.map((project) => ({ slug: project.slug }));
-}
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({
   params,
@@ -34,18 +37,19 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const project = PORTFOLIO_PROJECTS.find((p) => p.slug === slug);
-  if (!project) return { title: 'Case Study Not Found' };
+  const record = await getPublishedProjectBySlug(slug);
+  if (!record) return { title: 'Case Study Not Found' };
+  const project = mapProjectRecordToPortfolio(record);
 
   return {
-    title: project.title,
-    description: project.shortSummary,
+    title: record.seoTitle || project.title,
+    description: record.metaDescription || project.shortSummary,
     alternates: {
       canonical: `/portfolio/${project.slug}`,
     },
     openGraph: {
-      title: `${project.title} | ${COMPANY_INFO.name} Portfolio`,
-      description: project.shortSummary,
+      title: record.seoTitle || `${project.title} | ${COMPANY_INFO.name} Portfolio`,
+      description: record.metaDescription || project.shortSummary,
       ...(project.heroImage
         ? {
             images: [
@@ -68,12 +72,17 @@ export default async function PortfolioDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const project = PORTFOLIO_PROJECTS.find((p) => p.slug === slug);
-  if (!project) notFound();
+  const [record, allProjectRecords] = await Promise.all([
+    getPublishedProjectBySlug(slug),
+    getPublishedProjects(),
+  ]);
+  if (!record) notFound();
 
-  const relatedProjects = PORTFOLIO_PROJECTS.filter(
-    (p) => p.slug !== project.slug
-  ).slice(0, 3);
+  const project = mapProjectRecordToPortfolio(record);
+  const relatedProjects = allProjectRecords
+    .filter((p) => p.slug !== project.slug)
+    .slice(0, 3)
+    .map(mapProjectRecordToPortfolio);
 
   const isMobileApp =
     project.linkType === 'google-play' ||

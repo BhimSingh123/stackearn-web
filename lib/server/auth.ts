@@ -8,23 +8,38 @@ import {
   SYSTEM_ROLE_SLUGS,
 } from '@/packages/shared-constants/src/index';
 import { mutateDb, readDb } from './db';
+import { getOrCreateLocalSecret } from './local-secret-store';
 import { getClientIp } from './security';
 
 export const ADMIN_COOKIE_NAME = 'se_admin_session';
 
-const globalForJwt = globalThis as unknown as {
-  __stackearnJwtSecret?: Uint8Array;
-};
+export type SafeAdminUser = Omit<
+  AdminUserRecord,
+  'passwordHash' | 'verificationTokenHash' | 'verificationExpiresAt'
+>;
+
+export function sanitizeAdminUser(user: AdminUserRecord): SafeAdminUser {
+  const {
+    passwordHash: _pw,
+    verificationTokenHash: _vth,
+    verificationExpiresAt: _vea,
+    ...safeUser
+  } = user;
+  void _pw;
+  void _vth;
+  void _vea;
+  return {
+    ...safeUser,
+    emailVerified: user.emailVerified !== false,
+  };
+}
 
 function getJwtSecret(): Uint8Array {
   const envSecret = process.env.JWT_SECRET?.trim();
   if (envSecret && envSecret.length >= 16) {
     return new TextEncoder().encode(envSecret);
   }
-  if (!globalForJwt.__stackearnJwtSecret) {
-    globalForJwt.__stackearnJwtSecret = new Uint8Array(crypto.randomBytes(32));
-  }
-  return globalForJwt.__stackearnJwtSecret;
+  return new TextEncoder().encode(getOrCreateLocalSecret('jwtSecret'));
 }
 
 export async function hashPassword(password: string): Promise<string> {
@@ -124,6 +139,7 @@ export async function ensureEnvSuperAdminIfConfigured(): Promise<void> {
       passwordHash,
       roleSlug: SYSTEM_ROLE_SLUGS.SUPER_ADMIN,
       status: 'active',
+      emailVerified: true,
       avatarUrl: '/assets/aistudio/founder-bhim.jpg',
       loginHistory: [],
       createdAt: now,
@@ -133,7 +149,7 @@ export async function ensureEnvSuperAdminIfConfigured(): Promise<void> {
 }
 
 export interface AuthenticatedContext {
-  user: Omit<AdminUserRecord, 'passwordHash'>;
+  user: SafeAdminUser;
   permissions: PermissionKey[];
   sessionId: string;
 }
@@ -182,7 +198,9 @@ export async function authenticateRequest(
 
   const db = await readDb();
   const user = db.users.find((u) => u.id === verified.sub);
-  if (!user || user.status !== 'active') return null;
+  if (!user || user.status !== 'active' || user.emailVerified === false) {
+    return null;
+  }
 
   const session = db.sessions.find(
     (s) => s.id === verified.sid && s.userId === user.id && s.active
@@ -194,11 +212,8 @@ export async function authenticateRequest(
   const role = db.roles.find((r) => r.slug === user.roleSlug);
   const permissions: PermissionKey[] = role ? role.permissions : [];
 
-  const { passwordHash: _omit, ...safeUser } = user;
-  void _omit;
-
   return {
-    user: safeUser,
+    user: sanitizeAdminUser(user),
     permissions,
     sessionId: session.id,
   };

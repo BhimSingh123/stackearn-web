@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import AdminShell from '@/components/admin/AdminShell';
+import ConfirmDialog from '@/components/admin/ConfirmDialog';
 import MediaPickerModal from '@/components/admin/MediaPickerModal';
 import { useAdminAuth } from '@/components/admin/AdminAuthContext';
 import type { IndustryRecord } from '@/packages/shared-types/src/index';
@@ -47,6 +48,8 @@ export default function AdminIndustriesPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(EMPTY_INDUSTRY);
   const [mediaOpen, setMediaOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<IndustryRecord | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const loadIndustries = useCallback(async () => {
     setLoading(true);
@@ -59,7 +62,13 @@ export default function AdminIndustriesPage() {
   }, [apiFetch, search]);
 
   useEffect(() => {
-    void loadIndustries();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) void loadIndustries();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadIndustries]);
 
   const openCreate = () => {
@@ -170,12 +179,16 @@ export default function AdminIndustriesPage() {
     if (res.ok) void loadIndustries();
   };
 
-  const handleDelete = async (ind: IndustryRecord) => {
-    const res = await apiFetch(`/api/v1/industries/${ind.id}`, {
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    const res = await apiFetch(`/api/v1/industries/${deleteTarget.id}`, {
       method: 'DELETE',
     });
+    setDeleting(false);
     if (res.ok) {
-      setFeedback(`Deleted industry "${ind.name}".`);
+      setFeedback(`Deleted industry "${deleteTarget.name}".`);
+      setDeleteTarget(null);
       void loadIndustries();
     }
   };
@@ -279,7 +292,7 @@ export default function AdminIndustriesPage() {
                   {hasPermission('industries:delete') && (
                     <button
                       type="button"
-                      onClick={() => handleDelete(ind)}
+                      onClick={() => setDeleteTarget(ind)}
                       className="rounded-lg border border-red-200 p-1.5 text-red-600"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -441,6 +454,19 @@ export default function AdminIndustriesPage() {
         open={mediaOpen}
         onClose={() => setMediaOpen(false)}
         onSelect={(url) => setForm({ ...form, heroImageUrl: url })}
+      />
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete Industry"
+        message={
+          deleteTarget
+            ? `Permanently delete industry "${deleteTarget.name}"?`
+            : ''
+        }
+        busy={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={() => void confirmDelete()}
       />
     </AdminShell>
   );

@@ -24,7 +24,13 @@ export default function AdminSecurityPage() {
   }, [apiFetch]);
 
   useEffect(() => {
-    void loadSettings();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) void loadSettings();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadSettings]);
 
   const handleSave = async (e: React.FormEvent) => {

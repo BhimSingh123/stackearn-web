@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import AdminShell from '@/components/admin/AdminShell';
+import ConfirmDialog from '@/components/admin/ConfirmDialog';
 import MediaPickerModal from '@/components/admin/MediaPickerModal';
 import { useAdminAuth } from '@/components/admin/AdminAuthContext';
 import type { TeamMemberRecord } from '@/packages/shared-types/src/index';
@@ -35,6 +36,10 @@ export default function AdminTeamPage() {
   const [form, setForm] = useState(EMPTY_MEMBER);
   const [mediaOpen, setMediaOpen] = useState(false);
   const [feedback, setFeedback] = useState('');
+  const [deleteTarget, setDeleteTarget] = useState<TeamMemberRecord | null>(
+    null
+  );
+  const [deleting, setDeleting] = useState(false);
 
   const loadMembers = useCallback(async () => {
     setLoading(true);
@@ -44,7 +49,13 @@ export default function AdminTeamPage() {
   }, [apiFetch]);
 
   useEffect(() => {
-    void loadMembers();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) void loadMembers();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadMembers]);
 
   const openCreate = () => {
@@ -89,10 +100,16 @@ export default function AdminTeamPage() {
     }
   };
 
-  const handleDelete = async (m: TeamMemberRecord) => {
-    const res = await apiFetch(`/api/v1/team/${m.id}`, { method: 'DELETE' });
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    const res = await apiFetch(`/api/v1/team/${deleteTarget.id}`, {
+      method: 'DELETE',
+    });
+    setDeleting(false);
     if (res.ok) {
-      setFeedback(`Removed ${m.name}.`);
+      setFeedback(`Removed ${deleteTarget.name}.`);
+      setDeleteTarget(null);
       void loadMembers();
     }
   };
@@ -180,7 +197,7 @@ export default function AdminTeamPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleDelete(m)}
+                    onClick={() => setDeleteTarget(m)}
                     className="rounded-lg border border-red-200 p-1.5 text-red-600"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -312,6 +329,19 @@ export default function AdminTeamPage() {
         open={mediaOpen}
         onClose={() => setMediaOpen(false)}
         onSelect={(url) => setForm({ ...form, photoUrl: url })}
+      />
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Remove Team Member"
+        message={
+          deleteTarget
+            ? `Permanently remove "${deleteTarget.name}" from the team directory?`
+            : ''
+        }
+        busy={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={() => void confirmDelete()}
       />
     </AdminShell>
   );

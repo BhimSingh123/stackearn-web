@@ -53,7 +53,14 @@ export default function MediaPickerModal({
   }, [apiFetch, typeFilter, search]);
 
   useEffect(() => {
-    if (open) void loadMedia();
+    if (!open) return;
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) void loadMedia();
+    });
+    return () => {
+      active = false;
+    };
   }, [open, loadMedia]);
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {

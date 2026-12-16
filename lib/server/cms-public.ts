@@ -7,6 +7,10 @@ export async function getPublicNavigationAndFooter() {
     footer: db.footer,
     featuredApp: db.featuredApp,
     popup: db.popup,
+    services: db.services
+      .filter((s) => s.status === 'published')
+      .sort((a, b) => a.order - b.order)
+      .map((s) => ({ title: s.title, slug: s.slug })),
     siteSettings: {
       siteName: db.siteSettings.siteName,
       tagline: db.siteSettings.tagline,
@@ -31,8 +35,22 @@ export async function getPublicNavigationAndFooter() {
         captchaMode: db.siteSettings.securitySettings.captchaMode,
         turnstileSiteKey: db.siteSettings.securitySettings.turnstileSiteKey,
       },
+      forms: (db.siteSettings.forms || []).map((f) => ({
+        key: f.key,
+        name: f.name,
+        enabled: f.enabled,
+        captchaProtected: f.captchaProtected,
+        successMessage: f.successMessage,
+      })),
     },
     seoSettings: db.seoSettings,
+    redirects: (db.redirects || [])
+      .filter((r) => r.active)
+      .map((r) => ({
+        fromPath: r.fromPath,
+        toPath: r.toPath,
+        statusCode: r.statusCode,
+      })),
     aiSettings: {
       enabled: db.aiSettings.enabled,
       welcomeMessage: db.aiSettings.welcomeMessage,

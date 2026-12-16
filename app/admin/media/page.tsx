@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import AdminShell from '@/components/admin/AdminShell';
+import ConfirmDialog from '@/components/admin/ConfirmDialog';
 import { useAdminAuth } from '@/components/admin/AdminAuthContext';
 import type { MediaAssetRecord } from '@/packages/shared-types/src/index';
 
@@ -25,6 +26,10 @@ export default function AdminMediaPage() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState('');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<MediaAssetRecord | null>(
+    null
+  );
+  const [deleting, setDeleting] = useState(false);
 
   const loadAssets = useCallback(async () => {
     setLoading(true);
@@ -39,7 +44,13 @@ export default function AdminMediaPage() {
   }, [apiFetch, typeFilter, search]);
 
   useEffect(() => {
-    void loadAssets();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) void loadAssets();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadAssets]);
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -67,15 +78,20 @@ export default function AdminMediaPage() {
     void loadAssets();
   };
 
-  const handleDelete = async (asset: MediaAssetRecord) => {
-    const res = await apiFetch(`/api/v1/media/${asset.id}`, {
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    const res = await apiFetch(`/api/v1/media/${deleteTarget.id}`, {
       method: 'DELETE',
     });
+    setDeleting(false);
     if (res.ok) {
-      setFeedback(`Deleted ${asset.originalName || asset.filename}.`);
+      setFeedback(`Deleted ${deleteTarget.originalName || deleteTarget.filename}.`);
+      setDeleteTarget(null);
       void loadAssets();
     } else if (res.error) {
       setFeedback(res.error);
+      setDeleteTarget(null);
     }
   };
 
@@ -210,7 +226,7 @@ export default function AdminMediaPage() {
                   {hasPermission('media:delete') && (
                     <button
                       type="button"
-                      onClick={() => handleDelete(asset)}
+                      onClick={() => setDeleteTarget(asset)}
                       className="rounded-lg border border-red-200 p-1.5 text-red-600 hover:bg-red-50"
                       title="Delete Asset"
                     >
@@ -223,6 +239,18 @@ export default function AdminMediaPage() {
           ))}
         </div>
       )}
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete Media Asset"
+        message={
+          deleteTarget
+            ? `Permanently delete "${deleteTarget.originalName || deleteTarget.filename}"? Pages referencing its URL may lose this asset.`
+            : ''
+        }
+        busy={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={() => void confirmDelete()}
+      />
     </AdminShell>
   );
 }

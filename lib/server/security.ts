@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import path from 'path';
 import type { NextRequest } from 'next/server';
+import { getOrCreateLocalSecret } from './local-secret-store';
 
 const globalForSec = globalThis as unknown as {
   __stackearnSecKey?: Buffer;
@@ -11,14 +12,8 @@ function getMasterKey(): Buffer {
   const source =
     process.env.JWT_SECRET?.trim() ||
     process.env.CAPTCHA_SIGNING_SECRET?.trim() ||
-    '';
-  if (source.length >= 16) {
-    return crypto.createHash('sha256').update(source).digest();
-  }
-  if (!globalForSec.__stackearnSecKey) {
-    globalForSec.__stackearnSecKey = crypto.randomBytes(32);
-  }
-  return globalForSec.__stackearnSecKey;
+    getOrCreateLocalSecret('masterKey');
+  return crypto.createHash('sha256').update(source).digest();
 }
 
 export function encryptSecret(plainText: string): string {

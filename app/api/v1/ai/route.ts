@@ -138,11 +138,7 @@ export async function POST(req: NextRequest) {
       store: false,
     });
 
-    const outputs = (interaction.outputs ?? []) as Array<{
-      type?: string;
-      text?: string;
-    }>;
-    const text = outputs.find((o) => o.type === 'text')?.text?.trim() || 'Connected.';
+    const text = interaction.output_text?.trim() || 'Connected.';
 
     await mutateDb((draft) => {
       draft.aiLogs.unshift({

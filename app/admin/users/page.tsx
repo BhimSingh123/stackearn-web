@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Edit3, Plus, ShieldOff, Trash2, X } from 'lucide-react';
 import AdminShell from '@/components/admin/AdminShell';
+import ConfirmDialog from '@/components/admin/ConfirmDialog';
 import {
   useAdminAuth,
   type SafeAdminUser,
@@ -28,6 +29,8 @@ export default function AdminUsersPage() {
 
   const [editing, setEditing] = useState<SafeAdminUser | null>(null);
   const [editPassword, setEditPassword] = useState('');
+  const [deleteTarget, setDeleteTarget] = useState<SafeAdminUser | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -43,7 +46,13 @@ export default function AdminUsersPage() {
   }, [apiFetch]);
 
   useEffect(() => {
-    void loadData();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) void loadData();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadData]);
 
   const handleCreate = async (e: React.FormEvent) => {
@@ -92,13 +101,20 @@ export default function AdminUsersPage() {
     }
   };
 
-  const handleDeleteUser = async (u: SafeAdminUser) => {
-    const res = await apiFetch(`/api/v1/users/${u.id}`, { method: 'DELETE' });
+  const confirmDeleteUser = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    const res = await apiFetch(`/api/v1/users/${deleteTarget.id}`, {
+      method: 'DELETE',
+    });
+    setDeleting(false);
     if (res.ok) {
-      setFeedback(`Deleted ${u.email}.`);
+      setFeedback(`Deleted ${deleteTarget.email}.`);
+      setDeleteTarget(null);
       void loadData();
     } else if (res.error) {
       setFeedback(res.error);
+      setDeleteTarget(null);
     }
   };
 
@@ -198,7 +214,7 @@ export default function AdminUsersPage() {
                         {u.id !== currentUser?.id && (
                           <button
                             type="button"
-                            onClick={() => handleDeleteUser(u)}
+                            onClick={() => setDeleteTarget(u)}
                             className="rounded-lg border border-red-200 p-1.5 text-red-600"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
@@ -421,6 +437,18 @@ export default function AdminUsersPage() {
           </div>
         </div>
       )}
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete Admin User"
+        message={
+          deleteTarget
+            ? `Permanently delete admin user ${deleteTarget.name} (${deleteTarget.email})? Active sessions for this account will stop working.`
+            : ''
+        }
+        busy={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={() => void confirmDeleteUser()}
+      />
     </AdminShell>
   );
 }

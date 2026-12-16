@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Mulish, Instrument_Sans, Spline_Sans_Mono } from 'next/font/google';
 import AiAssistantWidget from '@/components/AiAssistantWidget';
 import SiteTelemetryTracker from '@/components/SiteTelemetryTracker';
+import { getPublicNavigationAndFooter } from '@/lib/server/cms-public';
 import './globals.css';
 
 const mulish = Mulish({
@@ -27,43 +28,83 @@ const splineSansMono = Spline_Sans_Mono({
 
 const SITE_URL = process.env.APP_URL || 'https://stackearn.com';
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: {
-    default: 'StackEarn IT Solutions | Software, Mobile Apps & Digital Growth',
-    template: '%s | StackEarn IT Solutions',
-  },
-  description:
-    'StackEarn IT Solutions builds scalable digital products, mobile applications, websites, CRM/ERP platforms, and e-commerce solutions from Jaipur, India.',
-  alternates: {
-    canonical: '/',
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
-  openGraph: {
-    title: 'StackEarn IT Solutions | Software, Mobile Apps & Digital Growth',
-    description:
-      'StackEarn IT Solutions builds scalable digital products, mobile applications, websites, CRM/ERP platforms, and e-commerce solutions.',
-    type: 'website',
-    siteName: 'StackEarn IT Solutions',
-    images: [
-      {
-        url: '/assets/aistudio/image_9bbb4f97.png',
-        width: 1672,
-        height: 941,
-        alt: 'StackEarn IT Solutions software development, web, mobile app, CRM and digital marketing company',
+export async function generateMetadata(): Promise<Metadata> {
+  const defaultTitle =
+    'StackEarn IT Solutions | Software, Mobile Apps & Digital Growth';
+  const defaultDesc =
+    'StackEarn IT Solutions builds scalable digital products, mobile applications, websites, CRM/ERP platforms, and e-commerce solutions from Jaipur, India.';
+  const defaultOg = '/assets/aistudio/image_9bbb4f97.png';
+
+  try {
+    const bundle = await getPublicNavigationAndFooter();
+    const seo = bundle.seoSettings;
+    const title = seo?.defaultTitle?.trim() || defaultTitle;
+    const template = seo?.titleTemplate?.trim() || '%s | StackEarn IT Solutions';
+    const description = seo?.defaultDescription?.trim() || defaultDesc;
+    const ogImage = seo?.defaultOgImage?.trim() || defaultOg;
+    const gscTag = seo?.googleSearchConsoleTag?.trim();
+
+    return {
+      metadataBase: new URL(SITE_URL),
+      title: {
+        default: title,
+        template,
       },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'StackEarn IT Solutions | Software, Mobile Apps & Digital Growth',
-    description:
-      'StackEarn IT Solutions builds scalable digital products, mobile applications, websites, CRM/ERP platforms, and e-commerce solutions.',
-  },
-};
+      description,
+      keywords: seo?.defaultKeywords?.length ? seo.defaultKeywords : undefined,
+      alternates: {
+        canonical: '/',
+      },
+      robots: {
+        index: true,
+        follow: true,
+      },
+      verification: gscTag ? { google: gscTag } : undefined,
+      openGraph: {
+        title,
+        description,
+        type: 'website',
+        siteName: bundle.siteSettings?.siteName || 'StackEarn IT Solutions',
+        images: [
+          {
+            url: ogImage,
+            width: 1672,
+            height: 941,
+            alt: 'StackEarn IT Solutions software development, web, mobile app, CRM and digital marketing company',
+          },
+        ],
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title,
+        description,
+      },
+    };
+  } catch {
+    return {
+      metadataBase: new URL(SITE_URL),
+      title: {
+        default: defaultTitle,
+        template: '%s | StackEarn IT Solutions',
+      },
+      description: defaultDesc,
+      alternates: { canonical: '/' },
+      robots: { index: true, follow: true },
+      openGraph: {
+        title: defaultTitle,
+        description: defaultDesc,
+        type: 'website',
+        siteName: 'StackEarn IT Solutions',
+        images: [{ url: defaultOg, width: 1672, height: 941 }],
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title: defaultTitle,
+        description: defaultDesc,
+      },
+    };
+  }
+}
 
 export default function RootLayout({
   children,

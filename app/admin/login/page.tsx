@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import {
   ArrowRight,
   CheckCircle2,
@@ -10,13 +10,17 @@ import {
   EyeOff,
   Lock,
   Mail,
+  RefreshCw,
   ShieldCheck,
   User,
 } from 'lucide-react';
 import { useAdminAuth } from '@/components/admin/AdminAuthContext';
 
-export default function AdminLoginPage() {
+function AdminLoginContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const verifiedParam = searchParams.get('verified') === '1';
+
   const { user, loading, loginWithCredentials, bootstrapSuperAdmin } =
     useAdminAuth();
 
@@ -27,6 +31,10 @@ export default function AdminLoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [needsVerificationEmail, setNeedsVerificationEmail] = useState('');
+  const [resendMsg, setResendMsg] = useState('');
+  const [resending, setResending] = useState(false);
+  const [devVerifyLink, setDevVerifyLink] = useState('');
 
   useEffect(() => {
     if (!loading && user) {
@@ -54,6 +62,9 @@ export default function AdminLoginPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setResendMsg('');
+    setDevVerifyLink('');
+    setNeedsVerificationEmail('');
     setSubmitting(true);
 
     const res = needsBootstrap
@@ -65,6 +76,43 @@ export default function AdminLoginPage() {
       router.replace('/admin/dashboard');
     } else {
       setError(res.error || 'Authentication failed.');
+      if ('needsVerification' in res && res.needsVerification) {
+        setNeedsVerificationEmail(('email' in res && res.email) || email);
+      }
+    }
+  };
+
+  const handleResendVerification = async () => {
+    const targetEmail = (needsVerificationEmail || email).trim();
+    if (!targetEmail) return;
+    setResending(true);
+    setResendMsg('');
+    setDevVerifyLink('');
+    try {
+      const res = await fetch('/api/v1/auth/resend-verification', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: targetEmail }),
+      });
+      const json = (await res.json().catch(() => ({}))) as {
+        success?: boolean;
+        error?: string;
+        data?: { message?: string; devVerificationUrl?: string };
+      };
+      if (res.ok && json.success) {
+        setResendMsg(
+          json.data?.message || 'Verification email sent. Please check your inbox.'
+        );
+        if (json.data?.devVerificationUrl) {
+          setDevVerifyLink(json.data.devVerificationUrl);
+        }
+      } else {
+        setResendMsg(json.error || 'Unable to resend verification email.');
+      }
+    } catch {
+      setResendMsg('Network error resending verification link.');
+    } finally {
+      setResending(false);
     }
   };
 
@@ -86,6 +134,13 @@ export default function AdminLoginPage() {
         </div>
 
         <div className="rounded-2xl border border-[#DCE7F5] bg-white p-7 shadow-xl">
+          {verifiedParam && (
+            <div className="mb-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-emerald-800">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+              <span>Email verified successfully. You can now sign in below.</span>
+            </div>
+          )}
+
           {needsBootstrap ? (
             <div className="mb-5 rounded-xl border border-[#1274C0]/25 bg-[#EFF5FE] p-4">
               <div className="flex items-start gap-2.5">
@@ -115,7 +170,34 @@ export default function AdminLoginPage() {
 
           {error && (
             <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
-              {error}
+              <p>{error}</p>
+              {needsVerificationEmail && (
+                <button
+                  type="button"
+                  onClick={() => void handleResendVerification()}
+                  disabled={resending}
+                  className="mt-2 inline-flex items-center gap-1.5 font-bold text-[#1274C0] hover:underline disabled:opacity-60"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  <span>
+                    {resending ? 'Sending Link...' : 'Resend Verification Link'}
+                  </span>
+                </button>
+              )}
+            </div>
+          )}
+
+          {resendMsg && (
+            <div className="mb-4 rounded-xl border border-[#1274C0]/25 bg-[#EFF5FE] px-3.5 py-2.5 text-xs font-medium text-[#002060]">
+              <p>{resendMsg}</p>
+              {devVerifyLink && (
+                <Link
+                  href={devVerifyLink}
+                  className="mt-1.5 inline-block font-bold text-[#1274C0] underline"
+                >
+                  Open Verification Link
+                </Link>
+              )}
             </div>
           )}
 
@@ -204,17 +286,41 @@ export default function AdminLoginPage() {
             </button>
           </form>
 
-          <div className="mt-5 flex items-center justify-between border-t border-[#EFF5FE] pt-4 text-xs text-[#4C6285]">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#EFF5FE] pt-4 text-xs text-[#4C6285]">
             <span className="inline-flex items-center gap-1.5">
               <CheckCircle2 className="h-3.5 w-3.5 text-[#1274C0]" />
               RBAC & Audit Protected
             </span>
-            <Link href="/" className="font-semibold text-[#1274C0] hover:underline">
-              Back to Website
-            </Link>
+            <div className="flex items-center gap-3">
+              {!needsBootstrap && (
+                <Link
+                  href="/admin/signup"
+                  className="font-semibold text-[#002060] hover:text-[#1274C0] hover:underline"
+                >
+                  Create Account
+                </Link>
+              )}
+              <Link href="/" className="font-semibold text-[#1274C0] hover:underline">
+                Back to Website
+              </Link>
+            </div>
           </div>
         </div>
       </div>
     </div>
+  );
+}
+
+export default function AdminLoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="atmospheric-bg flex min-h-screen items-center justify-center text-xs font-semibold text-[#4C6285]">
+          Loading sign-in form...
+        </div>
+      }
+    >
+      <AdminLoginContent />
+    </Suspense>
   );
 }

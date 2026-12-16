@@ -277,7 +277,7 @@ export function mapProjectRecordToPortfolio(
         width: staticMatch?.heroImage?.width ?? 1376,
         height: staticMatch?.heroImage?.height ?? 768,
         fit: staticMatch?.heroImage?.fit ?? ('cover' as const),
-        isIllustrativeMockup: staticMatch?.heroImage?.isIllustrativeMockup,
+        isIllustrativeMockup: staticMatch?.heroImage?.isIllustrativeMockup ?? false,
       }
     : staticMatch?.heroImage;
 
@@ -300,7 +300,9 @@ export function mapProjectRecordToPortfolio(
   return {
     slug: record.slug,
     title: record.title,
-    category: record.category || staticMatch?.category || 'Software Platform',
+    category: (record.category ||
+      staticMatch?.category ||
+      'E-commerce / Food & Lifestyle') as PortfolioProject['category'],
     industry: staticMatch?.industry || record.category,
     client: staticMatch?.client || record.clientDetails || undefined,
     association: staticMatch?.association,
@@ -455,7 +457,6 @@ export function mapBlogRecordToArticle(
     seoTitle: record.seoTitle || record.title,
     metaDescription: record.metaDescription || record.excerpt,
     sections,
-    wordCount,
     readingTime: `${minutes} min read`,
     toc,
   };

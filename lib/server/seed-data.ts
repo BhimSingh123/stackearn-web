@@ -120,19 +120,21 @@ export function createSeedProjects(): ProjectRecord[] {
       p.linkType === 'google-play' || p.slug === 'property-visitor-management'
         ? 'Android'
         : 'Web',
-    tagline: p.subtitle,
+    tagline: p.solutionDelivered,
     shortSummary: p.shortSummary,
     overview: p.overview,
-    clientDetails: p.clientDetails || `${p.title} Production Platform`,
+    clientDetails: p.client || p.association || `${p.title} Production Platform`,
     featuredImageUrl: p.heroImage?.src || '/assets/aistudio/image_93978ed1.png',
-    galleryImages: (p.gallery || []).map((g) => ({
-      url: g.src,
-      caption: g.caption,
-    })),
-    technologies: [...p.technologies],
+    galleryImages: (p.galleryItems || [])
+      .filter((g) => Boolean(g.image?.src))
+      .map((g) => ({
+        url: g.image!.src,
+        caption: g.caption,
+      })),
+    technologies: [...p.verifiedTechnologies],
     features: [...p.keyFeatures],
-    websiteUrl: p.linkType === 'website' ? p.liveUrl : '',
-    googlePlayUrl: p.linkType === 'google-play' ? p.liveUrl : '',
+    websiteUrl: p.linkType === 'website' ? (p.externalUrl || '') : '',
+    googlePlayUrl: p.linkType === 'google-play' ? (p.externalUrl || '') : '',
     appStoreUrl: '',
     featured: idx < 4,
     order: idx + 1,
@@ -151,15 +153,20 @@ export function createSeedBlogs(): BlogRecord[] {
     slug: b.slug,
     title: b.title,
     category: b.category,
-    tags: [...b.tags],
+    tags: [b.category, 'StackEarn IT Solutions'],
     author: b.author,
     excerpt: b.excerpt,
     contentHtmlOrMarkdown: b.sections
       .map(
         (sec) =>
           `## ${sec.heading}\n\n${sec.paragraphs.join('\n\n')}${
-            sec.bullets?.length
-              ? `\n\n${sec.bullets.map((item) => `- ${item}`).join('\n')}`
+            sec.subsections?.length
+              ? `\n\n${sec.subsections
+                  .map(
+                    (sub) =>
+                      `### ${sub.subheading}\n\n${sub.paragraphs.join('\n\n')}`
+                  )
+                  .join('\n\n')}`
               : ''
           }`
       )
@@ -733,13 +740,34 @@ export function createSeedSiteSettings(): SiteSettingsConfig {
       },
     ],
     emailSettings: {
-      provider: process.env.SMTP_HOST ? 'smtp' : 'disabled',
+      provider: process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SES_FROM_EMAIL
+        ? 'ses'
+        : process.env.RESEND_API_KEY
+          ? 'resend'
+          : process.env.SMTP_HOST
+            ? 'smtp'
+            : 'disabled',
       smtpHost: process.env.SMTP_HOST || '',
       smtpPort: Number(process.env.SMTP_PORT || 587),
-      fromEmail: process.env.SMTP_FROM_EMAIL || COMPANY_INFO.email,
+      smtpUser: process.env.SMTP_USER || '',
+      smtpSecure: Number(process.env.SMTP_PORT || 587) === 465,
+      awsRegion: process.env.AWS_REGION || 'ap-south-1',
+      fromEmail:
+        process.env.AWS_SES_FROM_EMAIL ||
+        process.env.SMTP_FROM_EMAIL ||
+        COMPANY_INFO.email,
       fromName: COMPANY_INFO.name,
-      notifyRecipients: [COMPANY_INFO.email],
-      configured: Boolean(process.env.SMTP_HOST && process.env.SMTP_USER),
+      notifyRecipients: [
+        process.env.SUPER_ADMIN_EMAIL?.trim() || COMPANY_INFO.email,
+      ],
+      notifySuperAdmins: true,
+      customerAckEnabled: true,
+      customerAckSubject: 'Thank you for contacting StackEarn IT Solutions',
+      configured: Boolean(
+        (process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY) ||
+          process.env.RESEND_API_KEY ||
+          (process.env.SMTP_HOST && process.env.SMTP_USER)
+      ),
     },
     securitySettings: {
       captchaMode: process.env.TURNSTILE_SECRET_KEY ? 'turnstile' : 'svg-captcha',

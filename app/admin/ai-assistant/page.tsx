@@ -41,7 +41,13 @@ export default function AdminAiAssistantPage() {
   }, [apiFetch]);
 
   useEffect(() => {
-    void loadAi();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) void loadAi();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadAi]);
 
   const handleSave = async (e: React.FormEvent) => {

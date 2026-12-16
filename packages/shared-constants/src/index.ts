@@ -45,6 +45,7 @@ export const SYSTEM_ROLE_SLUGS = {
   CONTENT_MANAGER: 'content_manager',
   LEAD_MANAGER: 'lead_manager',
   SEO_MANAGER: 'seo_manager',
+  STAFF_MEMBER: 'staff_member',
 } as const;
 
 export const ALL_PERMISSIONS = [
@@ -209,5 +210,13 @@ export const DEFAULT_ROLE_DEFINITIONS: Array<{
       'seo:manage',
       'analytics:view',
     ],
+  },
+  {
+    name: 'Staff Member',
+    slug: SYSTEM_ROLE_SLUGS.STAFF_MEMBER,
+    description:
+      'Verified workspace member with read-only dashboard overview until granted module roles by Super Admin.',
+    isSystem: true,
+    permissions: ['dashboard:view'],
   },
 ];

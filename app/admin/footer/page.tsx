@@ -21,7 +21,13 @@ export default function AdminFooterPage() {
   }, [apiFetch]);
 
   useEffect(() => {
-    void loadFooter();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) void loadFooter();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadFooter]);
 
   const handleSave = async (e: React.FormEvent) => {

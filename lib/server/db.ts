@@ -9,6 +9,7 @@ import type {
   AnalyticsEventRecord,
   AuditLogRecord,
   BlogRecord,
+  EmailNotificationLogRecord,
   FeaturedAppConfig,
   FooterConfig,
   IndustryRecord,
@@ -78,6 +79,7 @@ export interface StackEarnDatabaseState {
   analyticsEvents: AnalyticsEventRecord[];
   aiSettings: AiSettingsConfig;
   aiLogs: AiLogRecord[];
+  emailLogs: EmailNotificationLogRecord[];
   encryptedSecrets: {
     geminiApiKey?: string;
     turnstileSecretKey?: string;
@@ -161,6 +163,7 @@ function buildInitialState(): StackEarnDatabaseState {
     analyticsEvents: [],
     aiSettings: createSeedAiSettings(),
     aiLogs: [],
+    emailLogs: [],
     encryptedSecrets: {},
   };
 }
@@ -169,6 +172,7 @@ async function ensureMongoConnectionAndSeed(): Promise<boolean> {
   if (!isMongoConfigured()) return false;
   try {
     if (mongoose.connection.readyState === 0) {
+      mongoose.set('bufferCommands', false);
       await mongoose.connect(process.env.MONGODB_URI!.trim(), {
         serverSelectionTimeoutMS: 5000,
       });
@@ -246,6 +250,7 @@ async function loadStateFromMongo(): Promise<StackEarnDatabaseState | null> {
       auditLogs,
       analyticsEvents,
       aiDoc,
+      emailLogs,
     ] = await Promise.all([
       models.Role.find().lean(),
       models.User.find().lean(),
@@ -272,6 +277,7 @@ async function loadStateFromMongo(): Promise<StackEarnDatabaseState | null> {
       models.AuditLog.find().sort({ createdAt: -1 }).limit(500).lean(),
       models.AnalyticsEvent.find().sort({ createdAt: -1 }).limit(5000).lean(),
       models.AiSettings.findOne({ key: 'main' }).lean(),
+      models.EmailLog.find().sort({ createdAt: -1 }).limit(300).lean(),
     ]);
 
     const fallback = buildInitialState();
@@ -347,6 +353,7 @@ async function loadStateFromMongo(): Promise<StackEarnDatabaseState | null> {
       analyticsEvents: cleanArray<AnalyticsEventRecord>(analyticsEvents),
       aiSettings: aiRecord?.payload ?? fallback.aiSettings,
       aiLogs: aiRecord?.logs ?? [],
+      emailLogs: cleanArray<EmailNotificationLogRecord>(emailLogs),
       encryptedSecrets: {
         ...(siteRecord?.encryptedSecrets ?? {}),
         geminiApiKey: aiRecord?.encryptedGeminiKey ?? '',
@@ -440,6 +447,7 @@ async function syncStateToMongo(state: StackEarnDatabaseState): Promise<void> {
       },
       { upsert: true }
     ),
+    replaceCollection(models.EmailLog, state.emailLogs.slice(0, 300)),
   ]);
 }
 
@@ -466,10 +474,28 @@ async function ensureLoaded(): Promise<StackEarnDatabaseState> {
     const raw = await fs.readFile(DATA_FILE, 'utf8');
     const parsed = JSON.parse(raw) as Partial<StackEarnDatabaseState>;
     const defaults = buildInitialState();
+    const existingRoles = parsed.roles?.length ? [...parsed.roles] : [...defaults.roles];
+    for (const defRole of defaults.roles) {
+      if (!existingRoles.some((r) => r.slug === defRole.slug)) {
+        existingRoles.push(defRole);
+      }
+    }
+    const mergedSiteSettings: SiteSettingsConfig = {
+      ...defaults.siteSettings,
+      ...(parsed.siteSettings ?? {}),
+      emailSettings: {
+        ...defaults.siteSettings.emailSettings,
+        ...(parsed.siteSettings?.emailSettings ?? {}),
+      },
+      securitySettings: {
+        ...defaults.siteSettings.securitySettings,
+        ...(parsed.siteSettings?.securitySettings ?? {}),
+      },
+    };
     const merged: StackEarnDatabaseState = {
       ...defaults,
       ...parsed,
-      roles: parsed.roles?.length ? parsed.roles : defaults.roles,
+      roles: existingRoles,
       pages: parsed.pages?.length ? parsed.pages : defaults.pages,
       services: parsed.services?.length ? parsed.services : defaults.services,
       industries: parsed.industries?.length
@@ -484,7 +510,8 @@ async function ensureLoaded(): Promise<StackEarnDatabaseState> {
         ? parsed.testimonials
         : defaults.testimonials,
       media: parsed.media?.length ? parsed.media : defaults.media,
-      siteSettings: parsed.siteSettings ?? defaults.siteSettings,
+      emailLogs: Array.isArray(parsed.emailLogs) ? parsed.emailLogs : [],
+      siteSettings: mergedSiteSettings,
       seoSettings: parsed.seoSettings ?? defaults.seoSettings,
       aiSettings: parsed.aiSettings ?? defaults.aiSettings,
       encryptedSecrets: parsed.encryptedSecrets ?? {},

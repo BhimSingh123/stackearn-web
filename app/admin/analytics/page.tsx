@@ -38,21 +38,36 @@ interface AnalyticsPayload {
 
 export default function AdminAnalyticsPage() {
   const { apiFetch } = useAdminAuth();
-  const [range, setRange] = useState<'today' | '7d' | '30d' | '90d'>('30d');
+  const [range, setRange] = useState<'today' | '7d' | '30d' | '90d' | 'custom'>(
+    '30d'
+  );
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
   const [data, setData] = useState<AnalyticsPayload | null>(null);
   const [loading, setLoading] = useState(true);
 
   const loadAnalytics = useCallback(async () => {
     setLoading(true);
+    const params = new URLSearchParams({ range });
+    if (range === 'custom') {
+      if (fromDate) params.set('from', fromDate);
+      if (toDate) params.set('to', toDate);
+    }
     const res = await apiFetch<AnalyticsPayload>(
-      `/api/v1/analytics?range=${range}`
+      `/api/v1/analytics?${params.toString()}`
     );
     if (res.ok && res.data) setData(res.data);
     setLoading(false);
-  }, [apiFetch, range]);
+  }, [apiFetch, range, fromDate, toDate]);
 
   useEffect(() => {
-    void loadAnalytics();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) void loadAnalytics();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadAnalytics]);
 
   const kpis = data?.kpis;
@@ -63,32 +78,65 @@ export default function AdminAnalyticsPage() {
       subtitle="Live database-recorded website page views, WhatsApp clicks, UTM attribution, and lead conversions."
       requiredPermission="analytics:view"
       actions={
-        <div className="inline-flex items-center gap-2 rounded-xl border border-[#DCE7F5] bg-white px-3 py-1.5">
-          <Calendar className="h-3.5 w-3.5 text-[#1274C0]" />
-          <select
-            value={range}
-            onChange={(e) =>
-              setRange(e.target.value as 'today' | '7d' | '30d' | '90d')
-            }
-            className="bg-transparent text-xs font-semibold text-[#002060] focus:outline-none"
-          >
-            <option value="today">Today</option>
-            <option value="7d">Last 7 Days</option>
-            <option value="30d">Last 30 Days</option>
-            <option value="90d">Last 90 Days</option>
-          </select>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex items-center gap-2 rounded-xl border border-[#DCE7F5] bg-white px-3 py-1.5">
+            <Calendar className="h-3.5 w-3.5 text-[#1274C0]" />
+            <select
+              value={range}
+              onChange={(e) =>
+                setRange(
+                  e.target.value as 'today' | '7d' | '30d' | '90d' | 'custom'
+                )
+              }
+              className="bg-transparent text-xs font-semibold text-[#002060] focus:outline-none"
+            >
+              <option value="today">Today</option>
+              <option value="7d">Last 7 Days</option>
+              <option value="30d">Last 30 Days</option>
+              <option value="90d">Last 90 Days</option>
+              <option value="custom">Custom Range</option>
+            </select>
+          </div>
+          {range === 'custom' && (
+            <div className="flex items-center gap-1.5 text-xs">
+              <input
+                type="date"
+                value={fromDate}
+                onChange={(e) => setFromDate(e.target.value)}
+                aria-label="Analytics start date"
+                className="h-8 rounded-xl border border-[#DCE7F5] bg-white px-2 text-xs text-[#002060]"
+              />
+              <span className="text-[#4C6285]">to</span>
+              <input
+                type="date"
+                value={toDate}
+                onChange={(e) => setToDate(e.target.value)}
+                aria-label="Analytics end date"
+                className="h-8 rounded-xl border border-[#DCE7F5] bg-white px-2 text-xs text-[#002060]"
+              />
+            </div>
+          )}
         </div>
       }
     >
-      {!kpis?.externalGaConfigured && !loading && (
-        <div className="mb-5 rounded-xl border border-[#1274C0]/30 bg-[#EFF5FE] px-4 py-3 text-xs text-[#002060]">
-          <strong>First-Party Telemetry Active:</strong> Showing real page views,
-          WhatsApp clicks, and lead conversions stored in your StackEarn database.
-          To also stream external GA4 events, configure your GA4 Measurement ID in{' '}
-          <a href="/admin/seo" className="font-bold text-[#1274C0] underline">
-            SEO & Analytics Settings
-          </a>
-          .
+      {!loading && (
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#1274C0]/30 bg-[#EFF5FE] px-4 py-3 text-xs text-[#002060]">
+          <div>
+            <strong>First-Party Telemetry Active:</strong> Showing live page
+            views, WhatsApp clicks, and lead conversions stored in your StackEarn
+            database.
+          </div>
+          <span
+            className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+              kpis?.externalGaConfigured
+                ? 'bg-emerald-50 text-emerald-700'
+                : 'bg-amber-50 text-amber-800'
+            }`}
+          >
+            {kpis?.externalGaConfigured
+              ? 'GA4 External Analytics: Configured'
+              : 'GA4 External Analytics: Not configured'}
+          </span>
         </div>
       )}
 

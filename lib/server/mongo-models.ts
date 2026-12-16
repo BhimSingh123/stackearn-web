@@ -33,6 +33,9 @@ const UserSchema = new Schema(
     passwordHash: { type: String, required: true },
     roleSlug: { type: String, required: true, index: true },
     status: { type: String, enum: ['active', 'inactive'], default: 'active', index: true },
+    emailVerified: { type: Boolean, default: true, index: true },
+    verificationTokenHash: { type: String, default: '' },
+    verificationExpiresAt: { type: String, default: '' },
     avatarUrl: { type: String, default: '' },
     lastLoginAt: { type: String },
     lastLoginIp: { type: String },
@@ -447,6 +450,23 @@ const AiSettingsSchema = new Schema(
   { timestamps: true, collection: 'ai_settings' }
 );
 
+const EmailLogSchema = new Schema(
+  {
+    id: { type: String, required: true, unique: true },
+    kind: { type: String, required: true, index: true },
+    provider: { type: String, required: true },
+    recipient: { type: String, required: true, index: true },
+    subject: { type: String, required: true },
+    status: { type: String, enum: ['sent', 'failed', 'skipped'], required: true, index: true },
+    attempts: { type: Number, default: 1 },
+    idempotencyKey: { type: String, default: '', index: true },
+    leadId: { type: String, default: '' },
+    messageId: { type: String, default: '' },
+    error: { type: String, default: '' },
+  },
+  { timestamps: true, collection: 'email_logs' }
+);
+
 export function getMongoModels() {
   return {
     Permission: getOrCreateModel('Permission', PermissionSchema),
@@ -478,5 +498,6 @@ export function getMongoModels() {
     AuditLog: getOrCreateModel('AuditLog', AuditLogSchema),
     AnalyticsEvent: getOrCreateModel('AnalyticsEvent', AnalyticsEventSchema),
     AiSettings: getOrCreateModel('AiSettings', AiSettingsSchema),
+    EmailLog: getOrCreateModel('EmailLog', EmailLogSchema),
   };
 }

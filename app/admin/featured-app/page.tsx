@@ -23,7 +23,13 @@ export default function AdminFeaturedAppPage() {
   }, [apiFetch]);
 
   useEffect(() => {
-    void loadConfig();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) void loadConfig();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadConfig]);
 
   const handleSave = async (e: React.FormEvent) => {

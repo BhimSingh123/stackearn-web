@@ -2,10 +2,14 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { Megaphone, ShieldAlert, X } from 'lucide-react';
 
 interface PublicSiteBannerState {
+  faviconUrl?: string;
+  primaryColor?: string;
+  secondaryColor?: string;
+  accentColor?: string;
   announcementEnabled?: boolean;
   announcementText?: string;
   announcementUrl?: string;
@@ -15,8 +19,15 @@ interface PublicSiteBannerState {
   maintenanceMessage?: string;
 }
 
+interface RedirectEntry {
+  fromPath: string;
+  toPath: string;
+  statusCode: 301 | 302;
+}
+
 export default function SiteTelemetryTracker() {
   const pathname = usePathname();
+  const router = useRouter();
   const [siteState, setSiteState] = useState<PublicSiteBannerState | null>(null);
   const [cookieDismissed, setCookieDismissed] = useState(false);
 
@@ -44,8 +55,76 @@ export default function SiteTelemetryTracker() {
     fetch('/api/v1/public-bundle')
       .then((r) => (r.ok ? r.json() : null))
       .then((res) => {
-        if (!active || !res?.data?.siteSettings) return;
-        setSiteState(res.data.siteSettings);
+        if (!active || !res?.data) return;
+
+        // Check active CMS URL redirects
+        const redirects = (res.data.redirects || []) as RedirectEntry[];
+        if (pathname && redirects.length > 0) {
+          const normalized = pathname.replace(/\/+$/, '') || '/';
+          const match = redirects.find(
+            (r) => (r.fromPath.replace(/\/+$/, '') || '/') === normalized
+          );
+          if (match && match.toPath && match.toPath !== pathname) {
+            if (/^https?:\/\//.test(match.toPath)) {
+              window.location.replace(match.toPath);
+            } else {
+              router.replace(match.toPath);
+            }
+            return;
+          }
+        }
+
+        const settings = res.data.siteSettings as PublicSiteBannerState | undefined;
+        if (settings) {
+          setSiteState(settings);
+          if (settings.primaryColor) {
+            document.documentElement.style.setProperty(
+              '--brand-navy',
+              settings.primaryColor
+            );
+          }
+          if (settings.secondaryColor) {
+            document.documentElement.style.setProperty(
+              '--brand-blue',
+              settings.secondaryColor
+            );
+          }
+          if (settings.accentColor) {
+            document.documentElement.style.setProperty(
+              '--brand-orange',
+              settings.accentColor
+            );
+          }
+          if (settings.faviconUrl) {
+            let link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+            if (!link) {
+              link = document.createElement('link');
+              link.rel = 'icon';
+              document.head.appendChild(link);
+            }
+            if (link.href !== settings.faviconUrl) {
+              link.href = settings.faviconUrl;
+            }
+          }
+        }
+
+        const gaId = res.data.seoSettings?.googleAnalyticsId as string | undefined;
+        if (
+          gaId &&
+          /^(G|AW|UA)-[A-Z0-9-]+$/i.test(gaId.trim()) &&
+          !document.querySelector('script[data-stackearn-ga="1"]')
+        ) {
+          const script = document.createElement('script');
+          script.async = true;
+          script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId.trim())}`;
+          script.dataset.stackearnGa = '1';
+          document.head.appendChild(script);
+
+          const inline = document.createElement('script');
+          inline.dataset.stackearnGaInit = '1';
+          inline.textContent = `window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', '${gaId.trim()}');`;
+          document.head.appendChild(inline);
+        }
       })
       .catch(() => {});
 
@@ -75,7 +154,7 @@ export default function SiteTelemetryTracker() {
       active = false;
       document.removeEventListener('click', handleWhatsAppClick);
     };
-  }, [pathname]);
+  }, [pathname, router]);
 
   if (!pathname || pathname.startsWith('/admin') || !siteState) {
     return null;

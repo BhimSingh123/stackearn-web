@@ -11,6 +11,7 @@ import type {
 import { publicLeadSchema } from '@/packages/shared-validation/src/index';
 import { verifyAndConsumeCaptcha } from '@/lib/captcha';
 import { broadcastNotification, mutateDb, readDb } from './db';
+import { sendLeadNotifications } from './email-service';
 import {
   checkRateLimit,
   decryptSecret,
@@ -98,14 +99,30 @@ export async function processPublicEnquiry(req: NextRequest): Promise<{
       };
     }
 
+    const formConfig = (db.siteSettings.forms || []).find(
+      (f) => f.key === parsed.data.leadSource
+    );
+    if (formConfig && !formConfig.enabled) {
+      return {
+        ok: false,
+        status: 403,
+        body: {
+          success: false,
+          error: `${formConfig.name} is currently paused. Please contact us via phone or WhatsApp.`,
+        },
+      };
+    }
+
     // CAPTCHA / Cloudflare Turnstile Verification
     const sec = db.siteSettings.securitySettings;
     const captchaMode = sec.captchaMode || 'svg-captcha';
+    const requiresCaptcha =
+      captchaMode !== 'disabled' && (formConfig ? formConfig.captchaProtected : true);
     const turnstileToken = (fields.turnstileToken || fields['cf-turnstile-response'] || '').trim();
     const captchaToken = (fields.captchaToken || '').trim();
     const captchaInput = (fields.captchaInput || '').trim();
 
-    if (captchaMode === 'turnstile') {
+    if (requiresCaptcha && captchaMode === 'turnstile') {
       const secretKey =
         process.env.TURNSTILE_SECRET_KEY?.trim() ||
         decryptSecret(db.encryptedSecrets.turnstileSecretKey || '');
@@ -146,7 +163,7 @@ export async function processPublicEnquiry(req: NextRequest): Promise<{
           },
         };
       }
-    } else if (captchaMode === 'svg-captcha') {
+    } else if (requiresCaptcha && captchaMode === 'svg-captcha') {
       const cap = verifyAndConsumeCaptcha(captchaToken, captchaInput);
       if (!cap.valid) {
         return {
@@ -259,24 +276,36 @@ export async function processPublicEnquiry(req: NextRequest): Promise<{
       };
       draft.leadActivities.unshift(activity);
 
-      const notification: NotificationRecord = {
-        id: crypto.randomUUID(),
-        type: 'lead',
-        title: `New Enquiry: ${createdLead.fullName}`,
-        message: `${createdLead.serviceRequired} · ${createdLead.leadSource}`,
-        href: `/admin/leads/${createdLead.id}`,
-        read: false,
-        createdAt: now,
-      };
-      draft.notifications.unshift(notification);
-      if (draft.notifications.length > 100) {
-        draft.notifications = draft.notifications.slice(0, 100);
+      if (!formConfig || formConfig.notifyAdmins) {
+        const notification: NotificationRecord = {
+          id: crypto.randomUUID(),
+          type: 'lead',
+          title: `New Enquiry: ${createdLead.fullName}`,
+          message: `${createdLead.serviceRequired} · ${createdLead.leadSource}`,
+          href: `/admin/leads/${createdLead.id}`,
+          read: false,
+          createdAt: now,
+        };
+        draft.notifications.unshift(notification);
+        if (draft.notifications.length > 100) {
+          draft.notifications = draft.notifications.slice(0, 100);
+        }
+        notificationToEmit = notification;
       }
-      notificationToEmit = notification;
     });
 
     if (notificationToEmit) {
       broadcastNotification(notificationToEmit);
+    }
+
+    // Dispatch dual email notifications (Super Admin alert + Customer confirmation)
+    try {
+      const proto = req.headers.get('x-forwarded-proto') || req.nextUrl.protocol.replace(':', '');
+      const host = req.headers.get('x-forwarded-host') || req.headers.get('host');
+      const origin = host ? `${proto || 'http'}://${host}` : undefined;
+      await sendLeadNotifications(createdLead, origin);
+    } catch {
+      // Email transport errors must never fail lead capture
     }
 
     return {
@@ -290,7 +319,9 @@ export async function processPublicEnquiry(req: NextRequest): Promise<{
         submittedAt: now,
         attachmentName: legacyAttachmentName,
         attachmentSize: legacyAttachmentSize,
-        message: 'Your project enquiry has been logged by our solutions team.',
+        message:
+          formConfig?.successMessage ||
+          'Your project enquiry has been logged by our solutions team.',
       },
     };
   } catch {

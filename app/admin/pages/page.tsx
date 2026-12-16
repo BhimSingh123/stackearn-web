@@ -55,7 +55,13 @@ export default function AdminPagesPage() {
   }, [apiFetch, selectedId]);
 
   useEffect(() => {
-    void loadPages();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) void loadPages();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadPages]);
 
   const selectPage = (page: PageRecord) => {

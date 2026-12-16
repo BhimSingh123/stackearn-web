@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import AdminShell from '@/components/admin/AdminShell';
+import ConfirmDialog from '@/components/admin/ConfirmDialog';
 import { useAdminAuth } from '@/components/admin/AdminAuthContext';
 import type { ServiceRecord } from '@/packages/shared-types/src/index';
 
@@ -47,6 +48,8 @@ export default function AdminServicesPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(EMPTY_SERVICE);
+  const [deleteTarget, setDeleteTarget] = useState<ServiceRecord | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const loadServices = useCallback(async () => {
     setLoading(true);
@@ -59,7 +62,13 @@ export default function AdminServicesPage() {
   }, [apiFetch, search]);
 
   useEffect(() => {
-    void loadServices();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) void loadServices();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadServices]);
 
   const openCreate = () => {
@@ -167,12 +176,16 @@ export default function AdminServicesPage() {
     if (res.ok) void loadServices();
   };
 
-  const handleDelete = async (svc: ServiceRecord) => {
-    const res = await apiFetch(`/api/v1/services/${svc.id}`, {
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    const res = await apiFetch(`/api/v1/services/${deleteTarget.id}`, {
       method: 'DELETE',
     });
+    setDeleting(false);
     if (res.ok) {
-      setFeedback(`Deleted service "${svc.title}".`);
+      setFeedback(`Deleted service "${deleteTarget.title}".`);
+      setDeleteTarget(null);
       void loadServices();
     }
   };
@@ -277,7 +290,7 @@ export default function AdminServicesPage() {
                   {hasPermission('services:delete') && (
                     <button
                       type="button"
-                      onClick={() => handleDelete(svc)}
+                      onClick={() => setDeleteTarget(svc)}
                       className="rounded-lg border border-red-200 p-1.5 text-red-600 hover:bg-red-50"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -460,6 +473,18 @@ export default function AdminServicesPage() {
           </div>
         </div>
       )}
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete Service"
+        message={
+          deleteTarget
+            ? `Are you sure you want to delete "${deleteTarget.title}"? Its public page /services/${deleteTarget.slug} will no longer be served.`
+            : ''
+        }
+        busy={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={() => void confirmDelete()}
+      />
     </AdminShell>
   );
 }

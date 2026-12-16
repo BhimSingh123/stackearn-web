@@ -21,7 +21,13 @@ export default function AdminNavigationPage() {
   }, [apiFetch]);
 
   useEffect(() => {
-    void loadNav();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) void loadNav();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadNav]);
 
   const handleSave = async (e: React.FormEvent) => {

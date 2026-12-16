@@ -11,15 +11,19 @@ import {
   BlogSectionIllustration,
 } from '@/components/ProjectVisual';
 import {
-  BLOG_ARTICLES,
-  COMPANY_INFO,
-  PORTFOLIO_PROJECTS,
-  SERVICES,
-} from '@/lib/stackearn-data';
+  getPublishedBlogBySlug,
+  getPublishedBlogs,
+  getPublishedProjects,
+  getPublishedServices,
+} from '@/lib/server/cms-public';
+import {
+  mapBlogRecordToArticle,
+  mapProjectRecordToPortfolio,
+  mapServiceRecordToItem,
+} from '@/lib/server/public-mappers';
+import { COMPANY_INFO } from '@/lib/stackearn-data';
 
-export function generateStaticParams() {
-  return BLOG_ARTICLES.map((article) => ({ slug: article.slug }));
-}
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({
   params,
@@ -27,14 +31,15 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const article = BLOG_ARTICLES.find((a) => a.slug === slug);
-  if (!article) return { title: 'Article Not Found' };
+  const record = await getPublishedBlogBySlug(slug);
+  if (!record) return { title: 'Article Not Found' };
+  const article = mapBlogRecordToArticle(record);
 
   return {
     title: article.seoTitle,
     description: article.metaDescription,
     alternates: {
-      canonical: `/blog/${article.slug}`,
+      canonical: record.canonicalUrl || `/blog/${article.slug}`,
     },
     openGraph: {
       title: article.seoTitle,
@@ -43,14 +48,14 @@ export async function generateMetadata({
       publishedTime: article.publishedAt,
       modifiedTime: article.updatedAt,
       authors: [article.author],
-      ...(article.featuredImage
+      ...(record.ogImageUrl || article.featuredImage
         ? {
             images: [
               {
-                url: article.featuredImage.src,
-                width: article.featuredImage.width,
-                height: article.featuredImage.height,
-                alt: article.featuredImage.alt,
+                url: record.ogImageUrl || article.featuredImage!.src,
+                width: article.featuredImage?.width ?? 1376,
+                height: article.featuredImage?.height ?? 768,
+                alt: article.featuredImage?.alt ?? article.title,
               },
             ],
           }
@@ -72,18 +77,28 @@ export default async function BlogDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const article = BLOG_ARTICLES.find((a) => a.slug === slug);
-  if (!article) notFound();
+  const [record, allBlogRecords, serviceRecords, projectRecords] =
+    await Promise.all([
+      getPublishedBlogBySlug(slug),
+      getPublishedBlogs(),
+      getPublishedServices(),
+      getPublishedProjects(),
+    ]);
 
-  const related = BLOG_ARTICLES.filter((a) => a.slug !== article.slug).slice(
-    0,
-    3
-  );
-  const relatedService = SERVICES.find(
+  if (!record) notFound();
+  const article = mapBlogRecordToArticle(record);
+
+  const related = allBlogRecords
+    .filter((a) => a.slug !== article.slug)
+    .slice(0, 3)
+    .map(mapBlogRecordToArticle);
+  const allServices = serviceRecords.map(mapServiceRecordToItem);
+  const allProjects = projectRecords.map(mapProjectRecordToPortfolio);
+  const relatedService = allServices.find(
     (s) => s.slug === article.relatedServiceSlug
   );
   const relatedProject = article.relatedProjectSlug
-    ? PORTFOLIO_PROJECTS.find((p) => p.slug === article.relatedProjectSlug)
+    ? allProjects.find((p) => p.slug === article.relatedProjectSlug)
     : undefined;
 
   const blogPostingJsonLd = {

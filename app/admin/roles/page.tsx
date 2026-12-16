@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Lock, Plus, Save, Trash2, X } from 'lucide-react';
 import AdminShell from '@/components/admin/AdminShell';
+import ConfirmDialog from '@/components/admin/ConfirmDialog';
 import { useAdminAuth } from '@/components/admin/AdminAuthContext';
 import {
   ALL_PERMISSIONS,
@@ -25,6 +26,8 @@ export default function AdminRolesPage() {
     slug: '',
     description: '',
   });
+  const [deleteTarget, setDeleteTarget] = useState<RoleRecord | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const loadRoles = useCallback(async () => {
     setLoading(true);
@@ -42,7 +45,13 @@ export default function AdminRolesPage() {
   }, [apiFetch, selectedId]);
 
   useEffect(() => {
-    void loadRoles();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) void loadRoles();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadRoles]);
 
   const togglePermission = (perm: PermissionKey) => {
@@ -96,16 +105,21 @@ export default function AdminRolesPage() {
     }
   };
 
-  const handleDeleteRole = async (role: RoleRecord) => {
-    const res = await apiFetch(`/api/v1/roles/${role.id}`, {
+  const confirmDeleteRole = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    const res = await apiFetch(`/api/v1/roles/${deleteTarget.id}`, {
       method: 'DELETE',
     });
+    setDeleting(false);
     if (res.ok) {
       setSelectedId('');
-      setFeedback(`Deleted role "${role.name}".`);
+      setFeedback(`Deleted role "${deleteTarget.name}".`);
+      setDeleteTarget(null);
       void loadRoles();
     } else if (res.error) {
       setFeedback(res.error);
+      setDeleteTarget(null);
     }
   };
 
@@ -198,7 +212,7 @@ export default function AdminRolesPage() {
                   {!draft.isSystem && (
                     <button
                       type="button"
-                      onClick={() => handleDeleteRole(draft)}
+                      onClick={() => setDeleteTarget(draft)}
                       className="inline-flex h-9 items-center gap-1 rounded-lg border border-red-200 px-3 font-semibold text-red-600"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -312,6 +326,18 @@ export default function AdminRolesPage() {
           </div>
         </div>
       )}
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete Custom Role"
+        message={
+          deleteTarget
+            ? `Permanently delete custom role "${deleteTarget.name}"? Make sure no active users are assigned to it.`
+            : ''
+        }
+        busy={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={() => void confirmDeleteRole()}
+      />
     </AdminShell>
   );
 }

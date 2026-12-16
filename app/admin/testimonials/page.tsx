@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Edit3, Plus, Star, Trash2, X } from 'lucide-react';
 import AdminShell from '@/components/admin/AdminShell';
+import ConfirmDialog from '@/components/admin/ConfirmDialog';
 import { useAdminAuth } from '@/components/admin/AdminAuthContext';
 import type { TestimonialRecord } from '@/packages/shared-types/src/index';
 
@@ -26,6 +27,10 @@ export default function AdminTestimonialsPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(EMPTY_TESTIMONIAL);
   const [feedback, setFeedback] = useState('');
+  const [deleteTarget, setDeleteTarget] = useState<TestimonialRecord | null>(
+    null
+  );
+  const [deleting, setDeleting] = useState(false);
 
   const loadItems = useCallback(async () => {
     setLoading(true);
@@ -35,7 +40,13 @@ export default function AdminTestimonialsPage() {
   }, [apiFetch]);
 
   useEffect(() => {
-    void loadItems();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) void loadItems();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadItems]);
 
   const openCreate = () => {
@@ -80,12 +91,16 @@ export default function AdminTestimonialsPage() {
     }
   };
 
-  const handleDelete = async (t: TestimonialRecord) => {
-    const res = await apiFetch(`/api/v1/testimonials/${t.id}`, {
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    const res = await apiFetch(`/api/v1/testimonials/${deleteTarget.id}`, {
       method: 'DELETE',
     });
+    setDeleting(false);
     if (res.ok) {
-      setFeedback(`Deleted testimonial from ${t.clientName}.`);
+      setFeedback(`Deleted testimonial from ${deleteTarget.clientName}.`);
+      setDeleteTarget(null);
       void loadItems();
     }
   };
@@ -166,7 +181,7 @@ export default function AdminTestimonialsPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleDelete(t)}
+                    onClick={() => setDeleteTarget(t)}
                     className="rounded-lg border border-red-200 p-1.5 text-red-600"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -286,6 +301,18 @@ export default function AdminTestimonialsPage() {
           </div>
         </div>
       )}
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete Testimonial"
+        message={
+          deleteTarget
+            ? `Permanently delete testimonial from ${deleteTarget.clientName}?`
+            : ''
+        }
+        busy={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={() => void confirmDelete()}
+      />
     </AdminShell>
   );
 }

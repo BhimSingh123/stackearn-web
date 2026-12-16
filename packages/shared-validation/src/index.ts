@@ -45,6 +45,20 @@ export const claimSuperAdminSchema = z.object({
   password: z.string().min(8, 'Password must be at least 8 characters').max(128),
 });
 
+export const signupSchema = z.object({
+  name: z.string().trim().min(2, 'Full name must be at least 2 characters').max(100),
+  email: z.string().trim().email('Valid email address is required').max(180),
+  password: z.string().min(8, 'Password must be at least 8 characters').max(128),
+});
+
+export const verifyEmailSchema = z.object({
+  token: z.string().trim().min(16, 'Verification token is invalid').max(256),
+});
+
+export const resendVerificationSchema = z.object({
+  email: z.string().trim().email('Valid email address is required').max(180),
+});
+
 export const publicLeadSchema = z.object({
   fullName: z.string().trim().min(2, 'Full name is required').max(120),
   companyName: z.string().trim().max(140).optional().default(''),

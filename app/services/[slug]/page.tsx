@@ -19,15 +19,17 @@ import PortfolioCard from '@/components/PortfolioCard';
 import QuoteForm from '@/components/QuoteForm';
 import { ServiceHeroVisual } from '@/components/ProjectVisual';
 import {
-  COMPANY_INFO,
-  PORTFOLIO_PROJECTS,
-  SERVICES,
-  resolveServiceBySlug,
-} from '@/lib/stackearn-data';
+  getPublishedProjects,
+  getPublishedServiceBySlug,
+  getPublishedServices,
+} from '@/lib/server/cms-public';
+import {
+  mapProjectRecordToPortfolio,
+  mapServiceRecordToItem,
+} from '@/lib/server/public-mappers';
+import { COMPANY_INFO, resolveServiceBySlug } from '@/lib/stackearn-data';
 
-export function generateStaticParams() {
-  return SERVICES.map((service) => ({ slug: service.slug }));
-}
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({
   params,
@@ -35,7 +37,10 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const { service } = resolveServiceBySlug(slug);
+  const record = await getPublishedServiceBySlug(slug);
+  const service = record
+    ? mapServiceRecordToItem(record)
+    : resolveServiceBySlug(slug).service;
   if (!service) return { title: 'Service Not Found' };
 
   return {
@@ -60,21 +65,28 @@ export default async function ServiceDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const { service, canonicalRedirectSlug } = resolveServiceBySlug(slug);
-
-  if (canonicalRedirectSlug) {
-    permanentRedirect(`/services/${canonicalRedirectSlug}`);
+  const legacy = resolveServiceBySlug(slug);
+  if (legacy.canonicalRedirectSlug) {
+    permanentRedirect(`/services/${legacy.canonicalRedirectSlug}`);
   }
 
-  if (!service) notFound();
+  const [record, allServiceRecords, allProjectRecords] = await Promise.all([
+    getPublishedServiceBySlug(slug),
+    getPublishedServices(),
+    getPublishedProjects(),
+  ]);
 
-  const relatedProjects = PORTFOLIO_PROJECTS.filter((p) =>
+  if (!record) notFound();
+  const service = mapServiceRecordToItem(record);
+  const allServices = allServiceRecords.map(mapServiceRecordToItem);
+  const allProjects = allProjectRecords.map(mapProjectRecordToPortfolio);
+
+  const relatedProjects = allProjects.filter((p) =>
     service.relatedProjectSlugs.includes(p.slug)
   );
-  const relatedServices = SERVICES.filter((s) => s.slug !== service.slug).slice(
-    0,
-    3
-  );
+  const relatedServices = allServices
+    .filter((s) => s.slug !== service.slug)
+    .slice(0, 3);
 
   const serviceJsonLd = {
     '@context': 'https://schema.org',
@@ -499,7 +511,7 @@ export default async function ServiceDetailPage({
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1274C0] hover:text-[#FF6C00]"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
-                  <span>All {SERVICES.length} Services</span>
+                  <span>All {allServices.length} Services</span>
                 </Link>
               </div>
               <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-3">

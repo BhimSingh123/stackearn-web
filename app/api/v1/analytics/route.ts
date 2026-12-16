@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server';
+import { LEAD_STATUSES } from '@/packages/shared-constants/src/index';
 import { requirePermission } from '@/lib/server/auth';
 import { apiError, apiOk } from '@/lib/server/api-helpers';
 import { readDb } from '@/lib/server/db';
@@ -40,19 +41,32 @@ export async function GET(req: NextRequest) {
   });
 
   const pageViewEvents = eventsInRange.filter((e) => e.eventType === 'page_view');
-  const whatsappClicks = eventsInRange.filter((e) => e.eventType === 'whatsapp_click').length;
+  const whatsappClicks = eventsInRange.filter(
+    (e) => e.eventType === 'whatsapp_click'
+  ).length;
 
   const newLeads = leadsInRange.filter((l) => l.status === 'New').length;
+  const contactedLeads = leadsInRange.filter((l) => l.status === 'Contacted').length;
   const qualifiedLeads = leadsInRange.filter((l) =>
     ['Qualified', 'Proposal Sent', 'Negotiation'].includes(l.status)
   ).length;
   const convertedLeads = leadsInRange.filter((l) => l.status === 'Won').length;
+  const lostLeads = leadsInRange.filter((l) => l.status === 'Lost').length;
+  const closedLeads = leadsInRange.filter((l) => l.status === 'Closed').length;
   const conversionRate =
     leadsInRange.length > 0
       ? Number(((convertedLeads / leadsInRange.length) * 100).toFixed(1))
       : 0;
 
-  // Daily series over the selected window (up to 14 buckets for clean chart rendering)
+  const leadStatusBreakdown = LEAD_STATUSES.reduce<Record<string, number>>(
+    (acc, status) => {
+      acc[status] = leadsInRange.filter((l) => l.status === status).length;
+      return acc;
+    },
+    {}
+  );
+
+  // Daily series over the selected window (up to 30 buckets)
   const dayCount = Math.min(30, Math.max(7, Math.ceil((toMs - fromMs) / 86400000)));
   const dailySeries: Array<{
     date: string;
@@ -113,29 +127,44 @@ export async function GET(req: NextRequest) {
     .sort((a, b) => b.count - a.count)
     .slice(0, 8);
 
+  const sortedRecentEnquiries = [...db.leads]
+    .sort((a, b) => b.submittedAt.localeCompare(a.submittedAt))
+    .slice(0, 8);
+
+  const publishedServices = db.services.filter((s) => s.status === 'published').length;
+
   return apiOk({
     range,
     kpis: {
       totalEnquiries: leadsInRange.length,
       allTimeEnquiries: db.leads.length,
       newEnquiries: newLeads,
+      contactedLeads,
       qualifiedLeads,
       convertedLeads,
+      lostLeads,
+      closedLeads,
       conversionRate,
       totalProjects: db.projects.length,
       publishedProjects: db.projects.filter((p) => p.status === 'published').length,
+      totalServices: publishedServices,
+      totalServicesAll: db.services.length,
+      publishedServices,
       totalBlogPosts: db.blogs.length,
       publishedBlogs: db.blogs.filter((b) => b.status === 'published').length,
+      totalPages: db.pages.length,
       publishedPages: db.pages.filter((p) => p.status === 'published').length,
-      totalServices: db.services.filter((s) => s.status === 'published').length,
+      totalUsers: db.users.length,
+      totalMedia: db.media.length,
       pageViews: pageViewEvents.length,
       whatsappClicks,
       externalGaConfigured: Boolean(db.seoSettings.googleAnalyticsId),
     },
+    leadStatusBreakdown,
     dailySeries,
     enquiriesByService,
     popularPages,
     trafficSources,
-    recentEnquiries: db.leads.slice(0, 6),
+    recentEnquiries: sortedRecentEnquiries,
   });
 }
