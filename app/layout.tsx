@@ -1,30 +1,8 @@
 import type { Metadata } from 'next';
-import { Mulish, Instrument_Sans, Spline_Sans_Mono } from 'next/font/google';
 import AiAssistantWidget from '@/components/AiAssistantWidget';
 import SiteTelemetryTracker from '@/components/SiteTelemetryTracker';
 import { getPublicNavigationAndFooter } from '@/lib/server/cms-public';
 import './globals.css';
-
-const mulish = Mulish({
-  subsets: ['latin'],
-  weight: ['600', '700', '800'],
-  variable: '--font-display',
-  display: 'swap',
-});
-
-const instrumentSans = Instrument_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-sans',
-  display: 'swap',
-});
-
-const splineSansMono = Spline_Sans_Mono({
-  subsets: ['latin'],
-  weight: ['500', '600'],
-  variable: '--font-mono',
-  display: 'swap',
-});
 
 const SITE_URL = process.env.APP_URL || 'https://stackearn.com';
 
@@ -150,10 +128,7 @@ export default function RootLayout({
   };
 
   return (
-    <html
-      lang="en"
-      className={`${mulish.variable} ${instrumentSans.variable} ${splineSansMono.variable} scroll-smooth`}
-    >
+    <html lang="en" className="scroll-smooth">
       <body
         suppressHydrationWarning
         className="bg-[#F7FAFF] text-[#002060] font-sans antialiased selection:bg-[#1274C0]/15 selection:text-[#002060]"

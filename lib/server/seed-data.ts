@@ -120,10 +120,10 @@ export function createSeedProjects(): ProjectRecord[] {
       p.linkType === 'google-play' || p.slug === 'property-visitor-management'
         ? 'Android'
         : 'Web',
-    tagline: p.solutionDelivered,
+    tagline: p.solutionDelivered || p.shortSummary,
     shortSummary: p.shortSummary,
     overview: p.overview,
-    clientDetails: p.client || p.association || `${p.title} Production Platform`,
+    clientDetails: p.client || `${p.title} Production Platform`,
     featuredImageUrl: p.heroImage?.src || '/assets/aistudio/image_93978ed1.png',
     galleryImages: (p.galleryItems || [])
       .filter((g) => Boolean(g.image?.src))
@@ -153,23 +153,21 @@ export function createSeedBlogs(): BlogRecord[] {
     slug: b.slug,
     title: b.title,
     category: b.category,
-    tags: [b.category, 'StackEarn IT Solutions'],
+    tags: [b.category, 'StackEarn'],
     author: b.author,
     excerpt: b.excerpt,
     contentHtmlOrMarkdown: b.sections
-      .map(
-        (sec) =>
-          `## ${sec.heading}\n\n${sec.paragraphs.join('\n\n')}${
-            sec.subsections?.length
-              ? `\n\n${sec.subsections
-                  .map(
-                    (sub) =>
-                      `### ${sub.subheading}\n\n${sub.paragraphs.join('\n\n')}`
-                  )
-                  .join('\n\n')}`
-              : ''
-          }`
-      )
+      .map((sec) => {
+        const subsectionsMd = sec.subsections?.length
+          ? `\n\n${sec.subsections
+              .map(
+                (sub) =>
+                  `### ${sub.subheading}\n\n${sub.paragraphs.join('\n\n')}`
+              )
+              .join('\n\n')}`
+          : '';
+        return `## ${sec.heading}\n\n${sec.paragraphs.join('\n\n')}${subsectionsMd}`;
+      })
       .join('\n\n'),
     featuredImageUrl:
       b.featuredImage?.src || '/assets/aistudio/image_9bbb4f97.png',
@@ -740,34 +738,13 @@ export function createSeedSiteSettings(): SiteSettingsConfig {
       },
     ],
     emailSettings: {
-      provider: process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SES_FROM_EMAIL
-        ? 'ses'
-        : process.env.RESEND_API_KEY
-          ? 'resend'
-          : process.env.SMTP_HOST
-            ? 'smtp'
-            : 'disabled',
+      provider: process.env.SMTP_HOST ? 'smtp' : 'disabled',
       smtpHost: process.env.SMTP_HOST || '',
       smtpPort: Number(process.env.SMTP_PORT || 587),
-      smtpUser: process.env.SMTP_USER || '',
-      smtpSecure: Number(process.env.SMTP_PORT || 587) === 465,
-      awsRegion: process.env.AWS_REGION || 'ap-south-1',
-      fromEmail:
-        process.env.AWS_SES_FROM_EMAIL ||
-        process.env.SMTP_FROM_EMAIL ||
-        COMPANY_INFO.email,
+      fromEmail: process.env.SMTP_FROM_EMAIL || COMPANY_INFO.email,
       fromName: COMPANY_INFO.name,
-      notifyRecipients: [
-        process.env.SUPER_ADMIN_EMAIL?.trim() || COMPANY_INFO.email,
-      ],
-      notifySuperAdmins: true,
-      customerAckEnabled: true,
-      customerAckSubject: 'Thank you for contacting StackEarn IT Solutions',
-      configured: Boolean(
-        (process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY) ||
-          process.env.RESEND_API_KEY ||
-          (process.env.SMTP_HOST && process.env.SMTP_USER)
-      ),
+      notifyRecipients: [COMPANY_INFO.email],
+      configured: Boolean(process.env.SMTP_HOST && process.env.SMTP_USER),
     },
     securitySettings: {
       captchaMode: process.env.TURNSTILE_SECRET_KEY ? 'turnstile' : 'svg-captcha',

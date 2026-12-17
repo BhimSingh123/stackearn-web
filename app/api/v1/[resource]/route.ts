@@ -181,16 +181,7 @@ export async function GET(
       if (sp.get('backup') === 'json') {
         const superCheck = await requirePermission(req, 'settings:manage');
         if (!superCheck.ok) return apiError(superCheck.error, superCheck.status);
-        const { encryptedSecrets: _es, sessions: _sess, ...restDb } = db;
-        void _es;
-        void _sess;
-        const safeExport = {
-          ...restDb,
-          users: db.users.map(({ passwordHash: _p, ...u }) => {
-            void _p;
-            return u;
-          }),
-        };
+        const safeExport = { ...db, encryptedSecrets: {}, users: db.users.map(({ passwordHash: _p, ...u }) => { void _p; return u; }) };
         return new NextResponse(JSON.stringify(safeExport, null, 2), {
           status: 200,
           headers: {

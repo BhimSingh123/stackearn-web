@@ -1201,7 +1201,7 @@ export interface PortfolioGalleryItem {
 export interface PortfolioProject {
   slug: string;
   title: string;
-  category: Exclude<PortfolioCategory, 'All Projects'>;
+  category: Exclude<PortfolioCategory, 'All Projects'> | (string & {});
   client?: string;
   association?: string;
   industry: string;

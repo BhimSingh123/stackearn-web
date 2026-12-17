@@ -10,18 +10,14 @@ import {
   BlogArticleVisual,
   BlogSectionIllustration,
 } from '@/components/ProjectVisual';
+import { COMPANY_INFO } from '@/lib/stackearn-data';
 import {
   getPublishedBlogBySlug,
   getPublishedBlogs,
   getPublishedProjects,
   getPublishedServices,
 } from '@/lib/server/cms-public';
-import {
-  mapBlogRecordToArticle,
-  mapProjectRecordToPortfolio,
-  mapServiceRecordToItem,
-} from '@/lib/server/public-mappers';
-import { COMPANY_INFO } from '@/lib/stackearn-data';
+import { mapBlogRecordToArticle } from '@/lib/server/public-mappers';
 
 export const dynamic = 'force-dynamic';
 
@@ -48,14 +44,14 @@ export async function generateMetadata({
       publishedTime: article.publishedAt,
       modifiedTime: article.updatedAt,
       authors: [article.author],
-      ...(record.ogImageUrl || article.featuredImage
+      ...(record.ogImageUrl || article.featuredImage?.src
         ? {
             images: [
               {
                 url: record.ogImageUrl || article.featuredImage!.src,
-                width: article.featuredImage?.width ?? 1376,
-                height: article.featuredImage?.height ?? 768,
-                alt: article.featuredImage?.alt ?? article.title,
+                width: article.featuredImage?.width || 1376,
+                height: article.featuredImage?.height || 768,
+                alt: article.title,
               },
             ],
           }
@@ -77,23 +73,20 @@ export default async function BlogDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const [record, allBlogRecords, serviceRecords, projectRecords] =
-    await Promise.all([
-      getPublishedBlogBySlug(slug),
-      getPublishedBlogs(),
-      getPublishedServices(),
-      getPublishedProjects(),
-    ]);
-
+  const [record, allBlogs, allServices, allProjects] = await Promise.all([
+    getPublishedBlogBySlug(slug),
+    getPublishedBlogs(),
+    getPublishedServices(),
+    getPublishedProjects(),
+  ]);
   if (!record) notFound();
-  const article = mapBlogRecordToArticle(record);
 
-  const related = allBlogRecords
+  const article = mapBlogRecordToArticle(record);
+  const related = allBlogs
     .filter((a) => a.slug !== article.slug)
     .slice(0, 3)
     .map(mapBlogRecordToArticle);
-  const allServices = serviceRecords.map(mapServiceRecordToItem);
-  const allProjects = projectRecords.map(mapProjectRecordToPortfolio);
+
   const relatedService = allServices.find(
     (s) => s.slug === article.relatedServiceSlug
   );
@@ -159,7 +152,6 @@ export default async function BlogDetailPage({
       <Navbar />
 
       <main className="flex-1">
-        {/* Article Hero */}
         <section className="atmospheric-bg border-b border-[#DCE7F5] py-16">
           <div className="mx-auto max-w-5xl px-6">
             <Link
@@ -203,17 +195,14 @@ export default async function BlogDetailPage({
               <ShareArticleButtons title={article.title} slug={article.slug} />
             </div>
 
-            {/* Article Hero Visual */}
             <div className="mt-8 overflow-hidden rounded-xl border border-[#DCE7F5] bg-white shadow-[0_18px_40px_rgba(0,32,96,0.09)]">
               <BlogArticleVisual article={article} priority />
             </div>
           </div>
         </section>
 
-        {/* Article Content + Table of Contents */}
         <section className="border-b border-[#DCE7F5] bg-white py-16">
           <div className="mx-auto grid max-w-5xl grid-cols-1 gap-10 px-6 lg:grid-cols-12">
-            {/* Table of Contents & Internal Links */}
             <aside className="space-y-6 lg:col-span-4">
               <div className="glass-card sticky top-28 space-y-6 rounded-xl p-5">
                 <div>
@@ -223,7 +212,7 @@ export default async function BlogDetailPage({
                   <nav aria-label="Article Table of Contents" className="mt-4">
                     <ul className="space-y-2.5 text-sm">
                       {article.toc.map((item, idx) => (
-                        <li key={item}>
+                        <li key={`${item}-${idx}`}>
                           <a
                             href={`#${toAnchorId(item)}`}
                             className="flex items-start gap-2 text-[#4C6285] transition-colors hover:text-[#1274C0]"
@@ -267,10 +256,9 @@ export default async function BlogDetailPage({
               </div>
             </aside>
 
-            {/* Long-Form Readable Article Body with H2 and H3 hierarchy */}
             <article className="space-y-10 lg:col-span-8">
               {article.sections.map((section, idx) => (
-                <Fragment key={section.heading}>
+                <Fragment key={`${section.heading}-${idx}`}>
                   <section
                     id={toAnchorId(section.heading)}
                     className="scroll-mt-28 space-y-5"
@@ -279,9 +267,9 @@ export default async function BlogDetailPage({
                       {section.heading}
                     </h2>
                     <div className="space-y-4">
-                      {section.paragraphs.map((p) => (
+                      {section.paragraphs.map((p, pi) => (
                         <p
-                          key={p}
+                          key={`${idx}-p-${pi}`}
                           className="max-w-[68ch] text-base leading-[1.75] text-[#385073]"
                         >
                           {p}
@@ -340,7 +328,6 @@ export default async function BlogDetailPage({
           </div>
         </section>
 
-        {/* Related Articles (with unique thumbnails) */}
         <section className="atmospheric-bg border-b border-[#DCE7F5] py-16">
           <div className="mx-auto max-w-5xl px-6">
             <h2 className="font-display text-2xl font-extrabold text-[#002060]">

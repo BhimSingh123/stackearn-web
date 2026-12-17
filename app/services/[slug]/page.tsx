@@ -18,6 +18,7 @@ import Footer from '@/components/Footer';
 import PortfolioCard from '@/components/PortfolioCard';
 import QuoteForm from '@/components/QuoteForm';
 import { ServiceHeroVisual } from '@/components/ProjectVisual';
+import { COMPANY_INFO, resolveServiceBySlug } from '@/lib/stackearn-data';
 import {
   getPublishedProjects,
   getPublishedServiceBySlug,
@@ -27,7 +28,6 @@ import {
   mapProjectRecordToPortfolio,
   mapServiceRecordToItem,
 } from '@/lib/server/public-mappers';
-import { COMPANY_INFO, resolveServiceBySlug } from '@/lib/stackearn-data';
 
 export const dynamic = 'force-dynamic';
 
@@ -37,23 +37,22 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const record = await getPublishedServiceBySlug(slug);
-  const service = record
-    ? mapServiceRecordToItem(record)
-    : resolveServiceBySlug(slug).service;
-  if (!service) return { title: 'Service Not Found' };
+  const legacy = resolveServiceBySlug(slug);
+  const targetSlug = legacy.canonicalRedirectSlug || slug;
+  const record = await getPublishedServiceBySlug(targetSlug);
+  if (!record) return { title: 'Service Not Found' };
 
   return {
-    title: service.seoTitle,
-    description: service.metaDescription,
-    keywords: service.keywords,
+    title: record.seoTitle || record.title,
+    description: record.metaDescription || record.summary,
+    keywords: record.keywords,
     alternates: {
-      canonical: `/services/${service.slug}`,
+      canonical: `/services/${record.slug}`,
     },
     openGraph: {
-      title: service.seoTitle,
-      description: service.metaDescription,
-      url: `/services/${service.slug}`,
+      title: record.seoTitle || record.title,
+      description: record.metaDescription || record.summary,
+      url: `/services/${record.slug}`,
       type: 'website',
     },
   };
@@ -70,23 +69,21 @@ export default async function ServiceDetailPage({
     permanentRedirect(`/services/${legacy.canonicalRedirectSlug}`);
   }
 
-  const [record, allServiceRecords, allProjectRecords] = await Promise.all([
+  const [record, allServices, allProjects] = await Promise.all([
     getPublishedServiceBySlug(slug),
     getPublishedServices(),
     getPublishedProjects(),
   ]);
-
   if (!record) notFound();
-  const service = mapServiceRecordToItem(record);
-  const allServices = allServiceRecords.map(mapServiceRecordToItem);
-  const allProjects = allProjectRecords.map(mapProjectRecordToPortfolio);
 
-  const relatedProjects = allProjects.filter((p) =>
-    service.relatedProjectSlugs.includes(p.slug)
-  );
+  const service = mapServiceRecordToItem(record);
+  const relatedProjects = allProjects
+    .filter((p) => service.relatedProjectSlugs.includes(p.slug))
+    .map(mapProjectRecordToPortfolio);
   const relatedServices = allServices
     .filter((s) => s.slug !== service.slug)
-    .slice(0, 3);
+    .slice(0, 3)
+    .map(mapServiceRecordToItem);
 
   const serviceJsonLd = {
     '@context': 'https://schema.org',
@@ -153,7 +150,6 @@ export default async function ServiceDetailPage({
       <Navbar />
 
       <main className="flex-1">
-        {/* A. Service Hero Section */}
         <section className="atmospheric-bg border-b border-[#DCE7F5] py-16 lg:py-22">
           <div className="mx-auto max-w-7xl px-6">
             <nav
@@ -238,7 +234,6 @@ export default async function ServiceDetailPage({
           </div>
         </section>
 
-        {/* B. Service Overview */}
         <section className="border-b border-[#DCE7F5] bg-white py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-6">
             <div className="max-w-2xl">
@@ -327,7 +322,6 @@ export default async function ServiceDetailPage({
           </div>
         </section>
 
-        {/* C. What We Deliver & E. Technology & Tools */}
         <section className="atmospheric-bg border-b border-[#DCE7F5] py-16 lg:py-20">
           <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-6 lg:grid-cols-12">
             <div className="lg:col-span-7">
@@ -409,7 +403,6 @@ export default async function ServiceDetailPage({
           </div>
         </section>
 
-        {/* D. 7-Step Development Process */}
         <section className="border-b border-[#DCE7F5] bg-white py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-6">
             <div className="max-w-2xl">
@@ -417,7 +410,7 @@ export default async function ServiceDetailPage({
                 Structured Workflow
               </p>
               <h2 className="mt-2 font-display text-2xl font-extrabold text-[#002060] sm:text-3xl">
-                Our 7-Step {service.shortTitle} Process
+                Our {service.processSteps.length}-Step {service.shortTitle} Process
               </h2>
             </div>
 
@@ -442,7 +435,6 @@ export default async function ServiceDetailPage({
           </div>
         </section>
 
-        {/* F. Relevant Project Showcase */}
         {relatedProjects.length > 0 && (
           <section
             id="relevant-projects"
@@ -476,7 +468,6 @@ export default async function ServiceDetailPage({
           </section>
         )}
 
-        {/* G. FAQs & Related Services */}
         <section className="border-b border-[#DCE7F5] bg-white py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-6">
             <div className="max-w-2xl">
@@ -537,7 +528,6 @@ export default async function ServiceDetailPage({
           </div>
         </section>
 
-        {/* H. Strong Conversion CTA & Quote Form */}
         <section
           id="quote-section"
           className="atmospheric-quote-bg border-b border-[#DCE7F5] py-20"

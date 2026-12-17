@@ -22,12 +22,12 @@ import {
   PortfolioProjectThumbnail,
 } from '@/components/ProjectVisual';
 import QuoteForm from '@/components/QuoteForm';
+import { COMPANY_INFO } from '@/lib/stackearn-data';
 import {
   getPublishedProjectBySlug,
   getPublishedProjects,
 } from '@/lib/server/cms-public';
 import { mapProjectRecordToPortfolio } from '@/lib/server/public-mappers';
-import { COMPANY_INFO } from '@/lib/stackearn-data';
 
 export const dynamic = 'force-dynamic';
 
@@ -72,14 +72,14 @@ export default async function PortfolioDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const [record, allProjectRecords] = await Promise.all([
+  const [record, allRecords] = await Promise.all([
     getPublishedProjectBySlug(slug),
     getPublishedProjects(),
   ]);
   if (!record) notFound();
 
   const project = mapProjectRecordToPortfolio(record);
-  const relatedProjects = allProjectRecords
+  const relatedProjects = allRecords
     .filter((p) => p.slug !== project.slug)
     .slice(0, 3)
     .map(mapProjectRecordToPortfolio);
@@ -155,7 +155,6 @@ export default async function PortfolioDetailPage({
       <Navbar />
 
       <main className="flex-1">
-        {/* 1 & 2 & 3 & 12: Hero Image, Project Name, Industry, Overview & External Link */}
         <section className="atmospheric-bg border-b border-[#DCE7F5] py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-6">
             <nav aria-label="Breadcrumb" className="mb-4">
@@ -243,7 +242,6 @@ export default async function PortfolioDetailPage({
           </div>
         </section>
 
-        {/* 4, 5, 6, 7: Requirements, Objectives, Challenges & Solution Approach */}
         <section className="border-b border-[#DCE7F5] bg-white py-16 lg:py-20">
           <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-6 lg:grid-cols-12">
             <div className="space-y-8 lg:col-span-7">
@@ -328,7 +326,6 @@ export default async function PortfolioDetailPage({
               </div>
             </div>
 
-            {/* 8 & 10: Key Features + Verified Technologies */}
             <div className="space-y-6 lg:col-span-5">
               <div className="glass-card rounded-xl p-6 sm:p-8">
                 <h2 className="font-display text-xl font-bold text-[#002060]">
@@ -393,40 +390,40 @@ export default async function PortfolioDetailPage({
           </div>
         </section>
 
-        {/* 9 & 11: Product Previews & Project Gallery */}
-        <section className="atmospheric-bg border-b border-[#DCE7F5] py-16">
-          <div className="mx-auto max-w-7xl px-6">
-            <div className="max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#FF6C00]">
-                Visual Showcase &amp; Project Gallery
-              </p>
-              <h2 className="mt-2 font-display text-2xl font-extrabold text-[#002060]">
-                Interface &amp; Architecture Views for {project.title}
-              </h2>
-            </div>
+        {project.galleryItems.length > 0 && (
+          <section className="atmospheric-bg border-b border-[#DCE7F5] py-16">
+            <div className="mx-auto max-w-7xl px-6">
+              <div className="max-w-2xl">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#FF6C00]">
+                  Visual Showcase &amp; Project Gallery
+                </p>
+                <h2 className="mt-2 font-display text-2xl font-extrabold text-[#002060]">
+                  Interface &amp; Architecture Views for {project.title}
+                </h2>
+              </div>
 
-            <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {project.galleryItems.map((item) => (
-                <div
-                  key={item.title}
-                  className="glass-card flex flex-col gap-3 rounded-xl p-4"
-                >
-                  <PortfolioGalleryPanel project={project} item={item} />
-                  <div>
-                    <h3 className="font-display text-sm font-bold text-[#002060]">
-                      {item.title}
-                    </h3>
-                    <p className="mt-1 text-xs leading-relaxed text-[#4C6285]">
-                      {item.caption}
-                    </p>
+              <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {project.galleryItems.map((item) => (
+                  <div
+                    key={item.title}
+                    className="glass-card flex flex-col gap-3 rounded-xl p-4"
+                  >
+                    <PortfolioGalleryPanel project={project} item={item} />
+                    <div>
+                      <h3 className="font-display text-sm font-bold text-[#002060]">
+                        {item.title}
+                      </h3>
+                      <p className="mt-1 text-xs leading-relaxed text-[#4C6285]">
+                        {item.caption}
+                      </p>
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
 
-        {/* 13: Related Projects */}
         <section className="border-b border-[#DCE7F5] bg-white py-16">
           <div className="mx-auto max-w-7xl px-6">
             <h2 className="font-display text-2xl font-extrabold text-[#002060]">
@@ -440,7 +437,6 @@ export default async function PortfolioDetailPage({
           </div>
         </section>
 
-        {/* 14: Start Your Project CTA */}
         <section
           id="quote-section"
           className="atmospheric-quote-bg border-b border-[#DCE7F5] py-20"

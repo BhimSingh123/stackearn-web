@@ -20,6 +20,25 @@ const nextConfig: NextConfig = {
     ],
   },
   output: 'standalone',
+  productionBrowserSourceMaps: false,
+  outputFileTracingExcludes: {
+    '*': [
+      'apps/**',
+      'design/**',
+      'infrastructure/**',
+      '.data/**',
+      'public/uploads/**',
+      'node_modules/firebase-tools/**',
+    ],
+  },
+  experimental: {
+    webpackMemoryOptimizations: true,
+    webpackBuildWorker: true,
+    cpus: 1,
+    staticGenerationMaxConcurrency: 1,
+    staticGenerationMinPagesPerWorker: 999,
+  },
+  serverExternalPackages: ['mongoose', 'bcryptjs'],
   transpilePackages: ['motion'],
   webpack: (config, {dev}) => {
     // HMR is disabled in AI Studio via DISABLE_HMR env var.
