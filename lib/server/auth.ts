@@ -7,8 +7,14 @@ import {
   type PermissionKey,
   SYSTEM_ROLE_SLUGS,
 } from '@/packages/shared-constants/src/index';
-import { mutateDb, readDb } from './db';
 import { getOrCreateLocalSecret } from './local-secret-store';
+import { sanitizeDbErrorMessage } from './mongo-connection';
+import {
+  repoAuthenticateTokenSubject,
+  repoEnsureEnvSuperAdmin,
+  repoHasSuperAdmin,
+  repoInsertAuditLog,
+} from './mongo-repo';
 import { getClientIp } from './security';
 
 export const ADMIN_COOKIE_NAME = 'se_admin_session';
@@ -97,16 +103,13 @@ export async function verifyAccessToken(token: string): Promise<{
 }
 
 export async function getBootstrapStatus() {
-  const db = await readDb();
   const envPass =
     process.env.SUPER_ADMIN_PASSWORD?.trim() ||
     process.env.ADMIN_BOOTSTRAP_PASSCODE?.trim() ||
     '';
   const envEmail =
     process.env.SUPER_ADMIN_EMAIL?.trim().toLowerCase() || 'bhim@stackearn.com';
-  const hasAnyAdmin = db.users.some(
-    (u) => u.roleSlug === SYSTEM_ROLE_SLUGS.SUPER_ADMIN
-  );
+  const hasAnyAdmin = await repoHasSuperAdmin();
 
   return {
     needsBootstrap: !hasAnyAdmin && !envPass,
@@ -124,15 +127,11 @@ export async function ensureEnvSuperAdminIfConfigured(): Promise<void> {
 
   const envEmail =
     process.env.SUPER_ADMIN_EMAIL?.trim().toLowerCase() || 'bhim@stackearn.com';
-  const db = await readDb();
-  const existing = db.users.find((u) => u.email.toLowerCase() === envEmail);
-  if (existing) return;
 
-  const passwordHash = await hashPassword(envPass);
-  const now = new Date().toISOString();
-  await mutateDb((draft) => {
-    if (draft.users.some((u) => u.email.toLowerCase() === envEmail)) return;
-    draft.users.push({
+  await repoEnsureEnvSuperAdmin(envEmail, async () => {
+    const passwordHash = await hashPassword(envPass);
+    const now = new Date().toISOString();
+    return {
       id: crypto.randomUUID(),
       name: 'Bhim Singh Saini',
       email: envEmail,
@@ -144,7 +143,7 @@ export async function ensureEnvSuperAdminIfConfigured(): Promise<void> {
       loginHistory: [],
       createdAt: now,
       updatedAt: now,
-    });
+    };
   });
 }
 
@@ -196,26 +195,13 @@ export async function authenticateRequest(
   const verified = await verifyAccessToken(token);
   if (!verified) return null;
 
-  const db = await readDb();
-  const user = db.users.find((u) => u.id === verified.sub);
-  if (!user || user.status !== 'active' || user.emailVerified === false) {
-    return null;
-  }
-
-  const session = db.sessions.find(
-    (s) => s.id === verified.sid && s.userId === user.id && s.active
-  );
-  if (!session || new Date(session.expiresAt).getTime() <= Date.now()) {
-    return null;
-  }
-
-  const role = db.roles.find((r) => r.slug === user.roleSlug);
-  const permissions: PermissionKey[] = role ? role.permissions : [];
+  const subject = await repoAuthenticateTokenSubject(verified.sub, verified.sid);
+  if (!subject) return null;
 
   return {
-    user: sanitizeAdminUser(user),
-    permissions,
-    sessionId: session.id,
+    user: sanitizeAdminUser(subject.user),
+    permissions: subject.permissions,
+    sessionId: subject.session.id,
   };
 }
 
@@ -268,10 +254,9 @@ export async function recordAuditLog(
     ip: getClientIp(req),
     createdAt: new Date().toISOString(),
   };
-  await mutateDb((draft) => {
-    draft.auditLogs.unshift(log);
-    if (draft.auditLogs.length > 500) {
-      draft.auditLogs = draft.auditLogs.slice(0, 500);
-    }
-  });
+  try {
+    await repoInsertAuditLog(log);
+  } catch (err) {
+    console.error('[AuditLog] Failed to record audit entry:', sanitizeDbErrorMessage(err));
+  }
 }

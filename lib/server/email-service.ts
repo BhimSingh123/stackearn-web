@@ -4,8 +4,11 @@ import type {
   EmailNotificationLogRecord,
   LeadRecord,
 } from '@/packages/shared-types/src/index';
-import { SYSTEM_ROLE_SLUGS } from '@/packages/shared-constants/src/index';
-import { mutateDb, readDb } from './db';
+import {
+  repoAppendEmailLog,
+  repoFindSentEmailByIdempotencyKey,
+  repoGetEmailDispatchContext,
+} from './mongo-repo';
 import { decryptSecret } from './security';
 
 function escapeHtml(value: string | undefined | null): string {
@@ -205,22 +208,17 @@ async function sendViaSmtp(params: {
 
 async function appendEmailLog(log: EmailNotificationLogRecord): Promise<void> {
   try {
-    await mutateDb((draft) => {
-      draft.emailLogs.unshift(log);
-      if (draft.emailLogs.length > 300) {
-        draft.emailLogs = draft.emailLogs.slice(0, 300);
-      }
-    });
+    await repoAppendEmailLog(log);
   } catch {
     // Log persistence failures must never crash user actions
   }
 }
 
 export async function isEmailTransportReady(): Promise<boolean> {
-  const db = await readDb();
-  const cfg = db.siteSettings.emailSettings;
+  const ctx = await repoGetEmailDispatchContext();
+  const cfg = ctx.siteSettings.emailSettings;
   if (cfg.provider === 'disabled') return false;
-  const secretPass = decryptSecret(db.encryptedSecrets.smtpPass || '');
+  const secretPass = decryptSecret(ctx.encryptedSmtpPass || '');
 
   if (cfg.provider === 'ses') {
     const ak = process.env.AWS_ACCESS_KEY_ID?.trim() || cfg.smtpUser?.trim();
@@ -269,11 +267,9 @@ export async function sendSingleEmail(input: {
     };
   }
 
-  const db = await readDb();
   if (input.idempotencyKey) {
-    const alreadySent = db.emailLogs.find(
-      (l) =>
-        l.idempotencyKey === input.idempotencyKey && l.status === 'sent'
+    const alreadySent = await repoFindSentEmailByIdempotencyKey(
+      input.idempotencyKey
     );
     if (alreadySent) {
       return {
@@ -285,7 +281,8 @@ export async function sendSingleEmail(input: {
     }
   }
 
-  const cfg = db.siteSettings.emailSettings;
+  const ctx = await repoGetEmailDispatchContext();
+  const cfg = ctx.siteSettings.emailSettings;
   const provider = cfg.provider || 'disabled';
   const fromEmail =
     cfg.fromEmail?.trim() ||
@@ -294,7 +291,7 @@ export async function sendSingleEmail(input: {
     'sales@stackearn.com';
   const fromName = cfg.fromName?.trim() || 'StackEarn IT Solutions';
   const fromHeader = `${fromName} <${fromEmail}>`;
-  const secretPass = decryptSecret(db.encryptedSecrets.smtpPass || '');
+  const secretPass = decryptSecret(ctx.encryptedSmtpPass || '');
 
   if (provider === 'disabled') {
     await appendEmailLog({
@@ -495,8 +492,8 @@ export async function sendSingleEmail(input: {
 }
 
 export async function resolveSuperAdminRecipients(): Promise<string[]> {
-  const db = await readDb();
-  const emailCfg = db.siteSettings.emailSettings;
+  const ctx = await repoGetEmailDispatchContext();
+  const emailCfg = ctx.siteSettings.emailSettings;
   const list = new Set<string>();
 
   for (const r of emailCfg.notifyRecipients || []) {
@@ -505,22 +502,16 @@ export async function resolveSuperAdminRecipients(): Promise<string[]> {
   }
 
   if (emailCfg.notifySuperAdmins !== false) {
-    for (const u of db.users) {
-      if (
-        u.roleSlug === SYSTEM_ROLE_SLUGS.SUPER_ADMIN &&
-        u.status === 'active' &&
-        u.emailVerified !== false
-      ) {
-        list.add(u.email.trim().toLowerCase());
-      }
+    for (const email of ctx.superAdminEmails) {
+      if (email) list.add(email);
     }
     if (process.env.SUPER_ADMIN_EMAIL?.trim()) {
       list.add(process.env.SUPER_ADMIN_EMAIL.trim().toLowerCase());
     }
   }
 
-  if (list.size === 0 && db.siteSettings.contactEmail) {
-    list.add(db.siteSettings.contactEmail.trim().toLowerCase());
+  if (list.size === 0 && ctx.siteSettings.contactEmail) {
+    list.add(ctx.siteSettings.contactEmail.trim().toLowerCase());
   }
 
   return Array.from(list);
@@ -530,7 +521,7 @@ export async function sendLeadNotifications(
   lead: LeadRecord,
   origin?: string
 ): Promise<void> {
-  const db = await readDb();
+  const ctx = await repoGetEmailDispatchContext();
   const baseUrl = getBaseUrl(origin);
   const adminLink = `${baseUrl}/admin/leads/${lead.id}`;
   const submittedFormatted = new Date(lead.submittedAt).toUTCString();
@@ -594,13 +585,13 @@ export async function sendLeadNotifications(
     });
   }
 
-  const emailCfg = db.siteSettings.emailSettings;
+  const emailCfg = ctx.siteSettings.emailSettings;
   if (emailCfg.customerAckEnabled !== false) {
     const ackSubject =
       emailCfg.customerAckSubject?.trim() ||
       `Thank you for contacting StackEarn IT Solutions (${lead.leadId})`;
-    const supportEmail = db.siteSettings.contactEmail || 'sales@stackearn.com';
-    const supportPhone = db.siteSettings.phoneDisplay || '+91 7850972904';
+    const supportEmail = ctx.siteSettings.contactEmail || 'sales@stackearn.com';
+    const supportPhone = ctx.siteSettings.phoneDisplay || '+91 7850972904';
 
     const ackText = [
       `Dear ${lead.fullName},`,
@@ -693,8 +684,8 @@ export async function sendTestEmail(params: {
   toEmail: string;
   requestedBy: string;
 }) {
-  const db = await readDb();
-  const provider = db.siteSettings.emailSettings.provider;
+  const ctx = await repoGetEmailDispatchContext();
+  const provider = ctx.siteSettings.emailSettings.provider;
   const subject = `StackEarn Test Notification (${provider.toUpperCase()})`;
   const text = `This is a live test email triggered from the StackEarn Admin Panel by ${params.requestedBy} at ${new Date().toISOString()}.`;
   const html = `<div style="font-family:Segoe UI,Arial,sans-serif;padding:20px;border:1px solid #DCE7F5;border-radius:10px;color:#002060;"><h3 style="margin-top:0;">StackEarn Email Configuration Verified</h3><p>Triggered by <strong>${escapeHtml(params.requestedBy)}</strong> using provider <strong>${escapeHtml(provider.toUpperCase())}</strong>.</p></div>`;

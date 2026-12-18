@@ -3,7 +3,15 @@ import { GoogleGenAI } from '@google/genai';
 import { NextRequest, NextResponse } from 'next/server';
 import { buildAssistantKnowledgeContext } from '@/lib/ai-knowledge';
 import { COMPANY_INFO } from '@/lib/stackearn-data';
-import { mutateDb, readDb } from '@/lib/server/db';
+import {
+  DatabaseConfigurationError,
+  DatabaseUnavailableError,
+  sanitizeDbErrorMessage,
+} from '@/lib/server/mongo-connection';
+import {
+  repoAppendAiLog,
+  repoGetAiAdminState,
+} from '@/lib/server/mongo-repo';
 import { checkRateLimit, decryptSecret, getClientIp } from '@/lib/server/security';
 
 const DEFAULT_MODEL = 'gemini-4-hydrogen';
@@ -129,8 +137,8 @@ async function logAiEvent(
   status: number,
   message: string
 ) {
-  await mutateDb((draft) => {
-    draft.aiLogs.unshift({
+  try {
+    await repoAppendAiLog({
       id: crypto.randomUUID(),
       type,
       model,
@@ -139,10 +147,9 @@ async function logAiEvent(
       message: message.slice(0, 220),
       createdAt: new Date().toISOString(),
     });
-    if (draft.aiLogs.length > 200) {
-      draft.aiLogs = draft.aiLogs.slice(0, 200);
-    }
-  });
+  } catch {
+    // Non-fatal if telemetry log append fails
+  }
 }
 
 export async function POST(req: NextRequest) {
@@ -150,8 +157,7 @@ export async function POST(req: NextRequest) {
   let promptPreview = '';
 
   try {
-    const db = await readDb();
-    const aiCfg = db.aiSettings;
+    const { aiSettings: aiCfg, encryptedGeminiKey } = await repoGetAiAdminState();
     activeModel = aiCfg.model || DEFAULT_MODEL;
 
     if (!aiCfg.enabled) {
@@ -181,7 +187,7 @@ export async function POST(req: NextRequest) {
     }
 
     const envKey = process.env.GEMINI_API_KEY?.trim();
-    const managedKey = decryptSecret(db.encryptedSecrets.geminiApiKey || '');
+    const managedKey = decryptSecret(encryptedGeminiKey || '');
     const apiKey = envKey && envKey !== 'MY_GEMINI_API_KEY' ? envKey : managedKey;
 
     if (!apiKey) {
@@ -283,6 +289,15 @@ export async function POST(req: NextRequest) {
     await logAiEvent('usage', activeModel, promptPreview, 200, 'Response generated');
     return NextResponse.json({ reply });
   } catch (err) {
+    if (
+      err instanceof DatabaseConfigurationError ||
+      err instanceof DatabaseUnavailableError
+    ) {
+      return NextResponse.json(
+        { error: sanitizeDbErrorMessage(err) },
+        { status: 503 }
+      );
+    }
     const parsed = parseGeminiError(err);
     const upper = parsed.message.toUpperCase();
     await logAiEvent(

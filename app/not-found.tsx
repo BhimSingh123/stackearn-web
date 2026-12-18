@@ -3,6 +3,8 @@ import { ArrowLeft, Compass } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 
+export const dynamic = 'force-dynamic';
+
 export default function NotFoundPage() {
   return (
     <div className="flex min-h-screen flex-col bg-[#F7FAFF] text-[#002060]">

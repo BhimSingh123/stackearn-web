@@ -63,9 +63,9 @@ export default function AdminSignupPage() {
           <Link href="/" className="inline-flex items-center justify-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/assets/aistudio/stackearn-logo.png"
+              src="/images/stackearn-logo-light.png"
               alt="StackEarn IT Solutions"
-              className="h-11 w-auto object-contain"
+              className="h-11 w-auto object-contain mix-blend-multiply"
             />
           </Link>
           <p className="mt-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#FF6C00]">

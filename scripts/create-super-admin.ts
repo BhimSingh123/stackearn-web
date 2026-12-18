@@ -1,7 +1,10 @@
-import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
-import { mutateDb, readDb, getDbMode } from '../lib/server/db';
-import { SYSTEM_ROLE_SLUGS } from '../packages/shared-constants/src/index';
+import {
+  disconnectMongo,
+  getConfiguredDbMode,
+  loadEnvFilesIfNeeded,
+} from '../lib/server/mongo-connection';
+import { repoUpsertSuperAdminCli } from '../lib/server/mongo-repo';
 
 function parseArg(flag: string): string {
   const prefix = `--${flag}=`;
@@ -10,6 +13,8 @@ function parseArg(flag: string): string {
 }
 
 async function main() {
+  loadEnvFilesIfNeeded();
+
   const email = (
     parseArg('email') ||
     process.env.SUPER_ADMIN_EMAIL ||
@@ -42,44 +47,24 @@ async function main() {
     process.exit(1);
   }
 
-  await readDb();
   const passwordHash = await bcrypt.hash(password, 12);
-  const now = new Date().toISOString();
-  let action: 'created' | 'updated' = 'created';
-
-  await mutateDb((draft) => {
-    const existing = draft.users.find((u) => u.email.toLowerCase() === email);
-    if (existing) {
-      action = 'updated';
-      existing.name = name || existing.name;
-      existing.passwordHash = passwordHash;
-      existing.roleSlug = SYSTEM_ROLE_SLUGS.SUPER_ADMIN;
-      existing.status = 'active';
-      existing.updatedAt = now;
-      return;
-    }
-
-    draft.users.push({
-      id: crypto.randomUUID(),
-      name: name || 'StackEarn Super Admin',
-      email,
-      passwordHash,
-      roleSlug: SYSTEM_ROLE_SLUGS.SUPER_ADMIN,
-      status: 'active',
-      avatarUrl: '/assets/aistudio/WhatsApp_Image_2026-12-12_at_01.31.26_d81661a5.jpeg',
-      loginHistory: [],
-      createdAt: now,
-      updatedAt: now,
-    });
+  const action = await repoUpsertSuperAdminCli({
+    email,
+    name,
+    passwordHash,
+    avatarUrl: '/assets/aistudio/founder-bhim.jpg',
   });
 
   console.log(
-    `Super Admin ${action} successfully for ${email} (storage: ${getDbMode()}).`
+    `Super Admin ${action} successfully for ${email} (storage: ${getConfiguredDbMode()}).`
   );
+  await disconnectMongo();
   process.exit(0);
 }
 
-main().catch((err) => {
+main().catch(async (err) => {
   console.error('Failed to provision Super Admin:', err instanceof Error ? err.message : err);
+  await disconnectMongo().catch(() => undefined);
   process.exit(1);
 });
+

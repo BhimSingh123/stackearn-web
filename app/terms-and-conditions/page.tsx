@@ -4,6 +4,8 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { COMPANY_INFO } from '@/lib/stackearn-data';
 
+export const dynamic = 'force-dynamic';
+
 export const metadata: Metadata = {
   title: 'Terms and Conditions | StackEarn IT Solutions',
   description:

@@ -1,39 +1,21 @@
 import { NextResponse } from 'next/server';
-import { getDbMode, isMongoConfigured, readDb } from '@/lib/server/db';
+import { sanitizeDbErrorMessage } from '@/lib/server/mongo-connection';
+import { repoGetHealthReport } from '@/lib/server/mongo-repo';
 
 export async function GET() {
   try {
-    const db = await readDb();
+    const report = await repoGetHealthReport();
     return NextResponse.json({
       success: true,
-      data: {
-        status: 'healthy',
-        service: 'stackearn-cms-api',
-        version: '1.0.0',
-        database: {
-          mode: getDbMode(),
-          mongoConfigured: isMongoConfigured(),
-          collectionsReady: 29,
-          counts: {
-            pages: db.pages.length,
-            services: db.services.length,
-            industries: db.industries.length,
-            projects: db.projects.length,
-            blogs: db.blogs.length,
-            leads: db.leads.length,
-            users: db.users.length,
-          },
-        },
-        timestamp: new Date().toISOString(),
-      },
+      data: report,
     });
   } catch (err) {
     return NextResponse.json(
       {
         success: false,
-        error: err instanceof Error ? err.message : 'Health check failed',
+        error: sanitizeDbErrorMessage(err),
       },
-      { status: 500 }
+      { status: 503 }
     );
   }
 }

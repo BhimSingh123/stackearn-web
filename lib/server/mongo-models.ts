@@ -281,7 +281,7 @@ const MediaSchema = new Schema(
     id: { type: String, required: true, unique: true, index: true },
     filename: { type: String, required: true },
     originalName: { type: String, required: true },
-    url: { type: String, required: true },
+    url: { type: String, required: true, index: true },
     mimeType: { type: String, required: true },
     sizeBytes: { type: Number, default: 0 },
     mediaType: { type: String, enum: ['image', 'video', 'document'], default: 'image', index: true },
@@ -328,7 +328,7 @@ const LeadSchema = new Schema(
 
 const LeadNoteSchema = new Schema(
   {
-    id: { type: String, required: true, unique: true },
+    id: { type: String, required: true, unique: true, index: true },
     leadId: { type: String, required: true, index: true },
     authorId: { type: String, required: true },
     authorName: { type: String, required: true },
@@ -339,7 +339,7 @@ const LeadNoteSchema = new Schema(
 
 const LeadActivitySchema = new Schema(
   {
-    id: { type: String, required: true, unique: true },
+    id: { type: String, required: true, unique: true, index: true },
     leadId: { type: String, required: true, index: true },
     actorId: { type: String, default: '' },
     actorName: { type: String, required: true },
@@ -351,7 +351,7 @@ const LeadActivitySchema = new Schema(
 
 const NotificationSchema = new Schema(
   {
-    id: { type: String, required: true, unique: true },
+    id: { type: String, required: true, unique: true, index: true },
     type: { type: String, enum: ['lead', 'system', 'security'], default: 'lead' },
     title: { type: String, required: true },
     message: { type: String, required: true },
@@ -417,7 +417,7 @@ const SeoSettingsSchema = new Schema(
 
 const RedirectSchema = new Schema(
   {
-    id: { type: String, required: true, unique: true },
+    id: { type: String, required: true, unique: true, index: true },
     fromPath: { type: String, required: true, unique: true, index: true },
     toPath: { type: String, required: true },
     statusCode: { type: Number, default: 301 },
@@ -428,7 +428,7 @@ const RedirectSchema = new Schema(
 
 const AuditLogSchema = new Schema(
   {
-    id: { type: String, required: true, unique: true },
+    id: { type: String, required: true, unique: true, index: true },
     actorId: { type: String, required: true },
     actorEmail: { type: String, required: true, index: true },
     actorName: { type: String, required: true },
@@ -443,7 +443,7 @@ const AuditLogSchema = new Schema(
 
 const AnalyticsEventSchema = new Schema(
   {
-    id: { type: String, required: true, unique: true },
+    id: { type: String, required: true, unique: true, index: true },
     eventType: { type: String, required: true, index: true },
     path: { type: String, required: true, index: true },
     source: { type: String, default: '' },
@@ -464,9 +464,21 @@ const AiSettingsSchema = new Schema(
   { timestamps: true, collection: 'ai_settings' }
 );
 
+const AiLogSchema = new Schema(
+  {
+    id: { type: String, required: true, unique: true, index: true },
+    type: { type: String, enum: ['usage', 'error'], required: true, index: true },
+    model: { type: String, required: true },
+    promptPreview: { type: String, default: '' },
+    status: { type: Number, required: true },
+    message: { type: String, required: true },
+  },
+  { timestamps: true, collection: 'ai_logs' }
+);
+
 const EmailLogSchema = new Schema(
   {
-    id: { type: String, required: true, unique: true },
+    id: { type: String, required: true, unique: true, index: true },
     kind: { type: String, required: true, index: true },
     provider: { type: String, required: true },
     recipient: { type: String, required: true, index: true },
@@ -479,6 +491,15 @@ const EmailLogSchema = new Schema(
     error: { type: String, default: '' },
   },
   { timestamps: true, collection: 'email_logs' }
+);
+
+const EncryptedSecretSchema = new Schema(
+  {
+    key: { type: String, required: true, unique: true, index: true },
+    cipherText: { type: String, default: '' },
+    algorithm: { type: String, default: 'aes-256-gcm' },
+  },
+  { timestamps: true, collection: 'encrypted_secrets' }
 );
 
 export function getMongoModels() {
@@ -512,6 +533,8 @@ export function getMongoModels() {
     AuditLog: getOrCreateModel('AuditLog', AuditLogSchema),
     AnalyticsEvent: getOrCreateModel('AnalyticsEvent', AnalyticsEventSchema),
     AiSettings: getOrCreateModel('AiSettings', AiSettingsSchema),
+    AiLog: getOrCreateModel('AiLog', AiLogSchema),
     EmailLog: getOrCreateModel('EmailLog', EmailLogSchema),
+    EncryptedSecret: getOrCreateModel('EncryptedSecret', EncryptedSecretSchema),
   };
 }

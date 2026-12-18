@@ -1,6 +1,16 @@
 import { revalidatePath } from 'next/cache';
 import { NextRequest, NextResponse } from 'next/server';
 import { hasNoSqlOperators } from '@/packages/shared-validation/src/index';
+import {
+  DatabaseConfigurationError,
+  DatabaseUnavailableError,
+  sanitizeDbErrorMessage,
+} from './mongo-connection';
+import {
+  ConflictError,
+  NotFoundError,
+  ValidationRuleError,
+} from './mongo-repo';
 
 export function apiOk<T>(
   data: T,
@@ -25,6 +35,29 @@ export function apiError(message: string, status = 400) {
     },
     { status }
   );
+}
+
+export function handleApiError(
+  err: unknown,
+  fallbackMessage = 'An unexpected server error occurred.'
+) {
+  if (err instanceof ValidationRuleError) {
+    return apiError(err.message, 400);
+  }
+  if (err instanceof NotFoundError) {
+    return apiError(err.message, 404);
+  }
+  if (err instanceof ConflictError) {
+    return apiError(err.message, 409);
+  }
+  if (
+    err instanceof DatabaseConfigurationError ||
+    err instanceof DatabaseUnavailableError
+  ) {
+    return apiError(sanitizeDbErrorMessage(err), 503);
+  }
+  console.error('[API] Unhandled error:', sanitizeDbErrorMessage(err));
+  return apiError(fallbackMessage, 500);
 }
 
 export async function parseSafeJson<T = Record<string, unknown>>(
@@ -71,3 +104,4 @@ export function revalidatePublicSite(paths: string[] = ['/']) {
     // Revalidation may throw outside Next request lifecycle (e.g. unit scripts)
   }
 }
+

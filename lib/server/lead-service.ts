@@ -3,15 +3,21 @@ import fs from 'fs/promises';
 import path from 'path';
 import type { NextRequest } from 'next/server';
 import type {
-  LeadActivityRecord,
   LeadAttachment,
-  LeadRecord,
-  NotificationRecord,
 } from '@/packages/shared-types/src/index';
 import { publicLeadSchema } from '@/packages/shared-validation/src/index';
 import { verifyAndConsumeCaptcha } from '@/lib/captcha';
-import { broadcastNotification, mutateDb, readDb } from './db';
+import { broadcastNotification } from './db';
 import { sendLeadNotifications } from './email-service';
+import {
+  DatabaseConfigurationError,
+  DatabaseUnavailableError,
+  sanitizeDbErrorMessage,
+} from './mongo-connection';
+import {
+  repoCreatePublicLead,
+  repoGetSecurityAndForms,
+} from './mongo-repo';
 import {
   checkRateLimit,
   decryptSecret,
@@ -31,8 +37,8 @@ export async function processPublicEnquiry(req: NextRequest): Promise<{
 }> {
   try {
     const ip = getClientIp(req);
-    const db = await readDb();
-    const rateLimit = db.siteSettings.securitySettings.rateLimitPer5Min || 20;
+    const { siteSettings, turnstileSecretKey } = await repoGetSecurityAndForms();
+    const rateLimit = siteSettings.securitySettings.rateLimitPer5Min || 20;
     const rate = checkRateLimit(`lead:${ip}`, rateLimit, 5 * 60 * 1000);
     if (!rate.allowed) {
       return {
@@ -99,7 +105,7 @@ export async function processPublicEnquiry(req: NextRequest): Promise<{
       };
     }
 
-    const formConfig = (db.siteSettings.forms || []).find(
+    const formConfig = (siteSettings.forms || []).find(
       (f) => f.key === parsed.data.leadSource
     );
     if (formConfig && !formConfig.enabled) {
@@ -114,7 +120,7 @@ export async function processPublicEnquiry(req: NextRequest): Promise<{
     }
 
     // CAPTCHA / Cloudflare Turnstile Verification
-    const sec = db.siteSettings.securitySettings;
+    const sec = siteSettings.securitySettings;
     const captchaMode = sec.captchaMode || 'svg-captcha';
     const requiresCaptcha =
       captchaMode !== 'disabled' && (formConfig ? formConfig.captchaProtected : true);
@@ -125,7 +131,7 @@ export async function processPublicEnquiry(req: NextRequest): Promise<{
     if (requiresCaptcha && captchaMode === 'turnstile') {
       const secretKey =
         process.env.TURNSTILE_SECRET_KEY?.trim() ||
-        decryptSecret(db.encryptedSecrets.turnstileSecretKey || '');
+        decryptSecret(turnstileSecretKey || '');
       if (secretKey && turnstileToken) {
         const res = await verifyCloudflareTurnstile(turnstileToken, secretKey, ip);
         if (!res.valid) {
@@ -225,19 +231,10 @@ export async function processPublicEnquiry(req: NextRequest): Promise<{
     const leadId = `SE-${year}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
     const now = new Date().toISOString();
     const cleanData = parsed.data;
+    const cleanPhoneDigits = cleanData.phone.replace(/[^0-9]/g, '');
 
-    let notificationToEmit: NotificationRecord | null = null;
-    let createdLead!: LeadRecord;
-
-    await mutateDb((draft) => {
-      const duplicate = draft.leads.find(
-        (existing) =>
-          existing.email.toLowerCase() === cleanData.email.toLowerCase() ||
-          existing.phone.replace(/[^0-9]/g, '') ===
-            cleanData.phone.replace(/[^0-9]/g, '')
-      );
-
-      createdLead = {
+    const { createdLead, notification } = await repoCreatePublicLead({
+      leadData: {
         id: crypto.randomUUID(),
         leadId,
         fullName: sanitizePlainText(cleanData.fullName, 120),
@@ -257,45 +254,15 @@ export async function processPublicEnquiry(req: NextRequest): Promise<{
         utmCampaign: sanitizePlainText(cleanData.utmCampaign, 120),
         gclid: sanitizePlainText(cleanData.gclid, 160),
         status: 'New',
-        duplicateOfLeadId: duplicate?.leadId,
         submittedAt: now,
         updatedAt: now,
-      };
-
-      draft.leads.unshift(createdLead);
-
-      const activity: LeadActivityRecord = {
-        id: crypto.randomUUID(),
-        leadId: createdLead.id,
-        actorName: 'Website Visitor',
-        action: 'Lead Created',
-        details: `Submitted via ${createdLead.leadSource} (${createdLead.landingPageUrl})${
-          duplicate ? ` · Possible duplicate of ${duplicate.leadId}` : ''
-        }`,
-        createdAt: now,
-      };
-      draft.leadActivities.unshift(activity);
-
-      if (!formConfig || formConfig.notifyAdmins) {
-        const notification: NotificationRecord = {
-          id: crypto.randomUUID(),
-          type: 'lead',
-          title: `New Enquiry: ${createdLead.fullName}`,
-          message: `${createdLead.serviceRequired} · ${createdLead.leadSource}`,
-          href: `/admin/leads/${createdLead.id}`,
-          read: false,
-          createdAt: now,
-        };
-        draft.notifications.unshift(notification);
-        if (draft.notifications.length > 100) {
-          draft.notifications = draft.notifications.slice(0, 100);
-        }
-        notificationToEmit = notification;
-      }
+      },
+      cleanPhoneDigits,
+      createNotification: !formConfig || formConfig.notifyAdmins,
     });
 
-    if (notificationToEmit) {
-      broadcastNotification(notificationToEmit);
+    if (notification) {
+      broadcastNotification(notification);
     }
 
     // Dispatch dual email notifications (Super Admin alert + Customer confirmation)
@@ -324,7 +291,20 @@ export async function processPublicEnquiry(req: NextRequest): Promise<{
           'Your project enquiry has been logged by our solutions team.',
       },
     };
-  } catch {
+  } catch (err) {
+    if (
+      err instanceof DatabaseConfigurationError ||
+      err instanceof DatabaseUnavailableError
+    ) {
+      return {
+        ok: false,
+        status: 503,
+        body: {
+          success: false,
+          error: sanitizeDbErrorMessage(err),
+        },
+      };
+    }
     return {
       ok: false,
       status: 400,

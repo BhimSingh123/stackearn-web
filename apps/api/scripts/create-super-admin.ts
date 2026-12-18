@@ -1,8 +1,12 @@
-import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
-import { mutateDb } from '../../../lib/server/db';
+import {
+  disconnectMongo,
+  loadEnvFilesIfNeeded,
+} from '../../../lib/server/mongo-connection';
+import { repoUpsertSuperAdminCli } from '../../../lib/server/mongo-repo';
 
 async function main() {
+  loadEnvFilesIfNeeded();
   const email = process.env.SUPER_ADMIN_EMAIL?.trim().toLowerCase();
   const password = process.env.SUPER_ADMIN_PASSWORD?.trim();
   const name = process.env.SUPER_ADMIN_NAME?.trim() || 'Super Admin';
@@ -15,38 +19,19 @@ async function main() {
   }
 
   const passwordHash = await bcrypt.hash(password, 12);
-  const now = new Date().toISOString();
-
-  await mutateDb((draft) => {
-    const existing = draft.users.find(
-      (u) => u.email.toLowerCase() === email
-    );
-    if (existing) {
-      existing.name = name;
-      existing.passwordHash = passwordHash;
-      existing.roleSlug = 'super_admin';
-      existing.status = 'active';
-      existing.updatedAt = now;
-      console.log(`Updated Super Admin account: ${email}`);
-      return;
-    }
-
-    draft.users.push({
-      id: crypto.randomUUID(),
-      name,
-      email,
-      passwordHash,
-      roleSlug: 'super_admin',
-      status: 'active',
-      loginHistory: [],
-      createdAt: now,
-      updatedAt: now,
-    });
-    console.log(`Created Super Admin account: ${email}`);
+  const action = await repoUpsertSuperAdminCli({
+    email,
+    name,
+    passwordHash,
+    avatarUrl: '/assets/aistudio/founder-bhim.jpg',
   });
+  console.log(`${action === 'created' ? 'Created' : 'Updated'} Super Admin account: ${email}`);
+  await disconnectMongo();
 }
 
-main().catch((err) => {
-  console.error('Failed to provision Super Admin:', err);
+main().catch(async (err) => {
+  console.error('Failed to provision Super Admin:', err instanceof Error ? err.message : err);
+  await disconnectMongo().catch(() => undefined);
   process.exit(1);
 });
+

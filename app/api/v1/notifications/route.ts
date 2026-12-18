@@ -1,35 +1,43 @@
 import { NextRequest } from 'next/server';
 import { authenticateRequest } from '@/lib/server/auth';
-import { apiError, apiOk, parseSafeJson } from '@/lib/server/api-helpers';
-import { mutateDb, readDb } from '@/lib/server/db';
+import {
+  apiError,
+  apiOk,
+  handleApiError,
+  parseSafeJson,
+} from '@/lib/server/api-helpers';
+import {
+  repoListNotifications,
+  repoMarkNotificationsRead,
+} from '@/lib/server/mongo-repo';
 
 export async function GET(req: NextRequest) {
-  const ctx = await authenticateRequest(req);
-  if (!ctx) return apiError('Authentication required.', 401);
+  try {
+    const ctx = await authenticateRequest(req);
+    if (!ctx) return apiError('Authentication required.', 401);
 
-  const db = await readDb();
-  const unreadCount = db.notifications.filter((n) => !n.read).length;
-  return apiOk({
-    items: db.notifications.slice(0, 40),
-    unreadCount,
-  });
+    const data = await repoListNotifications();
+    return apiOk(data);
+  } catch (err) {
+    return handleApiError(err, 'Unable to load notifications.');
+  }
 }
 
 export async function PATCH(req: NextRequest) {
-  const ctx = await authenticateRequest(req);
-  if (!ctx) return apiError('Authentication required.', 401);
+  try {
+    const ctx = await authenticateRequest(req);
+    if (!ctx) return apiError('Authentication required.', 401);
 
-  const body = await parseSafeJson<{ id?: string; markAll?: boolean }>(req);
-  if (!body.ok) return apiError(body.error, 400);
+    const body = await parseSafeJson<{ id?: string; markAll?: boolean }>(req);
+    if (!body.ok) return apiError(body.error, 400);
 
-  await mutateDb((draft) => {
-    if (body.data.markAll) {
-      for (const n of draft.notifications) n.read = true;
-    } else if (body.data.id) {
-      const target = draft.notifications.find((n) => n.id === body.data.id);
-      if (target) target.read = true;
-    }
-  });
+    await repoMarkNotificationsRead({
+      id: body.data.id,
+      markAll: body.data.markAll,
+    });
 
-  return apiOk({ updated: true });
+    return apiOk({ updated: true });
+  } catch (err) {
+    return handleApiError(err, 'Unable to update notifications.');
+  }
 }

@@ -322,7 +322,7 @@ export default function AdminShell({
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/assets/aistudio/stackearn-logo.png"
+            src="/images/stackearn-logo-light.png"
             alt="StackEarn IT Solutions"
             className="h-8 w-auto rounded bg-white px-1.5 py-0.5 object-contain"
           />

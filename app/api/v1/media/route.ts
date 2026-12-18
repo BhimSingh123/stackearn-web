@@ -4,8 +4,21 @@ import path from 'path';
 import { NextRequest } from 'next/server';
 import type { MediaAssetRecord } from '@/packages/shared-types/src/index';
 import { recordAuditLog, requirePermission } from '@/lib/server/auth';
-import { apiError, apiOk, paginateList } from '@/lib/server/api-helpers';
-import { mutateDb, readDb } from '@/lib/server/db';
+import {
+  apiError,
+  apiOk,
+  handleApiError,
+  paginateList,
+} from '@/lib/server/api-helpers';
+import {
+  DatabaseConfigurationError,
+  DatabaseUnavailableError,
+} from '@/lib/server/mongo-connection';
+import {
+  repoCreateMedia,
+  repoGetSecurityAndForms,
+  repoListMedia,
+} from '@/lib/server/mongo-repo';
 import {
   isAllowedUpload,
   resolveSafeUploadPath,
@@ -15,28 +28,20 @@ import {
 const UPLOADS_DIR = path.join(process.cwd(), 'public', 'uploads');
 
 export async function GET(req: NextRequest) {
-  const auth = await requirePermission(req, 'media:read');
-  if (!auth.ok) return apiError(auth.error, auth.status);
+  try {
+    const auth = await requirePermission(req, 'media:read');
+    if (!auth.ok) return apiError(auth.error, auth.status);
 
-  const sp = req.nextUrl.searchParams;
-  const mediaType = (sp.get('type') || 'all').toLowerCase();
-  const search = (sp.get('search') || '').trim().toLowerCase();
+    const sp = req.nextUrl.searchParams;
+    const mediaType = (sp.get('type') || 'all').toLowerCase();
+    const search = (sp.get('search') || '').trim().toLowerCase();
 
-  const db = await readDb();
-  let items = [...db.media];
-  if (mediaType !== 'all') {
-    items = items.filter((m) => m.mediaType === mediaType);
+    const items = await repoListMedia({ mediaType, search });
+    const paged = paginateList(items, sp.get('page'), sp.get('limit'), 36);
+    return apiOk(paged.items, paged.meta);
+  } catch (err) {
+    return handleApiError(err, 'Unable to load media assets.');
   }
-  if (search) {
-    items = items.filter(
-      (m) =>
-        m.filename.toLowerCase().includes(search) ||
-        (m.altText || '').toLowerCase().includes(search)
-    );
-  }
-
-  const paged = paginateList(items, sp.get('page'), sp.get('limit'), 36);
-  return apiOk(paged.items, paged.meta);
 }
 
 export async function POST(req: NextRequest) {
@@ -52,8 +57,8 @@ export async function POST(req: NextRequest) {
       return apiError('Please select a file to upload.', 400);
     }
 
-    const db = await readDb();
-    const maxMb = db.siteSettings.securitySettings.maxUploadMb || 10;
+    const { siteSettings } = await repoGetSecurityAndForms();
+    const maxMb = siteSettings.securitySettings.maxUploadMb || 10;
     const bytes = Buffer.from(await file.arrayBuffer());
     const check = isAllowedUpload(file.name, file.type, bytes.byteLength, maxMb);
 
@@ -84,9 +89,12 @@ export async function POST(req: NextRequest) {
       createdAt: new Date().toISOString(),
     };
 
-    await mutateDb((draft) => {
-      draft.media.unshift(record);
-    });
+    try {
+      await repoCreateMedia(record);
+    } catch (dbErr) {
+      await fs.unlink(targetPath).catch(() => {});
+      throw dbErr;
+    }
 
     await recordAuditLog(req, auth.ctx.user, {
       action: 'MEDIA_UPLOADED',
@@ -96,7 +104,13 @@ export async function POST(req: NextRequest) {
     });
 
     return apiOk(record, undefined, 201);
-  } catch {
+  } catch (err) {
+    if (
+      err instanceof DatabaseConfigurationError ||
+      err instanceof DatabaseUnavailableError
+    ) {
+      return handleApiError(err);
+    }
     return apiError('Unable to upload file. Verify file size and type.', 400);
   }
 }

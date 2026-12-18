@@ -3,11 +3,11 @@ import express, { type Request, type Response } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import { Server as SocketIOServer } from 'socket.io';
+import { sanitizeDbErrorMessage } from '../../../lib/server/mongo-connection';
 import {
-  getDbMode,
-  isMongoConfigured,
-  readDb,
-} from '../../../lib/server/db';
+  repoGetHealthReport,
+  repoGetPublicBundle,
+} from '../../../lib/server/mongo-repo';
 import { getOpenApiSpec } from '../../../lib/server/openapi-spec';
 
 const PORT = Number(process.env.API_PORT || process.env.PORT || 4000);
@@ -32,27 +32,18 @@ app.use(express.json({ limit: '2mb' }));
 
 app.get('/api/v1/health', async (_req: Request, res: Response) => {
   try {
-    const db = await readDb();
+    const report = await repoGetHealthReport();
     res.json({
       success: true,
       data: {
-        status: 'ok',
+        ...report,
         service: 'stackearn-standalone-api',
-        database: getDbMode(),
-        mongoConfigured: isMongoConfigured(),
-        counts: {
-          services: db.services.length,
-          projects: db.projects.length,
-          blogs: db.blogs.length,
-          leads: db.leads.length,
-        },
-        timestamp: new Date().toISOString(),
       },
     });
   } catch (err) {
-    res.status(500).json({
+    res.status(503).json({
       success: false,
-      error: err instanceof Error ? err.message : 'Health check failed.',
+      error: sanitizeDbErrorMessage(err),
     });
   }
 });
@@ -62,18 +53,18 @@ app.get('/api/v1/docs', (_req: Request, res: Response) => {
 });
 
 app.get('/api/v1/public-bundle', async (_req: Request, res: Response) => {
-  const db = await readDb();
-  res.json({
-    success: true,
-    data: {
-      navigation: db.navigation,
-      footer: db.footer,
-      featuredApp: db.featuredApp,
-      popup: db.popup,
-      siteSettings: db.siteSettings,
-      seoSettings: db.seoSettings,
-    },
-  });
+  try {
+    const bundle = await repoGetPublicBundle();
+    res.json({
+      success: true,
+      data: bundle,
+    });
+  } catch (err) {
+    res.status(503).json({
+      success: false,
+      error: sanitizeDbErrorMessage(err),
+    });
+  }
 });
 
 const server = http.createServer(app);
