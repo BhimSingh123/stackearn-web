@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   Edit3,
@@ -15,6 +15,7 @@ import {
 import AdminShell from '@/components/admin/AdminShell';
 import MediaPickerModal from '@/components/admin/MediaPickerModal';
 import { useAdminAuth } from '@/components/admin/AdminAuthContext';
+import { ADMIN_PROJECT_CATEGORIES } from '@/lib/portfolio-utils';
 import type { ProjectRecord } from '@/packages/shared-types/src/index';
 
 export default function AdminProjectsPage() {
@@ -23,13 +24,14 @@ export default function AdminProjectsPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [categoryFilter, setCategoryFilter] = useState('all');
   const [feedback, setFeedback] = useState('');
 
   const [editing, setEditing] = useState<ProjectRecord | null>(null);
   const [saving, setSaving] = useState(false);
-  const [mediaTarget, setMediaTarget] = useState<'featured' | 'gallery' | null>(
-    null
-  );
+  const [mediaTarget, setMediaTarget] = useState<
+    'featured' | 'icon' | 'gallery' | null
+  >(null);
   const [deleteTarget, setDeleteTarget] = useState<ProjectRecord | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -37,6 +39,7 @@ export default function AdminProjectsPage() {
     const params = new URLSearchParams();
     params.set('limit', '100');
     if (statusFilter !== 'all') params.set('status', statusFilter);
+    if (categoryFilter !== 'all') params.set('category', categoryFilter);
     if (search.trim()) params.set('search', search.trim());
     const res = await apiFetch<ProjectRecord[]>(
       `/api/v1/projects?${params.toString()}`
@@ -45,7 +48,7 @@ export default function AdminProjectsPage() {
       setProjects(res.data);
     }
     setLoading(false);
-  }, [apiFetch, statusFilter, search]);
+  }, [apiFetch, statusFilter, categoryFilter, search]);
 
   useEffect(() => {
     let active = true;
@@ -56,6 +59,14 @@ export default function AdminProjectsPage() {
       active = false;
     };
   }, [fetchProjects]);
+
+  const availableCategories = useMemo(() => {
+    const set = new Set<string>(ADMIN_PROJECT_CATEGORIES);
+    for (const p of projects) {
+      if (p.category) set.add(p.category);
+    }
+    return Array.from(set);
+  }, [projects]);
 
   const toggleFeatured = async (p: ProjectRecord) => {
     const res = await apiFetch<ProjectRecord>(`/api/v1/projects/${p.id}`, {
@@ -123,7 +134,7 @@ export default function AdminProjectsPage() {
   return (
     <AdminShell
       title="Portfolio & Projects"
-      subtitle="Manage case studies, gallery visuals, Play Store / website links, ordering, and featured toggles."
+      subtitle="Manage case studies, app icons, device frame types, Play Store/website links, galleries, and ordering."
       requiredPermission="projects:read"
       actions={
         hasPermission('projects:write') && (
@@ -147,7 +158,7 @@ export default function AdminProjectsPage() {
       )}
 
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#DCE7F5] bg-white p-4 shadow-xs">
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {(['all', 'published', 'draft', 'archived'] as const).map((st) => (
             <button
               key={st}
@@ -163,14 +174,31 @@ export default function AdminProjectsPage() {
             </button>
           ))}
         </div>
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#4C6285]" />
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search projects..."
-            className="h-9 w-64 rounded-xl border border-[#DCE7F5] bg-[#F7FAFF] pl-9 pr-3 text-xs text-[#002060]"
-          />
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          <select
+            value={categoryFilter}
+            onChange={(e) => setCategoryFilter(e.target.value)}
+            aria-label="Filter projects by category"
+            className="h-9 rounded-xl border border-[#DCE7F5] bg-[#F7FAFF] px-3 text-xs font-semibold text-[#002060]"
+          >
+            <option value="all">All Categories</option>
+            {availableCategories.map((cat) => (
+              <option key={cat} value={cat}>
+                {cat}
+              </option>
+            ))}
+          </select>
+
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#4C6285]" />
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search projects..."
+              className="h-9 w-56 rounded-xl border border-[#DCE7F5] bg-[#F7FAFF] pl-9 pr-3 text-xs text-[#002060]"
+            />
+          </div>
         </div>
       </div>
 
@@ -184,125 +212,174 @@ export default function AdminProjectsPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {projects.map((p) => (
-            <div
-              key={p.id}
-              className="flex flex-col justify-between overflow-hidden rounded-2xl border border-[#DCE7F5] bg-white shadow-xs"
-            >
-              <div>
-                <div className="relative h-40 overflow-hidden border-b border-[#DCE7F5] bg-[#EFF5FE]">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={p.featuredImageUrl}
-                    alt={p.title}
-                    className="h-full w-full object-cover"
-                  />
-                  <div className="absolute left-3 top-3 flex items-center gap-1.5">
-                    <span className="rounded-lg bg-[#002060]/85 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur-xs">
-                      #{p.order} · {p.category}
-                    </span>
-                  </div>
-                  <div className="absolute right-3 top-3 flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => toggleFeatured(p)}
-                      title="Toggle Featured"
-                      className={`rounded-lg p-1.5 backdrop-blur-xs ${
-                        p.featured
-                          ? 'bg-[#FF6C00] text-white'
-                          : 'bg-white/90 text-[#4C6285]'
+          {projects.map((p) => {
+            const isPortrait = p.featuredImageUrl.includes('/images/portfolio/');
+            return (
+              <div
+                key={p.id}
+                className="flex flex-col justify-between overflow-hidden rounded-2xl border border-[#DCE7F5] bg-white shadow-xs"
+              >
+                <div>
+                  <div className="relative h-44 overflow-hidden border-b border-[#DCE7F5] bg-[#EFF5FE]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={p.featuredImageUrl}
+                      alt={p.title}
+                      className={`h-full w-full ${
+                        isPortrait ? 'object-contain p-2' : 'object-cover'
                       }`}
-                    >
-                      <Star className="h-3.5 w-3.5 fill-current" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => toggleStatus(p)}
-                      className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
-                        p.status === 'published'
-                          ? 'bg-emerald-600 text-white'
-                          : 'bg-amber-500 text-white'
-                      }`}
-                    >
-                      {p.status}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="p-4">
-                  <h3 className="font-display text-base font-bold text-[#002060]">
-                    {p.title}
-                  </h3>
-                  <p className="mt-0.5 text-[11px] font-semibold text-[#1274C0]">
-                    {p.platform}
-                  </p>
-                  <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#4C6285]">
-                    {p.shortSummary}
-                  </p>
-                  <div className="mt-3 flex flex-wrap gap-1">
-                    {p.technologies.slice(0, 4).map((tech) => (
-                      <span
-                        key={tech}
-                        className="rounded-md bg-[#F7FAFF] px-2 py-0.5 text-[10px] font-semibold text-[#4C6285]"
-                      >
-                        {tech}
+                    />
+                    <div className="absolute left-3 top-3 flex max-w-[70%] items-center gap-1.5">
+                      <span className="truncate rounded-lg bg-[#002060]/85 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur-xs">
+                        #{p.order} · {p.category}
                       </span>
-                    ))}
+                    </div>
+                    <div className="absolute right-3 top-3 flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => toggleFeatured(p)}
+                        title="Toggle Featured"
+                        className={`rounded-lg p-1.5 backdrop-blur-xs ${
+                          p.featured
+                            ? 'bg-[#FF6C00] text-white'
+                            : 'bg-white/90 text-[#4C6285]'
+                        }`}
+                      >
+                        <Star className="h-3.5 w-3.5 fill-current" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => toggleStatus(p)}
+                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                          p.status === 'published'
+                            ? 'bg-emerald-600 text-white'
+                            : 'bg-amber-500 text-white'
+                        }`}
+                      >
+                        {p.status}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="p-4">
+                    <div className="flex items-center gap-2.5">
+                      {p.iconUrl && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={p.iconUrl}
+                          alt={`${p.title} icon`}
+                          className="h-9 w-9 shrink-0 rounded-lg border border-[#DCE7F5] bg-white object-contain p-0.5"
+                        />
+                      )}
+                      <div className="min-w-0">
+                        <h3 className="truncate font-display text-base font-bold text-[#002060]">
+                          {p.title}
+                        </h3>
+                        <p className="truncate text-[11px] font-semibold text-[#1274C0]">
+                          {p.platform}
+                          {p.frameType ? ` · ${p.frameType} frame` : ''}
+                        </p>
+                      </div>
+                    </div>
+                    <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#4C6285]">
+                      {p.shortSummary}
+                    </p>
+                    <div className="mt-3 flex flex-wrap gap-1">
+                      {p.technologies.slice(0, 4).map((tech) => (
+                        <span
+                          key={tech}
+                          className="rounded-md bg-[#F7FAFF] px-2 py-0.5 text-[10px] font-semibold text-[#4C6285]"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between border-t border-[#EFF5FE] px-4 py-3">
+                  {p.status === 'published' ? (
+                    <Link
+                      href={`/portfolio/${p.slug}`}
+                      target="_blank"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#1274C0] hover:underline"
+                    >
+                      <span>/portfolio/{p.slug}</span>
+                      <ExternalLink className="h-3 w-3" />
+                    </Link>
+                  ) : (
+                    <span className="text-[11px] font-semibold text-amber-600">
+                      Hidden Draft (/portfolio/{p.slug})
+                    </span>
+                  )}
+
+                  <div className="flex items-center gap-1.5">
+                    {hasPermission('projects:write') && (
+                      <button
+                        type="button"
+                        onClick={() => setEditing(structuredClone(p))}
+                        className="rounded-lg border border-[#DCE7F5] p-1.5 text-[#002060] hover:border-[#1274C0]"
+                        title="Edit Project"
+                      >
+                        <Edit3 className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                    {hasPermission('projects:delete') && (
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTarget(p)}
+                        className="rounded-lg border border-red-200 p-1.5 text-red-600 hover:bg-red-50"
+                        title="Delete Project"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>
-
-              <div className="flex items-center justify-between border-t border-[#EFF5FE] px-4 py-3">
-                <Link
-                  href={`/portfolio/${p.slug}`}
-                  target="_blank"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#1274C0] hover:underline"
-                >
-                  <span>/portfolio/{p.slug}</span>
-                  <ExternalLink className="h-3 w-3" />
-                </Link>
-                <div className="flex items-center gap-1.5">
-                  {hasPermission('projects:write') && (
-                    <button
-                      type="button"
-                      onClick={() => setEditing(structuredClone(p))}
-                      className="rounded-lg border border-[#DCE7F5] p-1.5 text-[#002060] hover:border-[#1274C0]"
-                      title="Edit Project"
-                    >
-                      <Edit3 className="h-3.5 w-3.5" />
-                    </button>
-                  )}
-                  {hasPermission('projects:delete') && (
-                    <button
-                      type="button"
-                      onClick={() => setDeleteTarget(p)}
-                      className="rounded-lg border border-red-200 p-1.5 text-red-600 hover:bg-red-50"
-                      title="Delete Project"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  )}
-                </div>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
       {/* Edit Project Modal */}
       {editing && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#002060]/50 p-4">
-          <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-[#DCE7F5] bg-white p-6 shadow-2xl">
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="font-display text-lg font-bold text-[#002060]">
-                Edit Project: {editing.title}
-              </h3>
-              <button type="button" onClick={() => setEditing(null)}>
-                <X className="h-5 w-5 text-[#4C6285]" />
-              </button>
+          <div className="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-[#DCE7F5] bg-white p-6 shadow-2xl">
+            <div className="mb-4 flex items-center justify-between border-b border-[#EFF5FE] pb-3">
+              <div>
+                <h3 className="font-display text-lg font-bold text-[#002060]">
+                  Edit Project: {editing.title}
+                </h3>
+                <p className="text-[11px] text-[#4C6285]">
+                  Changes sync automatically to /portfolio and /portfolio/{editing.slug}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                {editing.status === 'published' && (
+                  <Link
+                    href={`/portfolio/${editing.slug}`}
+                    target="_blank"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#DCE7F5] px-2.5 py-1.5 text-[11px] font-semibold text-[#1274C0] hover:border-[#1274C0]"
+                  >
+                    <span>Preview</span>
+                    <ExternalLink className="h-3 w-3" />
+                  </Link>
+                )}
+                <button type="button" onClick={() => setEditing(null)}>
+                  <X className="h-5 w-5 text-[#4C6285]" />
+                </button>
+              </div>
             </div>
-            <form onSubmit={handleSaveEdit} className="space-y-3 text-xs">
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+
+            <form onSubmit={handleSaveEdit} className="space-y-4 text-xs">
+              <datalist id="admin-edit-project-categories">
+                {ADMIN_PROJECT_CATEGORIES.map((cat) => (
+                  <option key={cat} value={cat} />
+                ))}
+              </datalist>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div>
                   <label className="mb-1 block font-semibold">Title *</label>
                   <input
@@ -326,14 +403,35 @@ export default function AdminProjectsPage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block font-semibold">Category</label>
+                  <label className="mb-1 block font-semibold">Category *</label>
                   <input
+                    required
+                    list="admin-edit-project-categories"
                     value={editing.category}
                     onChange={(e) =>
                       setEditing({ ...editing, category: e.target.value })
                     }
                     className="h-9 w-full rounded-xl border border-[#DCE7F5] px-3"
                   />
+                </div>
+                <div>
+                  <label className="mb-1 block font-semibold">
+                    Device Frame Type
+                  </label>
+                  <select
+                    value={editing.frameType || 'mobile'}
+                    onChange={(e) =>
+                      setEditing({
+                        ...editing,
+                        frameType: e.target.value as 'mobile' | 'browser' | 'dashboard',
+                      })
+                    }
+                    className="h-9 w-full rounded-xl border border-[#DCE7F5] px-3"
+                  >
+                    <option value="mobile">Mobile Device Mockup</option>
+                    <option value="browser">Website Browser Frame</option>
+                    <option value="dashboard">Full Dashboard / Software Frame</option>
+                  </select>
                 </div>
                 <div>
                   <label className="mb-1 block font-semibold">Platform</label>
@@ -378,6 +476,28 @@ export default function AdminProjectsPage() {
                     <option value="archived">Archived</option>
                   </select>
                 </div>
+                <div>
+                  <label className="mb-1 block font-semibold">Industry</label>
+                  <input
+                    value={editing.industry || ''}
+                    onChange={(e) =>
+                      setEditing({ ...editing, industry: e.target.value })
+                    }
+                    className="h-9 w-full rounded-xl border border-[#DCE7F5] px-3"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block font-semibold">
+                    Client Details
+                  </label>
+                  <input
+                    value={editing.clientDetails || ''}
+                    onChange={(e) =>
+                      setEditing({ ...editing, clientDetails: e.target.value })
+                    }
+                    className="h-9 w-full rounded-xl border border-[#DCE7F5] px-3"
+                  />
+                </div>
               </div>
 
               <div>
@@ -419,45 +539,72 @@ export default function AdminProjectsPage() {
                 />
               </div>
 
-              <div>
-                <label className="mb-1 block font-semibold">
-                  Featured Image URL
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    value={editing.featuredImageUrl}
-                    onChange={(e) =>
-                      setEditing({
-                        ...editing,
-                        featuredImageUrl: e.target.value,
-                      })
-                    }
-                    className="h-9 flex-1 rounded-xl border border-[#DCE7F5] px-3"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setMediaTarget('featured')}
-                    className="rounded-xl border border-[#DCE7F5] px-3 text-[#1274C0]"
-                  >
-                    <ImageIcon className="h-4 w-4" />
-                  </button>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block font-semibold">
+                    App Icon URL
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      value={editing.iconUrl || ''}
+                      onChange={(e) =>
+                        setEditing({ ...editing, iconUrl: e.target.value })
+                      }
+                      placeholder="/images/portfolio/.../icon.webp"
+                      className="h-9 flex-1 rounded-xl border border-[#DCE7F5] px-3"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setMediaTarget('icon')}
+                      className="rounded-xl border border-[#DCE7F5] px-3 text-[#1274C0]"
+                    >
+                      <ImageIcon className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-1 block font-semibold">
+                    Featured Image URL
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      value={editing.featuredImageUrl}
+                      onChange={(e) =>
+                        setEditing({
+                          ...editing,
+                          featuredImageUrl: e.target.value,
+                        })
+                      }
+                      className="h-9 flex-1 rounded-xl border border-[#DCE7F5] px-3"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setMediaTarget('featured')}
+                      className="rounded-xl border border-[#DCE7F5] px-3 text-[#1274C0]"
+                    >
+                      <ImageIcon className="h-4 w-4" />
+                    </button>
+                  </div>
                 </div>
               </div>
 
               <div>
                 <div className="mb-1 flex items-center justify-between">
-                  <label className="font-semibold">Gallery Images</label>
+                  <label className="font-semibold">
+                    Gallery Screenshots ({editing.galleryImages.length})
+                  </label>
                   <button
                     type="button"
                     onClick={() => setMediaTarget('gallery')}
                     className="font-semibold text-[#1274C0] hover:underline"
                   >
-                    + Add Gallery Image
+                    + Add Screenshot from Media
                   </button>
                 </div>
                 <div className="space-y-1.5">
                   {editing.galleryImages.map((img, idx) => (
-                    <div key={idx} className="flex items-center gap-2">
+                    <div key={idx} className="grid grid-cols-1 gap-2 sm:grid-cols-12">
                       <input
                         value={img.url}
                         onChange={(e) => {
@@ -465,7 +612,18 @@ export default function AdminProjectsPage() {
                           next[idx] = { ...next[idx], url: e.target.value };
                           setEditing({ ...editing, galleryImages: next });
                         }}
-                        className="h-8 flex-1 rounded-lg border border-[#DCE7F5] px-2.5"
+                        placeholder="Image URL"
+                        className="h-8 rounded-lg border border-[#DCE7F5] px-2.5 sm:col-span-6"
+                      />
+                      <input
+                        value={img.caption || ''}
+                        onChange={(e) => {
+                          const next = [...editing.galleryImages];
+                          next[idx] = { ...next[idx], caption: e.target.value };
+                          setEditing({ ...editing, galleryImages: next });
+                        }}
+                        placeholder="Caption"
+                        className="h-8 rounded-lg border border-[#DCE7F5] px-2.5 sm:col-span-5"
                       />
                       <button
                         type="button"
@@ -477,12 +635,54 @@ export default function AdminProjectsPage() {
                             ),
                           })
                         }
-                        className="rounded-lg border border-red-200 p-1.5 text-red-600"
+                        className="flex h-8 items-center justify-center rounded-lg border border-red-200 px-2 text-red-600 sm:col-span-1"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
                   ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div>
+                  <label className="mb-1 block font-semibold">
+                    Google Play Store URL
+                  </label>
+                  <input
+                    value={editing.googlePlayUrl || ''}
+                    onChange={(e) =>
+                      setEditing({ ...editing, googlePlayUrl: e.target.value })
+                    }
+                    placeholder="https://play.google.com/store/apps/details?id=..."
+                    className="h-9 w-full rounded-xl border border-[#DCE7F5] px-3"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block font-semibold">
+                    Apple App Store URL
+                  </label>
+                  <input
+                    value={editing.appStoreUrl || ''}
+                    onChange={(e) =>
+                      setEditing({ ...editing, appStoreUrl: e.target.value })
+                    }
+                    placeholder="https://apps.apple.com/..."
+                    className="h-9 w-full rounded-xl border border-[#DCE7F5] px-3"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block font-semibold">
+                    Live Website URL
+                  </label>
+                  <input
+                    value={editing.websiteUrl || ''}
+                    onChange={(e) =>
+                      setEditing({ ...editing, websiteUrl: e.target.value })
+                    }
+                    placeholder="https://..."
+                    className="h-9 w-full rounded-xl border border-[#DCE7F5] px-3"
+                  />
                 </div>
               </div>
 
@@ -507,60 +707,64 @@ export default function AdminProjectsPage() {
                 </div>
                 <div>
                   <label className="mb-1 block font-semibold">
-                    Client Details
+                    Key Features (one per line)
                   </label>
-                  <input
-                    value={editing.clientDetails || ''}
+                  <textarea
+                    rows={3}
+                    value={editing.features.join('\n')}
                     onChange={(e) =>
-                      setEditing({ ...editing, clientDetails: e.target.value })
+                      setEditing({
+                        ...editing,
+                        features: e.target.value
+                          .split('\n')
+                          .map((s) => s.trim())
+                          .filter(Boolean),
+                      })
                     }
-                    className="h-9 w-full rounded-xl border border-[#DCE7F5] px-3"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block font-semibold">
-                    Website URL
-                  </label>
-                  <input
-                    value={editing.websiteUrl || ''}
-                    onChange={(e) =>
-                      setEditing({ ...editing, websiteUrl: e.target.value })
-                    }
-                    className="h-9 w-full rounded-xl border border-[#DCE7F5] px-3"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block font-semibold">
-                    Google Play URL
-                  </label>
-                  <input
-                    value={editing.googlePlayUrl || ''}
-                    onChange={(e) =>
-                      setEditing({ ...editing, googlePlayUrl: e.target.value })
-                    }
-                    className="h-9 w-full rounded-xl border border-[#DCE7F5] px-3"
+                    className="w-full rounded-xl border border-[#DCE7F5] p-2.5"
                   />
                 </div>
               </div>
 
-              <div>
-                <label className="mb-1 block font-semibold">
-                  Key Features (one per line)
-                </label>
-                <textarea
-                  rows={3}
-                  value={editing.features.join('\n')}
-                  onChange={(e) =>
-                    setEditing({
-                      ...editing,
-                      features: e.target.value
-                        .split('\n')
-                        .map((s) => s.trim())
-                        .filter(Boolean),
-                    })
-                  }
-                  className="w-full rounded-xl border border-[#DCE7F5] p-3"
-                />
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block font-semibold">
+                    Business Requirements (one per line)
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={(editing.requirements || []).join('\n')}
+                    onChange={(e) =>
+                      setEditing({
+                        ...editing,
+                        requirements: e.target.value
+                          .split('\n')
+                          .map((s) => s.trim())
+                          .filter(Boolean),
+                      })
+                    }
+                    className="w-full rounded-xl border border-[#DCE7F5] p-2.5"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block font-semibold">
+                    Solution Approach (one per line)
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={(editing.solutionApproach || []).join('\n')}
+                    onChange={(e) =>
+                      setEditing({
+                        ...editing,
+                        solutionApproach: e.target.value
+                          .split('\n')
+                          .map((s) => s.trim())
+                          .filter(Boolean),
+                      })
+                    }
+                    className="w-full rounded-xl border border-[#DCE7F5] p-2.5"
+                  />
+                </div>
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -663,6 +867,8 @@ export default function AdminProjectsPage() {
           if (!editing) return;
           if (mediaTarget === 'featured') {
             setEditing({ ...editing, featuredImageUrl: url });
+          } else if (mediaTarget === 'icon') {
+            setEditing({ ...editing, iconUrl: url });
           } else if (mediaTarget === 'gallery') {
             setEditing({
               ...editing,

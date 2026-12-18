@@ -63,12 +63,16 @@ export function buildAssistantKnowledgeContext(): string {
       `- ${ind.name} (/industries/${ind.slug}): ${ind.shortDescription} Tech stack: ${ind.technologies.join(', ')}.`
   ).join('\n');
 
-  const portfolioSummary = PORTFOLIO_PROJECTS.map(
-    (p) =>
-      `- ${p.title} (/portfolio/${p.slug}) | Category: ${p.category}${
-        p.externalUrl ? ` | Live Link: ${p.externalUrl}` : ''
-      } | Summary: ${p.shortSummary}`
-  ).join('\n');
+  const portfolioSummary = PORTFOLIO_PROJECTS.filter(
+    (p) => p.defaultStatus !== 'draft'
+  )
+    .map(
+      (p) =>
+        `- ${p.title} (/portfolio/${p.slug}) | Category: ${p.category}${
+          p.externalUrl ? ` | Live Link: ${p.externalUrl}` : ''
+        } | Summary: ${p.shortSummary}`
+    )
+    .join('\n');
 
   const engagementSummary = HIRE_ENGAGEMENT_MODELS.map(
     (m) => `- ${m.title}: ${m.summary}`

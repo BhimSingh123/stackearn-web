@@ -59,31 +59,48 @@ export function PortfolioProjectThumbnail({
   project: PortfolioProject;
   size?: 'card' | 'hero';
 }) {
-  if (project.visualVariant === 'bindash-voice' && project.heroImage) {
-    return (
-      <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_74%_24%,rgba(236,72,153,0.34),transparent_54%),radial-gradient(circle_at_18%_82%,rgba(79,70,229,0.28),transparent_55%),linear-gradient(135deg,#08051E_0%,#150D3A_55%,#070517_100%)]">
-        <div className="relative h-[78%] aspect-[550/608] overflow-hidden rounded-2xl shadow-[0_18px_38px_rgba(0,0,0,0.45)] transition-transform duration-300 group-hover:scale-[1.04]">
-          <Image
-            src={project.heroImage.src}
-            alt={project.heroImage.alt}
-            fill
-            priority={size === 'hero'}
-            loading={size === 'hero' ? undefined : 'lazy'}
-            sizes={
-              size === 'hero'
-                ? '(max-width: 1024px) 100vw, 45vw'
-                : '(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw'
-            }
-            referrerPolicy="no-referrer"
-            className="scale-[1.16] object-cover object-center"
-          />
-        </div>
-      </div>
-    );
-  }
-
   if (project.heroImage) {
-    const isHeroDetailContain = size === 'hero' && project.heroImage.fit === 'contain';
+    const isPortrait = project.heroImage.height > project.heroImage.width;
+    const secondImg = project.galleryItems?.[1]?.image;
+
+    if (isPortrait) {
+      return (
+        <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_60%_45%,rgba(18,116,192,0.16),transparent_65%),linear-gradient(135deg,#F4F8FE_0%,#E6F0FC_100%)] p-3">
+          <div className="relative z-10 -mr-3 h-[90%] aspect-[9/18] overflow-hidden rounded-[14px] border-[3px] border-[#0F172A] bg-[#0B1220] p-0.5 shadow-[0_14px_28px_rgba(11,36,71,0.22)] transition-transform duration-300 group-hover:-translate-y-0.5">
+            <Image
+              src={project.heroImage.src}
+              alt={project.heroImage.alt}
+              width={project.heroImage.width}
+              height={project.heroImage.height}
+              priority={size === 'hero'}
+              loading={size === 'hero' ? undefined : 'lazy'}
+              sizes="(max-width: 768px) 45vw, 200px"
+              referrerPolicy="no-referrer"
+              className="h-full w-full rounded-[10px] object-contain"
+            />
+          </div>
+          {secondImg && (
+            <div className="relative z-0 translate-y-2 rotate-[2deg] h-[82%] aspect-[9/18] overflow-hidden rounded-[13px] border-[3px] border-[#1E293B] bg-[#0F172A] p-0.5 shadow-[0_12px_22px_rgba(11,36,71,0.16)] transition-transform duration-300 group-hover:translate-y-1">
+              <Image
+                src={secondImg.src}
+                alt={secondImg.alt}
+                width={secondImg.width}
+                height={secondImg.height}
+                loading="lazy"
+                sizes="(max-width: 768px) 40vw, 180px"
+                referrerPolicy="no-referrer"
+                className="h-full w-full rounded-[9px] object-contain"
+              />
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    const isHeroDetailContain =
+      (size === 'hero' && project.heroImage.fit === 'contain') ||
+      project.heroImage.fit === 'contain';
+
     return (
       <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#EBF2FC]">
         <Image
@@ -102,30 +119,9 @@ export function PortfolioProjectThumbnail({
           className={
             isHeroDetailContain
               ? 'h-full w-full object-contain p-1.5'
-              : 'h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]'
+              : 'h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]'
           }
         />
-        {project.heroImage.isIllustrativeMockup && (
-          <>
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#002060]/70 via-transparent to-transparent"
-            />
-            <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between gap-2 text-[11px]">
-              <span className="rounded border border-[#DCE7F5] bg-white/95 px-2 py-0.5 font-semibold text-[#1274C0] shadow-xs">
-                Illustrative Mockup
-              </span>
-              {project.linkType === 'website' && project.externalUrl && (
-                <span className="truncate font-mono text-white">
-                  {project.externalUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')}
-                </span>
-              )}
-              {project.linkType === 'google-play' && (
-                <span className="font-mono text-white">Google Play App</span>
-              )}
-            </div>
-          </>
-        )}
       </div>
     );
   }

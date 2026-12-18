@@ -200,7 +200,7 @@ export default async function HireMePage() {
   const projects =
     dbProjects.length > 0
       ? dbProjects.map(mapProjectRecordToPortfolio).slice(0, 6)
-      : PORTFOLIO_PROJECTS;
+      : PORTFOLIO_PROJECTS.filter((p) => p.defaultStatus !== 'draft').slice(0, 6);
 
   const organizationJsonLd = {
     '@context': 'https://schema.org',

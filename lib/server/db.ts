@@ -168,6 +168,124 @@ function buildInitialState(): StackEarnDatabaseState {
   };
 }
 
+function mergeCatalogProjectsAndMedia(state: StackEarnDatabaseState): boolean {
+  let changed = false;
+  const seedProjects = createSeedProjects();
+  const bySlug = new Map(state.projects.map((p) => [p.slug, p]));
+
+  const legacyCategoryUpgrades = new Set([
+    'E-commerce / Food & Lifestyle',
+    'Live Streaming Mobile Application',
+    'Voice Chat & Party Room Mobile Application',
+    'Mobile Application / Property Management',
+  ]);
+
+  const seenOrders = new Set<number>();
+  let hasOrderCollision = false;
+  for (const proj of state.projects) {
+    if (seenOrders.has(proj.order)) {
+      hasOrderCollision = true;
+      break;
+    }
+    seenOrders.add(proj.order);
+  }
+
+  for (const seedProj of seedProjects) {
+    const existing = bySlug.get(seedProj.slug);
+    if (!existing) {
+      state.projects.push(seedProj);
+      bySlug.set(seedProj.slug, seedProj);
+      changed = true;
+    } else {
+      // Enrich legacy 6 project records with frameType, iconUrl, verified URLs, normalized categories, and Play Store screenshots
+      if (legacyCategoryUpgrades.has(existing.category) && existing.category !== seedProj.category) {
+        existing.category = seedProj.category;
+        changed = true;
+      }
+      if (hasOrderCollision && existing.order !== seedProj.order) {
+        existing.order = seedProj.order;
+        changed = true;
+      }
+      if (!existing.frameType && seedProj.frameType) {
+        existing.frameType = seedProj.frameType;
+        changed = true;
+      }
+      if (!existing.iconUrl && seedProj.iconUrl) {
+        existing.iconUrl = seedProj.iconUrl;
+        changed = true;
+      }
+      if (!existing.industry && seedProj.industry) {
+        existing.industry = seedProj.industry;
+        changed = true;
+      }
+      if ((!existing.requirements || existing.requirements.length === 0) && seedProj.requirements?.length) {
+        existing.requirements = seedProj.requirements;
+        changed = true;
+      }
+      if ((!existing.objectives || existing.objectives.length === 0) && seedProj.objectives?.length) {
+        existing.objectives = seedProj.objectives;
+        changed = true;
+      }
+      if ((!existing.challengesList || existing.challengesList.length === 0) && seedProj.challengesList?.length) {
+        existing.challengesList = seedProj.challengesList;
+        changed = true;
+      }
+      if ((!existing.solutionApproach || existing.solutionApproach.length === 0) && seedProj.solutionApproach?.length) {
+        existing.solutionApproach = seedProj.solutionApproach;
+        changed = true;
+      }
+      if (!existing.websiteUrl && seedProj.websiteUrl) {
+        existing.websiteUrl = seedProj.websiteUrl;
+        changed = true;
+      }
+      if (!existing.googlePlayUrl && seedProj.googlePlayUrl) {
+        existing.googlePlayUrl = seedProj.googlePlayUrl;
+        changed = true;
+      }
+      if (!existing.appStoreUrl && seedProj.appStoreUrl) {
+        existing.appStoreUrl = seedProj.appStoreUrl;
+        changed = true;
+      }
+      if (
+        existing.slug === 'bindash-voice' &&
+        (!existing.featuredImageUrl.includes('/images/portfolio/bindash-voice/') ||
+          !existing.galleryImages?.some((g) => g.url.includes('/images/portfolio/bindash-voice/')))
+      ) {
+        existing.featuredImageUrl = seedProj.featuredImageUrl;
+        existing.galleryImages = seedProj.galleryImages;
+        existing.title = seedProj.title;
+        changed = true;
+      }
+    }
+  }
+
+  // Upgrade portfolio page default hero heading if still using pre-redesign text
+  const portfolioPage = state.pages.find((p) => p.slug === 'portfolio');
+  if (
+    portfolioPage &&
+    (portfolioPage.heroHeadline === 'Real Websites & Mobile Applications' ||
+      !portfolioPage.heroHeadline)
+  ) {
+    portfolioPage.heroBadge = 'Our Portfolio';
+    portfolioPage.heroHeadline = 'Our Mobile Apps & Websites Portfolio';
+    portfolioPage.heroDescription =
+      'A showcase of real-world mobile applications, web platforms, enterprise software, and digital solutions built by StackEarn IT Solutions.';
+    changed = true;
+  }
+
+  // Merge missing media assets by URL
+  const mediaUrls = new Set(state.media.map((m) => m.url));
+  for (const seedAsset of createSeedMedia()) {
+    if (!mediaUrls.has(seedAsset.url)) {
+      state.media.push(seedAsset);
+      mediaUrls.add(seedAsset.url);
+      changed = true;
+    }
+  }
+
+  return changed;
+}
+
 async function ensureMongoConnectionAndSeed(): Promise<boolean> {
   if (!isMongoConfigured()) return false;
   try {
@@ -465,6 +583,10 @@ async function ensureLoaded(): Promise<StackEarnDatabaseState> {
 
   const mongoState = await loadStateFromMongo();
   if (mongoState) {
+    const changed = mergeCatalogProjectsAndMedia(mongoState);
+    if (changed) {
+      await syncStateToMongo(mongoState).catch(() => undefined);
+    }
     globalForDb.__stackearnDbState = mongoState;
     globalForDb.__stackearnDbLoaded = true;
     return mongoState;
@@ -516,6 +638,10 @@ async function ensureLoaded(): Promise<StackEarnDatabaseState> {
       aiSettings: parsed.aiSettings ?? defaults.aiSettings,
       encryptedSecrets: parsed.encryptedSecrets ?? {},
     };
+    const mergedChanged = mergeCatalogProjectsAndMedia(merged);
+    if (mergedChanged) {
+      await persistToDisk(merged).catch(() => undefined);
+    }
     globalForDb.__stackearnDbState = merged;
     globalForDb.__stackearnDbLoaded = true;
     return merged;
@@ -523,7 +649,7 @@ async function ensureLoaded(): Promise<StackEarnDatabaseState> {
     const initial = buildInitialState();
     globalForDb.__stackearnDbState = initial;
     globalForDb.__stackearnDbLoaded = true;
-    await persistToDisk(initial);
+    await persistToDisk(initial).catch(() => undefined);
     return initial;
   }
 }

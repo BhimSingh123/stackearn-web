@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, Code2 } from 'lucide-react';
+import { ArrowRight, Code2, Layers } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import PortfolioGridClient from '@/components/PortfolioGridClient';
@@ -21,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: page?.seoTitle || 'Portfolio',
     description:
       page?.metaDescription ||
-      'Explore real StackEarn IT Solutions projects: Tirthankara e-commerce, Beego Live, Bindash Voice / Bindas Family Agency, Rihanta Estates, Jeeva Estates, and Property & Visitor Management.',
+      'Explore real StackEarn IT Solutions projects: TennisKhelo, ZIGO Live, Bindash Voice, GHP Society Management, Taximo, TradeZeeni, Shorts Downloader, Tirthankara, Ethno Shop, and enterprise software.',
     alternates: {
       canonical: page?.canonicalUrl || '/portfolio',
     },
@@ -29,9 +28,31 @@ export async function generateMetadata(): Promise<Metadata> {
       title: page?.seoTitle || `Portfolio | ${COMPANY_INFO.name}`,
       description:
         page?.metaDescription ||
-        'Real websites and mobile applications delivered by StackEarn IT Solutions across e-commerce, live streaming, voice rooms, and real estate.',
+        'A showcase of real-world mobile applications, web platforms, enterprise software, and digital solutions built by StackEarn IT Solutions.',
     },
   };
+}
+
+function renderStyledPortfolioHeadline(raw?: string) {
+  if (!raw || raw === 'Real Websites & Mobile Applications') {
+    return (
+      <>
+        Our Mobile Apps &amp; Websites{' '}
+        <span className="text-[#1274C0]">Portfolio</span>
+      </>
+    );
+  }
+  const words = raw.trim().split(/\s+/);
+  if (words.length > 1) {
+    const last = words.pop();
+    return (
+      <>
+        {words.join(' ')}{' '}
+        <span className="text-[#1274C0]">{last}</span>
+      </>
+    );
+  }
+  return raw;
 }
 
 export default async function PortfolioPage() {
@@ -69,61 +90,43 @@ export default async function PortfolioPage() {
       <Navbar />
 
       <main className="flex-1">
-        {/* 1. Portfolio Hero Section */}
-        <section className="relative overflow-hidden border-b border-[#DCE7F5] bg-gradient-to-br from-[#FFFFFF] via-[#F2F7FE] to-[#DCE8FA] py-12 lg:py-16">
+        {/* 1. Centered Portfolio Hero Section matching reference layout */}
+        <section className="relative overflow-hidden border-b border-[#DCE7F5] bg-gradient-to-b from-[#FFFFFF] via-[#F2F7FE] to-[#FFFFFF] py-12 lg:py-16">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-24 right-1/4 h-72 w-72 rounded-full bg-[#1274C0]/10 blur-3xl"
+            className="pointer-events-none absolute -top-24 left-1/2 h-72 w-[42rem] -translate-x-1/2 rounded-full bg-[#1274C0]/10 blur-3xl"
           />
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 1440 120"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute bottom-0 left-0 h-16 w-full text-[#EAF3FE]/85"
+          >
+            <path
+              fill="currentColor"
+              d="M0,64 C320,120 580,12 960,72 C1200,110 1350,48 1440,36 L1440,120 L0,120 Z"
+            />
+          </svg>
 
-          <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-6 lg:grid-cols-12 lg:gap-10">
-            <div className="lg:col-span-6">
-              <div className="flex items-center gap-3">
-                <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#FF6C00]">
-                  {page?.heroBadge || 'Portfolio & Case Studies'}
-                </p>
-                <span
-                  aria-hidden="true"
-                  className="h-[2px] w-10 rounded-full bg-[#FF6C00]"
-                />
-              </div>
+          <div className="relative z-10 mx-auto max-w-4xl px-6 text-center">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#FED7AA] bg-[#FFF6EE] px-4 py-1.5 text-xs font-extrabold text-[#D95800] shadow-xs">
+              <Layers className="h-3.5 w-3.5 text-[#FF6C00]" />
+              <span>{page?.heroBadge || 'Our Portfolio'}</span>
+            </span>
 
-              <h1 className="mt-3 font-display text-[clamp(2.1rem,3.8vw,3.25rem)] font-extrabold leading-[1.12] tracking-tight text-[#002060] [text-wrap:balance]">
-                {page?.heroHeadline || (
-                  <>
-                    Real Websites &amp;
-                    <br />
-                    <span className="text-[#1274C0]">Mobile Applications</span>
-                  </>
-                )}
-              </h1>
+            <h1 className="mt-4 font-display text-[clamp(2.15rem,4vw,3.3rem)] font-extrabold leading-[1.13] tracking-tight text-[#002060] [text-wrap:balance]">
+              {renderStyledPortfolioHeadline(page?.heroHeadline)}
+            </h1>
 
-              <p className="mt-4 max-w-xl text-base leading-relaxed text-[#385073]">
-                {page?.heroDescription ||
-                  `Explore verified websites and Google Play mobile applications associated with ${COMPANY_INFO.name} across e-commerce, live streaming, voice party rooms, and real estate.`}
-              </p>
-            </div>
-
-            <div className="lg:col-span-6">
-              <div className="overflow-hidden rounded-2xl border border-[#DCE7F5] bg-white/80 p-2 shadow-[0_22px_50px_rgba(0,32,96,0.09)]">
-                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl">
-                  <Image
-                    src="/images/hero-stackearn-light-showcase.png"
-                    alt="StackEarn IT Solutions web applications, mobile apps, CRM portals, and e-commerce projects showcase"
-                    fill
-                    priority
-                    sizes="(max-width: 1024px) 100vw, 50vw"
-                    referrerPolicy="no-referrer"
-                    className="object-cover object-center"
-                  />
-                </div>
-              </div>
-            </div>
+            <p className="mx-auto mt-3.5 max-w-2xl text-base leading-relaxed text-[#4C6285] sm:text-lg">
+              {page?.heroDescription ||
+                `A showcase of real-world mobile applications, web platforms, enterprise software, and digital solutions built by ${COMPANY_INFO.name}.`}
+            </p>
           </div>
         </section>
 
-        {/* 2. Category Filters & 3-Column Portfolio Grid */}
-        <section className="border-b border-[#DCE7F5] bg-white py-12 lg:py-16">
+        {/* 2. Category Filters & 2-Column Showcase Grid */}
+        <section className="border-b border-[#DCE7F5] bg-white py-10 lg:py-14">
           <div className="mx-auto max-w-7xl px-6">
             <PortfolioGridClient projects={projects} />
 

@@ -19,7 +19,6 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  output: 'standalone',
   productionBrowserSourceMaps: false,
   outputFileTracingExcludes: {
     '*': [

@@ -15,6 +15,7 @@ import {
   parseSafeJson,
   revalidatePublicSite,
 } from '@/lib/server/api-helpers';
+import { projectSchema } from '@/packages/shared-validation/src/index';
 import { mutateDb } from '@/lib/server/db';
 
 export async function PATCH(
@@ -69,25 +70,47 @@ async function handleUpdate(
     case 'projects': {
       const auth = await requirePermission(req, 'projects:write');
       if (!auth.ok) return apiError(auth.error, auth.status);
-      let updated = null;
-      await mutateDb((draft) => {
-        const idx = draft.projects.findIndex((p) => p.id === id || p.slug === id);
-        if (idx === -1) return;
-        draft.projects[idx] = {
-          ...draft.projects[idx],
-          ...body.data,
-          updatedAt: now,
-        };
-        updated = draft.projects[idx];
-      });
+      const parsed = projectSchema.partial().safeParse(body.data);
+      if (!parsed.success) {
+        return apiError(parsed.error.issues[0]?.message || 'Invalid project update.', 400);
+      }
+      let updated: { title: string; slug: string } | null = null;
+      let prevSlug = '';
+      try {
+        await mutateDb((draft) => {
+          const idx = draft.projects.findIndex((p) => p.id === id || p.slug === id);
+          if (idx === -1) return;
+          prevSlug = draft.projects[idx].slug;
+          const nextSlug = parsed.data.slug ?? prevSlug;
+          if (
+            nextSlug !== prevSlug &&
+            draft.projects.some((p, i) => i !== idx && p.slug === nextSlug)
+          ) {
+            throw new Error('Another project already uses this slug.');
+          }
+          draft.projects[idx] = {
+            ...draft.projects[idx],
+            ...parsed.data,
+            updatedAt: now,
+          };
+          updated = draft.projects[idx];
+        });
+      } catch (e) {
+        return apiError(e instanceof Error ? e.message : 'Unable to update project.', 409);
+      }
       if (!updated) return apiError('Project not found.', 404);
+      const savedProject = updated as { title: string; slug: string };
       await recordAuditLog(req, auth.ctx.user, {
         action: 'PROJECT_UPDATED',
         resource: 'projects',
         resourceId: id,
-        details: `Updated project "${(updated as { title: string }).title}"`,
+        details: `Updated project "${savedProject.title}"`,
       });
-      revalidatePublicSite(['/', '/portfolio']);
+      const pathsToRevalidate = ['/', '/portfolio', `/portfolio/${savedProject.slug}`, '/sitemap.xml'];
+      if (prevSlug && prevSlug !== savedProject.slug) {
+        pathsToRevalidate.push(`/portfolio/${prevSlug}`);
+      }
+      revalidatePublicSite(pathsToRevalidate);
       return apiOk(updated);
     }
 
@@ -325,7 +348,7 @@ export async function DELETE(
         resourceId: id,
         details: 'Deleted portfolio project.',
       });
-      revalidatePublicSite(['/', '/portfolio']);
+      revalidatePublicSite(['/', '/portfolio', '/sitemap.xml']);
       return apiOk({ deleted: true });
     }
 

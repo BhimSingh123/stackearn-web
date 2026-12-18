@@ -77,7 +77,9 @@ function AdminLoginContent() {
     } else {
       setError(res.error || 'Authentication failed.');
       if ('needsVerification' in res && res.needsVerification) {
-        setNeedsVerificationEmail(('email' in res && res.email) || email);
+        const resEmail =
+          'email' in res && typeof res.email === 'string' ? res.email : '';
+        setNeedsVerificationEmail(resEmail || email);
       }
     }
   };

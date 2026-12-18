@@ -38,6 +38,7 @@ import {
 import { getDbMode, isMongoConfigured, mutateDb, readDb } from '@/lib/server/db';
 import { encryptSecret, sanitizePlainText } from '@/lib/server/security';
 import { getPublicNavigationAndFooter } from '@/lib/server/cms-public';
+import { matchesPortfolioFilter, matchesSearchQuery } from '@/lib/portfolio-utils';
 
 export async function GET(
   req: NextRequest,
@@ -103,17 +104,26 @@ export async function GET(
       let items = [...db.projects].sort((a, b) => a.order - b.order);
       if (!isAdminSession) items = items.filter((p) => p.status === 'published');
       if (status && status !== 'all') items = items.filter((p) => p.status === status);
-      if (category && category !== 'all') {
-        items = items.filter((p) => p.category.toLowerCase() === category);
-      }
-      if (search) {
-        items = items.filter(
-          (p) =>
-            p.title.toLowerCase().includes(search) ||
-            p.shortSummary.toLowerCase().includes(search)
+      const platformFilter = (sp.get('platform') || '').trim().toLowerCase();
+      if (platformFilter && platformFilter !== 'all') {
+        items = items.filter((p) =>
+          (p.platform || '').toLowerCase().includes(platformFilter)
         );
       }
-      const paged = paginateList(items, sp.get('page'), sp.get('limit'), 30);
+      if (sp.get('featured') === 'true') {
+        items = items.filter((p) => p.featured);
+      }
+      if (category && category !== 'all') {
+        items = items.filter(
+          (p) =>
+            p.category.toLowerCase() === category ||
+            matchesPortfolioFilter(p, category)
+        );
+      }
+      if (search) {
+        items = items.filter((p) => matchesSearchQuery(p, search));
+      }
+      const paged = paginateList(items, sp.get('page'), sp.get('limit'), 50);
       return apiOk(paged.items, paged.meta);
     }
 
@@ -296,7 +306,7 @@ export async function POST(
         resourceId: created.id,
         details: `Created project "${created.title}" (${created.status})`,
       });
-      revalidatePublicSite(['/portfolio', `/portfolio/${created.slug}`]);
+      revalidatePublicSite(['/', '/portfolio', `/portfolio/${created.slug}`, '/sitemap.xml']);
       return apiOk(created, undefined, 201);
     }
 

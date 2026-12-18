@@ -116,14 +116,19 @@ export function createSeedProjects(): ProjectRecord[] {
     slug: p.slug,
     title: p.title,
     category: p.category,
+    frameType: p.frameType,
+    iconUrl: p.iconUrl,
     platform:
-      p.linkType === 'google-play' || p.slug === 'property-visitor-management'
+      p.platform ||
+      (p.linkType === 'google-play' || p.slug === 'property-visitor-management'
         ? 'Android'
-        : 'Web',
+        : 'Web'),
     tagline: p.solutionDelivered || p.shortSummary,
     shortSummary: p.shortSummary,
     overview: p.overview,
-    clientDetails: p.client || `${p.title} Production Platform`,
+    clientDetails: p.client || p.association || `${p.title} Production Platform`,
+    association: p.association,
+    industry: p.industry,
     featuredImageUrl: p.heroImage?.src || '/assets/aistudio/image_93978ed1.png',
     galleryImages: (p.galleryItems || [])
       .filter((g) => Boolean(g.image?.src))
@@ -133,12 +138,19 @@ export function createSeedProjects(): ProjectRecord[] {
       })),
     technologies: [...p.verifiedTechnologies],
     features: [...p.keyFeatures],
-    websiteUrl: p.linkType === 'website' ? (p.externalUrl || '') : '',
-    googlePlayUrl: p.linkType === 'google-play' ? (p.externalUrl || '') : '',
-    appStoreUrl: '',
-    featured: idx < 4,
+    requirements: [...p.requirements],
+    objectives: [...p.objectives],
+    challengesList: [...p.challengesList],
+    challengesNote: p.challengesNote,
+    solutionApproach: [...p.solutionApproach],
+    outcomesNote: p.outcomesNote,
+    websiteUrl: p.websiteUrl || (p.linkType === 'website' ? (p.externalUrl || '') : ''),
+    googlePlayUrl:
+      p.googlePlayUrl || (p.linkType === 'google-play' ? (p.externalUrl || '') : ''),
+    appStoreUrl: p.appStoreUrl || '',
+    featured: idx < 6 && p.defaultStatus !== 'draft',
     order: idx + 1,
-    status: 'published',
+    status: p.defaultStatus === 'draft' ? 'draft' : 'published',
     seoTitle: `${p.title} | StackEarn IT Solutions Portfolio`,
     metaDescription: p.shortSummary,
     createdAt: ts,
@@ -288,19 +300,124 @@ export function createSeedMedia(): MediaAssetRecord[] {
       altText: 'Beego Live Streaming Mobile App Screens',
     },
     {
-      filename: 'tirthankara-ecommerce.png',
-      url: '/assets/aistudio/image_e41fc148.png',
-      altText: 'Tirthankara E-commerce Storefront Preview',
+      filename: 'tirthankara-showcase.jpg',
+      url: '/images/tirthankara-ecommerce-platform-showcase.jpg',
+      altText: 'Tirthankara E-commerce Web Platform Showcase',
     },
     {
-      filename: 'bindas-voice-app.png',
-      url: '/assets/aistudio/image_ea139038.png',
-      altText: 'Bindash Voice & Party Room Mobile Application',
+      filename: 'rihanta-estates-web.jpg',
+      url: '/images/rihanta-estates-real-estate-website.jpg',
+      altText: 'Rihanta Estates Real Estate Portal Preview',
+    },
+    {
+      filename: 'property-visitor-showcase.jpg',
+      url: '/images/property-visitor-management-showcase.jpg',
+      altText: 'Property & Visitor Management System Preview',
+    },
+    {
+      filename: 'real-estate-platform.jpg',
+      url: '/images/industry-real-estate-software.jpg',
+      altText: 'Real Estate Software Portal Showcase',
+    },
+    {
+      filename: 'ecommerce-platform.jpg',
+      url: '/images/industry-ecommerce-platform.jpg',
+      altText: 'E-Commerce Storefront and Marketplace Visual',
+    },
+    {
+      filename: 'live-streaming-apps.jpg',
+      url: '/images/industry-live-streaming-apps.jpg',
+      altText: 'Live Streaming Platform Suite Visual',
     },
     {
       filename: 'healthcare-industry.jpg',
       url: '/images/industry-healthcare-software.jpg',
-      altText: 'Healthcare Clinic Software Dashboard Showcase',
+      altText: 'Healthcare & Inspection Software Dashboard Showcase',
+    },
+    {
+      filename: 'tenniskhelo-icon.webp',
+      url: '/images/portfolio/tenniskhelo/icon.webp',
+      altText: 'TennisKhelo Play Store App Icon',
+    },
+    {
+      filename: 'tenniskhelo-screen-1.webp',
+      url: '/images/portfolio/tenniskhelo/screen-1.webp',
+      altText: 'TennisKhelo Google Play Screenshot 1',
+    },
+    {
+      filename: 'tenniskhelo-screen-2.webp',
+      url: '/images/portfolio/tenniskhelo/screen-2.webp',
+      altText: 'TennisKhelo Google Play Screenshot 2',
+    },
+    {
+      filename: 'zigo-live-icon.webp',
+      url: '/images/portfolio/zigo-live/icon.webp',
+      altText: 'ZIGO Live Play Store App Icon',
+    },
+    {
+      filename: 'zigo-live-screen-1.webp',
+      url: '/images/portfolio/zigo-live/screen-1.webp',
+      altText: 'ZIGO Live Google Play Screenshot 1',
+    },
+    {
+      filename: 'zigo-live-screen-2.webp',
+      url: '/images/portfolio/zigo-live/screen-2.webp',
+      altText: 'ZIGO Live Google Play Screenshot 2',
+    },
+    {
+      filename: 'bindash-voice-icon.webp',
+      url: '/images/portfolio/bindash-voice/icon.webp',
+      altText: 'Bindas Audio Chat Room Play Store App Icon',
+    },
+    {
+      filename: 'bindash-voice-screen-1.webp',
+      url: '/images/portfolio/bindash-voice/screen-1.webp',
+      altText: 'Bindas Audio Chat Room Google Play Screenshot 1',
+    },
+    {
+      filename: 'bindash-voice-screen-2.webp',
+      url: '/images/portfolio/bindash-voice/screen-2.webp',
+      altText: 'Bindas Audio Chat Room Google Play Screenshot 2',
+    },
+    {
+      filename: 'taximo-dispatch-icon.webp',
+      url: '/images/portfolio/taximo-dispatch/icon.webp',
+      altText: 'Taximo Dispatch Play Store App Icon',
+    },
+    {
+      filename: 'taximo-dispatch-screen-1.webp',
+      url: '/images/portfolio/taximo-dispatch/screen-1.webp',
+      altText: 'Taximo Dispatch Google Play Screenshot 1',
+    },
+    {
+      filename: 'taximo-icon.webp',
+      url: '/images/portfolio/taximo/icon.webp',
+      altText: 'Taximo Passenger App Play Store Icon',
+    },
+    {
+      filename: 'taximo-screen-1.webp',
+      url: '/images/portfolio/taximo/screen-1.webp',
+      altText: 'Taximo Passenger App Google Play Screenshot 1',
+    },
+    {
+      filename: 'tradezeeni-icon.webp',
+      url: '/images/portfolio/tradezeeni/icon.webp',
+      altText: 'TradeZeeni Trading App Play Store Icon',
+    },
+    {
+      filename: 'tradezeeni-screen-1.webp',
+      url: '/images/portfolio/tradezeeni/screen-1.webp',
+      altText: 'TradeZeeni Google Play Screenshot 1',
+    },
+    {
+      filename: 'shorts-downloader-icon.webp',
+      url: '/images/portfolio/shorts-downloader/icon.webp',
+      altText: 'Shorts Downloader Play Store App Icon',
+    },
+    {
+      filename: 'shorts-downloader-screen-1.webp',
+      url: '/images/portfolio/shorts-downloader/screen-1.webp',
+      altText: 'Shorts Downloader Google Play Screenshot 1',
     },
   ];
 
@@ -309,7 +426,11 @@ export function createSeedMedia(): MediaAssetRecord[] {
     filename: a.filename,
     originalName: a.filename,
     url: a.url,
-    mimeType: a.url.endsWith('.jpg') ? 'image/jpeg' : 'image/png',
+    mimeType: a.url.endsWith('.jpg')
+      ? 'image/jpeg'
+      : a.url.endsWith('.webp')
+        ? 'image/webp'
+        : 'image/png',
     sizeBytes: 0,
     mediaType: 'image',
     altText: a.altText,
@@ -350,7 +471,7 @@ export function createSeedPages(): PageRecord[] {
       },
       homeStats: [
         { label: 'Core Services', value: '11+' },
-        { label: 'Published Projects', value: '6+' },
+        { label: 'Delivered Projects', value: '18+' },
         { label: 'Industries Served', value: '5+' },
         { label: 'Starting Website', value: '₹9,950' },
       ],
@@ -499,13 +620,13 @@ export function createSeedPages(): PageRecord[] {
       title: 'Portfolio',
       subtitle: 'Verified Websites & Mobile Applications',
       status: 'published',
-      heroBadge: 'Portfolio & Case Studies',
-      heroHeadline: 'Real Websites & Mobile Applications',
+      heroBadge: 'Our Portfolio',
+      heroHeadline: 'Our Mobile Apps & Websites Portfolio',
       heroDescription:
-        'Explore verified client websites and Google Play applications delivered by StackEarn IT Solutions.',
+        'A showcase of real-world mobile applications, web platforms, enterprise software, and digital solutions built by StackEarn IT Solutions.',
       seoTitle: 'Portfolio | StackEarn IT Solutions',
       metaDescription:
-        'Explore StackEarn IT Solutions projects: Beego Live, Bindash Voice, Tirthankara, Rihanta Estates, Jeeva Estates, and Property Management.',
+        'Explore StackEarn IT Solutions portfolio: TennisKhelo, ZIGO Live, Bindash Voice, GHP Society Management, Taximo, TradeZeeni, Shorts Downloader, Tirthankara, Ethno Shop, and custom software.',
       canonicalUrl: '/portfolio',
       createdAt: ts,
       updatedAt: ts,

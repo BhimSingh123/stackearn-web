@@ -258,43 +258,102 @@ export function mapIndustryRecordToItem(record: IndustryRecord): IndustryItem {
   };
 }
 
+import {
+  inferProjectFrameType,
+  isVerifiedPlayStoreUrl,
+  isVerifiedWebsiteUrl,
+} from '@/lib/portfolio-utils';
+
 export function mapProjectRecordToPortfolio(
   record: ProjectRecord
 ): PortfolioProject {
   const staticMatch = PORTFOLIO_PROJECTS.find((p) => p.slug === record.slug);
+  const googlePlayUrl = isVerifiedPlayStoreUrl(record.googlePlayUrl)
+    ? record.googlePlayUrl!.trim()
+    : staticMatch?.googlePlayUrl && isVerifiedPlayStoreUrl(staticMatch.googlePlayUrl)
+      ? staticMatch.googlePlayUrl
+      : undefined;
+  const websiteUrl = isVerifiedWebsiteUrl(record.websiteUrl)
+    ? record.websiteUrl!.trim()
+    : staticMatch?.websiteUrl && isVerifiedWebsiteUrl(staticMatch.websiteUrl)
+      ? staticMatch.websiteUrl
+      : undefined;
+  const appStoreUrl = record.appStoreUrl?.trim() || staticMatch?.appStoreUrl;
+
   const externalUrl =
-    record.googlePlayUrl || record.websiteUrl || record.appStoreUrl || staticMatch?.externalUrl;
-  const linkType: PortfolioProject['linkType'] = record.googlePlayUrl
+    googlePlayUrl || websiteUrl || appStoreUrl || staticMatch?.externalUrl;
+  const linkType: PortfolioProject['linkType'] = googlePlayUrl
     ? 'google-play'
-    : record.websiteUrl
+    : websiteUrl
       ? 'website'
       : staticMatch?.linkType ?? 'none';
+
+  const frameType = inferProjectFrameType({
+    frameType: record.frameType || staticMatch?.frameType,
+    category: record.category || staticMatch?.category,
+    platform: record.platform || staticMatch?.platform,
+    linkType,
+    googlePlayUrl,
+  });
+
+  const isHeroStaticMatch = staticMatch?.heroImage?.src === record.featuredImageUrl;
+  const isHeroPlayScreen = /\/images\/portfolio\/[^/]+\/screen-\d+\./.test(
+    record.featuredImageUrl || ''
+  );
 
   const heroImage = record.featuredImageUrl
     ? {
         src: record.featuredImageUrl,
         alt: `${record.title} — ${record.category}`,
-        width: staticMatch?.heroImage?.width ?? 1376,
-        height: staticMatch?.heroImage?.height ?? 768,
-        fit: staticMatch?.heroImage?.fit ?? ('cover' as const),
+        width: isHeroStaticMatch
+          ? staticMatch!.heroImage!.width
+          : isHeroPlayScreen
+            ? 540
+            : 1376,
+        height: isHeroStaticMatch
+          ? staticMatch!.heroImage!.height
+          : isHeroPlayScreen
+            ? 960
+            : 768,
+        fit: isHeroStaticMatch
+          ? (staticMatch!.heroImage!.fit ?? ('contain' as const))
+          : frameType === 'browser'
+            ? ('cover' as const)
+            : ('contain' as const),
         isIllustrativeMockup: staticMatch?.heroImage?.isIllustrativeMockup ?? false,
       }
     : staticMatch?.heroImage;
 
   const galleryItems =
     record.galleryImages && record.galleryImages.length > 0
-      ? record.galleryImages.map((img, i) => ({
-          title: `Project Preview ${i + 1}`,
-          caption: img.caption || record.title,
-          viewType: 'primary-image' as const,
-          image: {
-            src: img.url,
-            alt: img.caption || `${record.title} screenshot ${i + 1}`,
-            width: 1376,
-            height: 768,
-            fit: 'cover' as const,
-          },
-        }))
+      ? record.galleryImages.map((img, i) => {
+          const matchedStaticImg =
+            staticMatch?.galleryItems?.find((g) => g.image?.src === img.url)?.image ??
+            (staticMatch?.heroImage?.src === img.url ? staticMatch.heroImage : undefined);
+          const isGalleryPlayScreen = /\/images\/portfolio\/[^/]+\/screen-\d+\./.test(
+            img.url || ''
+          );
+          const width = matchedStaticImg?.width ?? (isGalleryPlayScreen ? 540 : 1376);
+          const height = matchedStaticImg?.height ?? (isGalleryPlayScreen ? 960 : 768);
+          return {
+            title: `Application View ${i + 1}`,
+            caption: img.caption || record.title,
+            viewType: 'primary-image' as const,
+            image: {
+              src: img.url,
+              alt: img.caption || `${record.title} screenshot ${i + 1}`,
+              width,
+              height,
+              fit:
+                matchedStaticImg?.fit ??
+                (height > width
+                  ? ('contain' as const)
+                  : frameType === 'browser'
+                    ? ('cover' as const)
+                    : ('contain' as const)),
+            },
+          };
+        })
       : staticMatch?.galleryItems ?? [];
 
   return {
@@ -302,33 +361,50 @@ export function mapProjectRecordToPortfolio(
     title: record.title,
     category: (record.category ||
       staticMatch?.category ||
-      'E-commerce / Food & Lifestyle') as PortfolioProject['category'],
-    industry: staticMatch?.industry || record.category,
-    client: staticMatch?.client || record.clientDetails || undefined,
-    association: staticMatch?.association,
+      'Other Software Projects') as PortfolioProject['category'],
+    platform: record.platform || staticMatch?.platform || (frameType === 'mobile' ? 'Android' : 'Web'),
+    frameType,
+    iconUrl: record.iconUrl || staticMatch?.iconUrl,
+    industry: record.industry || staticMatch?.industry || record.category,
+    client: record.clientDetails || staticMatch?.client || undefined,
+    association: record.association || staticMatch?.association,
     shortSummary: record.shortSummary,
     overview: record.overview || record.shortSummary,
-    requirements: staticMatch?.requirements ?? [
-      'Responsive modern frontend and mobile experience',
-      'Scalable backend and secure data architecture',
-      'Lead capture and administrative content control',
-    ],
-    objectives: staticMatch?.objectives ?? [
-      'Deliver reliable cross-device user journeys',
-      'Maintain fast load times and clean visual hierarchy',
-    ],
-    challengesList: staticMatch?.challengesList ?? [
-      'Balancing rich interactive features with fast loading speeds',
-      'Maintaining clean UI/UX across mobile, tablet, and desktop viewports',
-    ],
+    requirements:
+      record.requirements && record.requirements.length > 0
+        ? record.requirements
+        : staticMatch?.requirements ?? [
+            'Responsive modern frontend and mobile experience',
+            'Scalable backend and secure data architecture',
+            'Clean administrative management workflows',
+          ],
+    objectives:
+      record.objectives && record.objectives.length > 0
+        ? record.objectives
+        : staticMatch?.objectives ?? [
+            'Deliver reliable cross-device user journeys',
+            'Maintain fast load times and clean visual hierarchy',
+          ],
+    challengesList:
+      record.challengesList && record.challengesList.length > 0
+        ? record.challengesList
+        : staticMatch?.challengesList ?? [
+            'Balancing rich interactive features with fast loading speeds',
+            'Maintaining clean UI/UX across mobile, tablet, and desktop viewports',
+          ],
     challengesNote:
-      staticMatch?.challengesNote ??
+      record.challengesNote ||
+      staticMatch?.challengesNote ||
       'Technical trade-offs verified during milestone scoping and QA.',
-    solutionDelivered: record.tagline || staticMatch?.solutionDelivered || record.shortSummary,
-    solutionApproach: staticMatch?.solutionApproach ?? [
-      'Structured component architecture and clean API contracts',
-      'Cross-device testing and production deployment checks',
-    ],
+    solutionDelivered:
+      record.tagline || staticMatch?.solutionDelivered || record.shortSummary,
+    solutionApproach:
+      record.solutionApproach && record.solutionApproach.length > 0
+        ? record.solutionApproach
+        : staticMatch?.solutionApproach ?? [
+            'Structured component architecture and clean API contracts',
+            'Cross-device testing and production deployment checks',
+          ],
     keyFeatures:
       record.features && record.features.length > 0
         ? record.features
@@ -351,7 +427,8 @@ export function mapProjectRecordToPortfolio(
         ? record.technologies
         : staticMatch?.verifiedTechnologies ?? ['React', 'Next.js', 'Node.js'],
     outcomesNote:
-      staticMatch?.outcomesNote ??
+      record.outcomesNote ||
+      staticMatch?.outcomesNote ||
       'Delivered to verified production scope without unsubstantiated claims.',
     externalUrl,
     externalUrlLabel:
@@ -360,6 +437,9 @@ export function mapProjectRecordToPortfolio(
         : linkType === 'website'
           ? 'Visit Live Website'
           : undefined,
+    googlePlayUrl,
+    appStoreUrl,
+    websiteUrl,
     linkType,
     hasVerifiedAssetsNote:
       staticMatch?.hasVerifiedAssetsNote ??
