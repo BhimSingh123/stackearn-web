@@ -15,6 +15,8 @@ import {
   parseSafeJson,
   revalidatePublicSite,
 } from '@/lib/server/api-helpers';
+import { CMS_TAGS } from '@/lib/server/cms-public';
+import { ALL_CMS_REDIS_KEYS, REDIS_CMS_KEYS } from '@/lib/server/redis-cache';
 import { projectSchema } from '@/packages/shared-validation/src/index';
 import {
   repoDeleteBlog,
@@ -70,7 +72,11 @@ async function handleUpdate(
           resourceId: id,
           details: `Updated CMS page "${updated.title}"`,
         });
-        revalidatePublicSite(['/', '/about', '/website-development', '/contact', '/hire-me']);
+        await revalidatePublicSite(
+          ['/', '/about', '/website-development', '/contact', '/hire-me', `/${updated.slug}`],
+          [CMS_TAGS.pages],
+          [`stackearn:cms:page:${updated.slug}:v1`]
+        );
         return apiOk(updated);
       }
 
@@ -89,10 +95,12 @@ async function handleUpdate(
           details: `Updated project "${updated.title}"`,
         });
         const pathsToRevalidate = ['/', '/portfolio', `/portfolio/${updated.slug}`, '/sitemap.xml'];
+        const redisKeys = [REDIS_CMS_KEYS.projects, `stackearn:cms:project:${updated.slug}:v1`];
         if (prevSlug && prevSlug !== updated.slug) {
           pathsToRevalidate.push(`/portfolio/${prevSlug}`);
+          redisKeys.push(`stackearn:cms:project:${prevSlug}:v1`);
         }
-        revalidatePublicSite(pathsToRevalidate);
+        await revalidatePublicSite(pathsToRevalidate, [CMS_TAGS.projects], redisKeys);
         return apiOk(updated);
       }
 
@@ -106,7 +114,11 @@ async function handleUpdate(
           resourceId: id,
           details: `Updated service "${updated.title}"`,
         });
-        revalidatePublicSite(['/', '/services']);
+        await revalidatePublicSite(
+          ['/', '/services', `/services/${updated.slug}`, '/sitemap.xml'],
+          [CMS_TAGS.services, CMS_TAGS.publicBundle],
+          [REDIS_CMS_KEYS.services, REDIS_CMS_KEYS.publicBundle, `stackearn:cms:service:${updated.slug}:v1`]
+        );
         return apiOk(updated);
       }
 
@@ -120,7 +132,11 @@ async function handleUpdate(
           resourceId: id,
           details: `Updated industry "${updated.name}"`,
         });
-        revalidatePublicSite(['/', '/industries']);
+        await revalidatePublicSite(
+          ['/', '/industries', `/industries/${updated.slug}`, '/sitemap.xml'],
+          [CMS_TAGS.industries],
+          [REDIS_CMS_KEYS.industries, `stackearn:cms:industry:${updated.slug}:v1`]
+        );
         return apiOk(updated);
       }
 
@@ -134,7 +150,11 @@ async function handleUpdate(
           resourceId: id,
           details: `Updated blog "${updated.title}"`,
         });
-        revalidatePublicSite(['/', '/blog']);
+        await revalidatePublicSite(
+          ['/', '/blog', `/blog/${updated.slug}`, '/sitemap.xml'],
+          [CMS_TAGS.blogs],
+          [REDIS_CMS_KEYS.blogs, `stackearn:cms:blog:${updated.slug}:v1`]
+        );
         return apiOk(updated);
       }
 
@@ -148,7 +168,7 @@ async function handleUpdate(
           resourceId: id,
           details: `Updated team member "${updated.name}"`,
         });
-        revalidatePublicSite(['/about']);
+        await revalidatePublicSite(['/about'], [CMS_TAGS.team], [REDIS_CMS_KEYS.team]);
         return apiOk(updated);
       }
 
@@ -162,7 +182,11 @@ async function handleUpdate(
           resourceId: id,
           details: `Updated testimonial "${updated.clientName}"`,
         });
-        revalidatePublicSite(['/']);
+        await revalidatePublicSite(
+          ['/'],
+          [CMS_TAGS.testimonials],
+          [REDIS_CMS_KEYS.testimonials]
+        );
         return apiOk(updated);
       }
 
@@ -247,7 +271,11 @@ export async function DELETE(
           resourceId: id,
           details: 'Deleted portfolio project.',
         });
-        revalidatePublicSite(['/', '/portfolio', '/sitemap.xml']);
+        await revalidatePublicSite(
+          ['/', '/portfolio', '/sitemap.xml'],
+          [CMS_TAGS.projects],
+          ALL_CMS_REDIS_KEYS
+        );
         return apiOk({ deleted: true });
       }
 
@@ -262,7 +290,11 @@ export async function DELETE(
           resourceId: id,
           details: 'Deleted service.',
         });
-        revalidatePublicSite(['/', '/services']);
+        await revalidatePublicSite(
+          ['/', '/services', '/sitemap.xml'],
+          [CMS_TAGS.services, CMS_TAGS.publicBundle],
+          ALL_CMS_REDIS_KEYS
+        );
         return apiOk({ deleted: true });
       }
 
@@ -277,7 +309,11 @@ export async function DELETE(
           resourceId: id,
           details: 'Deleted industry.',
         });
-        revalidatePublicSite(['/', '/industries']);
+        await revalidatePublicSite(
+          ['/', '/industries', '/sitemap.xml'],
+          [CMS_TAGS.industries],
+          ALL_CMS_REDIS_KEYS
+        );
         return apiOk({ deleted: true });
       }
 
@@ -292,7 +328,11 @@ export async function DELETE(
           resourceId: id,
           details: 'Deleted blog article.',
         });
-        revalidatePublicSite(['/', '/blog']);
+        await revalidatePublicSite(
+          ['/', '/blog', '/sitemap.xml'],
+          [CMS_TAGS.blogs],
+          ALL_CMS_REDIS_KEYS
+        );
         return apiOk({ deleted: true });
       }
 
@@ -301,7 +341,7 @@ export async function DELETE(
         if (!auth.ok) return apiError(auth.error, auth.status);
         const removed = await repoDeleteTeamMember(id);
         if (!removed) return apiError('Team member not found.', 404);
-        revalidatePublicSite(['/about']);
+        await revalidatePublicSite(['/about'], [CMS_TAGS.team], [REDIS_CMS_KEYS.team]);
         return apiOk({ deleted: true });
       }
 
@@ -310,7 +350,11 @@ export async function DELETE(
         if (!auth.ok) return apiError(auth.error, auth.status);
         const removed = await repoDeleteTestimonial(id);
         if (!removed) return apiError('Testimonial not found.', 404);
-        revalidatePublicSite(['/']);
+        await revalidatePublicSite(
+          ['/'],
+          [CMS_TAGS.testimonials],
+          [REDIS_CMS_KEYS.testimonials]
+        );
         return apiOk({ deleted: true });
       }
 
@@ -319,6 +363,11 @@ export async function DELETE(
         if (!auth.ok) return apiError(auth.error, auth.status);
         const removed = await repoDeleteRedirect(id);
         if (!removed) return apiError('Redirect rule not found.', 404);
+        await revalidatePublicSite(
+          ['/'],
+          [CMS_TAGS.publicBundle, CMS_TAGS.site],
+          [REDIS_CMS_KEYS.publicBundle]
+        );
         return apiOk({ deleted: true });
       }
 

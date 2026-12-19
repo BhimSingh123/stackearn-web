@@ -19,6 +19,7 @@ import PortfolioCard from '@/components/PortfolioCard';
 import QuoteForm from '@/components/QuoteForm';
 import { ServiceHeroVisual } from '@/components/ProjectVisual';
 import { COMPANY_INFO, resolveServiceBySlug } from '@/lib/stackearn-data';
+import { isMongoConfigured } from '@/lib/server/mongo-connection';
 import {
   getPublishedProjects,
   getPublishedServiceBySlug,
@@ -29,7 +30,18 @@ import {
   mapServiceRecordToItem,
 } from '@/lib/server/public-mappers';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
+export const dynamicParams = true;
+
+export async function generateStaticParams() {
+  if (!isMongoConfigured()) return [];
+  try {
+    const services = await getPublishedServices();
+    return services.map((s) => ({ slug: s.slug }));
+  } catch {
+    return [];
+  }
+}
 
 export async function generateMetadata({
   params,

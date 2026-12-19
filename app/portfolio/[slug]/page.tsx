@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
@@ -27,13 +28,25 @@ import {
   isVerifiedPlayStoreUrl,
   isVerifiedWebsiteUrl,
 } from '@/lib/portfolio-utils';
+import { isMongoConfigured } from '@/lib/server/mongo-connection';
 import {
   getPublishedProjectBySlug,
   getPublishedProjects,
 } from '@/lib/server/cms-public';
 import { mapProjectRecordToPortfolio } from '@/lib/server/public-mappers';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
+export const dynamicParams = true;
+
+export async function generateStaticParams() {
+  if (!isMongoConfigured()) return [];
+  try {
+    const projects = await getPublishedProjects();
+    return projects.map((p) => ({ slug: p.slug }));
+  } catch {
+    return [];
+  }
+}
 
 export async function generateMetadata({
   params,
@@ -187,10 +200,13 @@ export default async function PortfolioDetailPage({
                 <div className="mt-4 flex items-center gap-4">
                   {project.iconUrl && (
                     <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#DCE7F5] bg-white p-1.5 shadow-sm">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
+                      <Image
                         src={project.iconUrl}
                         alt={`${project.title} icon`}
+                        width={64}
+                        height={64}
+                        sizes="64px"
+                        referrerPolicy="no-referrer"
                         className="h-full w-full rounded-xl object-contain"
                       />
                     </div>

@@ -4,6 +4,7 @@ import {
   getCaptchaCodeForToken,
   renderCaptchaSvg,
 } from '@/lib/captcha';
+import { buildPrivateHeaders } from '@/lib/server/api-helpers';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,15 +16,17 @@ export async function GET(request: NextRequest) {
   if (render === 'svg' && token) {
     const code = getCaptchaCodeForToken(token);
     if (!code) {
-      return new NextResponse('Expired challenge', { status: 404 });
+      return new NextResponse('Expired challenge', {
+        status: 404,
+        headers: buildPrivateHeaders(),
+      });
     }
     const svg = renderCaptchaSvg(code);
     return new NextResponse(svg, {
       status: 200,
-      headers: {
+      headers: buildPrivateHeaders({
         'Content-Type': 'image/svg+xml; charset=utf-8',
-        'Cache-Control': 'no-store, no-cache, must-revalidate',
-      },
+      }),
     });
   }
 
@@ -36,9 +39,7 @@ export async function GET(request: NextRequest) {
     },
     {
       status: 200,
-      headers: {
-        'Cache-Control': 'no-store, no-cache, must-revalidate',
-      },
+      headers: buildPrivateHeaders(),
     }
   );
 }

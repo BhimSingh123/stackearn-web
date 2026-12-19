@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import path from 'path';
 import type { NextRequest } from 'next/server';
 import { getOrCreateLocalSecret } from './local-secret-store';
+import { isRedisConfigured, redisCheckRateLimit } from './redis-cache';
 
 const globalForSec = globalThis as unknown as {
   __stackearnSecKey?: Buffer;
@@ -84,6 +85,18 @@ export function checkRateLimit(
   timestamps.push(now);
   store.set(bucketKey, timestamps);
   return { allowed: true, remaining: Math.max(0, maxRequests - timestamps.length) };
+}
+
+export async function checkRateLimitAsync(
+  bucketKey: string,
+  maxRequests: number,
+  windowMs = 5 * 60 * 1000
+): Promise<{ allowed: boolean; remaining: number }> {
+  if (isRedisConfigured()) {
+    const redisResult = await redisCheckRateLimit(bucketKey, maxRequests, windowMs);
+    if (redisResult) return redisResult;
+  }
+  return checkRateLimit(bucketKey, maxRequests, windowMs);
 }
 
 export function stripHtmlTags(input: string): string {

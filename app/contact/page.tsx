@@ -16,7 +16,7 @@ import {
   getPublishedPageBySlug,
 } from '@/lib/server/cms-public';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
 
 export async function generateMetadata(): Promise<Metadata> {
   const [pageDoc, bundle] = await Promise.all([

@@ -11,6 +11,7 @@ import {
   BlogSectionIllustration,
 } from '@/components/ProjectVisual';
 import { COMPANY_INFO } from '@/lib/stackearn-data';
+import { isMongoConfigured } from '@/lib/server/mongo-connection';
 import {
   getPublishedBlogBySlug,
   getPublishedBlogs,
@@ -19,7 +20,18 @@ import {
 } from '@/lib/server/cms-public';
 import { mapBlogRecordToArticle } from '@/lib/server/public-mappers';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
+export const dynamicParams = true;
+
+export async function generateStaticParams() {
+  if (!isMongoConfigured()) return [];
+  try {
+    const blogs = await getPublishedBlogs();
+    return blogs.map((b) => ({ slug: b.slug }));
+  } catch {
+    return [];
+  }
+}
 
 export async function generateMetadata({
   params,

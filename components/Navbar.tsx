@@ -19,6 +19,7 @@ import BrandLogo from './BrandLogo';
 import SocialLinks from './SocialLinks';
 import { SERVICES } from '@/lib/stackearn-data';
 import { INDUSTRIES, type IndustryIconName } from '@/lib/industries-data';
+import { fetchPublicBundleOnce } from '@/lib/public-bundle-client';
 
 const INDUSTRY_ICONS: Record<
   IndustryIconName,
@@ -108,11 +109,9 @@ export default function Navbar() {
 
   useEffect(() => {
     let active = true;
-    fetch('/api/v1/public-bundle', { cache: 'no-store' })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((payload) => {
-        if (!active || !payload?.data) return;
-        const d = payload.data;
+    fetchPublicBundleOnce()
+      .then((d) => {
+        if (!active || !d) return;
         if (d.navigation?.headerLinks?.length) {
           const sorted = [...(d.navigation.headerLinks as NavLinkState[])]
             .filter((l) => l.enabled)

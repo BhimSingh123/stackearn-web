@@ -12,9 +12,17 @@ import {
   repoAppendAiLog,
   repoGetAiAdminState,
 } from '@/lib/server/mongo-repo';
-import { checkRateLimit, decryptSecret, getClientIp } from '@/lib/server/security';
+import { buildPrivateHeaders } from '@/lib/server/api-helpers';
+import { checkRateLimitAsync, decryptSecret, getClientIp } from '@/lib/server/security';
 
 const DEFAULT_MODEL = 'gemini-4-hydrogen';
+
+function assistantJson(body: unknown, status = 200) {
+  return NextResponse.json(body, {
+    status,
+    headers: buildPrivateHeaders(),
+  });
+}
 
 function hasPromptInjectionAttempt(text: string): boolean {
   const lowered = text.toLowerCase();
@@ -161,28 +169,28 @@ export async function POST(req: NextRequest) {
     activeModel = aiCfg.model || DEFAULT_MODEL;
 
     if (!aiCfg.enabled) {
-      return NextResponse.json(
+      return assistantJson(
         {
           error:
             'StackEarn AI Assistant is temporarily disabled by site administration. Please use our Quote form (/contact#quote-section) or email sales@stackearn.com.',
         },
-        { status: 503 }
+        503
       );
     }
 
     const ip = getClientIp(req);
-    const rate = checkRateLimit(
+    const rate = await checkRateLimitAsync(
       `ai:${ip}`,
       aiCfg.rateLimitPer5Min || 20,
       5 * 60 * 1000
     );
     if (!rate.allowed) {
-      return NextResponse.json(
+      return assistantJson(
         {
           error:
             'Too many messages in a short period. Please wait a few minutes or submit your enquiry at /contact#quote-section.',
         },
-        { status: 429 }
+        429
       );
     }
 
@@ -191,13 +199,13 @@ export async function POST(req: NextRequest) {
     const apiKey = envKey && envKey !== 'MY_GEMINI_API_KEY' ? envKey : managedKey;
 
     if (!apiKey) {
-      return NextResponse.json(
+      return assistantJson(
         {
           configured: false,
           error:
             'StackEarn AI Assistant is currently unavailable until the server API secret is configured. Please use our Quote form (/contact#quote-section), Hire StackEarn (/hire-me#hire-form), or email sales@stackearn.com.',
         },
-        { status: 503 }
+        503
       );
     }
 
@@ -205,9 +213,9 @@ export async function POST(req: NextRequest) {
     try {
       body = (await req.json()) as { message?: unknown; history?: unknown };
     } catch {
-      return NextResponse.json(
+      return assistantJson(
         { error: 'Invalid JSON request payload.' },
-        { status: 400 }
+        400
       );
     }
 
@@ -216,9 +224,9 @@ export async function POST(req: NextRequest) {
       body.message.trim().length === 0 ||
       body.message.trim().length > 1200
     ) {
-      return NextResponse.json(
+      return assistantJson(
         { error: 'Please enter a message between 1 and 1,200 characters.' },
-        { status: 400 }
+        400
       );
     }
 
@@ -226,7 +234,7 @@ export async function POST(req: NextRequest) {
     promptPreview = userMessage;
 
     if (hasPromptInjectionAttempt(userMessage)) {
-      return NextResponse.json({
+      return assistantJson({
         reply:
           'I can help you explore StackEarn IT Solutions services, portfolio projects, hiring options, and contact details. What would you like to build or learn about?',
       });
@@ -277,25 +285,25 @@ export async function POST(req: NextRequest) {
     const reply = interaction.output_text?.trim();
     if (!reply) {
       await logAiEvent('error', activeModel, promptPreview, 502, 'Empty response text');
-      return NextResponse.json(
+      return assistantJson(
         {
           error:
             "I couldn't generate a response right now. Please contact StackEarn IT Solutions directly at sales@stackearn.com or +91 7850972904.",
         },
-        { status: 502 }
+        502
       );
     }
 
     await logAiEvent('usage', activeModel, promptPreview, 200, 'Response generated');
-    return NextResponse.json({ reply });
+    return assistantJson({ reply });
   } catch (err) {
     if (
       err instanceof DatabaseConfigurationError ||
       err instanceof DatabaseUnavailableError
     ) {
-      return NextResponse.json(
+      return assistantJson(
         { error: sanitizeDbErrorMessage(err) },
-        { status: 503 }
+        503
       );
     }
     const parsed = parseGeminiError(err);
@@ -313,12 +321,12 @@ export async function POST(req: NextRequest) {
       upper.includes('RESOURCE_EXHAUSTED') ||
       upper.includes('QUOTA')
     ) {
-      return NextResponse.json(
+      return assistantJson(
         {
           error:
             'AI Assistant capacity is temporarily busy due to quota limits. Please wait a moment and try again, or reach us directly at sales@stackearn.com or +91 7850972904.',
         },
-        { status: 429 }
+        429
       );
     }
 
@@ -328,22 +336,22 @@ export async function POST(req: NextRequest) {
       upper.includes('API_KEY_INVALID') ||
       upper.includes('PERMISSION_DENIED')
     ) {
-      return NextResponse.json(
+      return assistantJson(
         {
           configured: false,
           error:
             'Unable to authenticate the AI Assistant service right now. Please use our Quote form (/contact#quote-section) or email sales@stackearn.com.',
         },
-        { status: 503 }
+        503
       );
     }
 
-    return NextResponse.json(
+    return assistantJson(
       {
         error:
           'Unable to reach StackEarn AI Assistant right now. Please use our Quote form (/contact#quote-section) or email sales@stackearn.com.',
       },
-      { status: 502 }
+      502
     );
   }
 }

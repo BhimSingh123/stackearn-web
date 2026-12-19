@@ -6,6 +6,7 @@ import { recordAuditLog, requirePermission } from '@/lib/server/auth';
 import {
   apiError,
   apiOk,
+  buildPrivateHeaders,
   handleApiError,
   paginateList,
   parseSafeJson,
@@ -37,13 +38,20 @@ export async function GET(req: NextRequest) {
     const to = sp.get('to') ? new Date(sp.get('to')!).getTime() : null;
     const exportFormat = sp.get('export');
 
-    const { filtered: items, allTotal, statusCounts } = await repoListLeads({
+    const pageNum = Math.max(1, Number(sp.get('page') || 1) || 1);
+    const limitNum = Math.min(100, Math.max(1, Number(sp.get('limit') || 20) || 20));
+    const isCsvExport = exportFormat === 'csv';
+
+    const { filtered: items, allTotal, filteredTotal, statusCounts } = await repoListLeads({
       search,
       status,
       service,
       source,
       fromMs: from,
       toMs: to,
+      page: isCsvExport ? undefined : pageNum,
+      limit: isCsvExport ? undefined : limitNum,
+      exportAll: isCsvExport,
     });
 
     if (exportFormat === 'csv') {
@@ -102,24 +110,38 @@ export async function GET(req: NextRequest) {
 
       return new NextResponse(csv, {
         status: 200,
-        headers: {
+        headers: buildPrivateHeaders({
           'Content-Type': 'text/csv; charset=utf-8',
           'Content-Disposition': `attachment; filename="stackearn-leads-${new Date().toISOString().slice(0, 10)}.csv"`,
-        },
+        }),
       });
     }
 
-    const paged = paginateList(items, sp.get('page'), sp.get('limit'), 20);
+    const usesPreSlicedDbPage = typeof filteredTotal === 'number' && items.length <= limitNum && filteredTotal >= items.length && (allTotal === 0 || filteredTotal !== items.length || pageNum === 1);
+    const meta = usesPreSlicedDbPage
+      ? {
+          total: filteredTotal,
+          page: pageNum,
+          limit: limitNum,
+          totalPages: Math.max(1, Math.ceil(filteredTotal / limitNum)),
+        }
+      : paginateList(items, sp.get('page'), sp.get('limit'), 20).meta;
+    const responseItems = usesPreSlicedDbPage
+      ? items
+      : paginateList(items, sp.get('page'), sp.get('limit'), 20).items;
 
-    return NextResponse.json({
-      success: true,
-      data: paged.items,
-      meta: paged.meta,
-      counts: {
-        total: allTotal,
-        ...statusCounts,
+    return NextResponse.json(
+      {
+        success: true,
+        data: responseItems,
+        meta,
+        counts: {
+          total: allTotal,
+          ...statusCounts,
+        },
       },
-    });
+      { headers: buildPrivateHeaders() }
+    );
   } catch (err) {
     return handleApiError(err, 'Unable to load leads.');
   }

@@ -48,7 +48,7 @@ import {
   mapServiceRecordToItem,
 } from '@/lib/server/public-mappers';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
 
 export async function generateMetadata(): Promise<Metadata> {
   const homePage = await getPublishedPageBySlug('home');

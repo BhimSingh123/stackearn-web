@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Loader2, RefreshCw, ShieldCheck } from 'lucide-react';
+import { fetchPublicBundleOnce } from '@/lib/public-bundle-client';
 
 declare global {
   interface Window {
@@ -60,33 +61,16 @@ export function useHumanVerification(formKey?: string) {
     let active = true;
     (async () => {
       try {
-        const bundleRes = await fetch('/api/v1/public-bundle', { cache: 'no-store' });
-        if (bundleRes.ok) {
-          const json = (await bundleRes.json()) as {
-            data?: {
-              services?: Array<{ title: string }>;
-              siteSettings?: {
-                securitySettings?: {
-                  captchaMode?: 'svg-captcha' | 'turnstile' | 'disabled' | 'none';
-                  turnstileSiteKey?: string;
-                };
-                forms?: Array<{
-                  key: string;
-                  enabled: boolean;
-                  captchaProtected: boolean;
-                  successMessage: string;
-                }>;
-              };
-            };
-          };
-          const sec = json.data?.siteSettings?.securitySettings;
-          const forms = json.data?.siteSettings?.forms || [];
+        const bundleData = await fetchPublicBundleOnce();
+        if (bundleData) {
+          const sec = bundleData.siteSettings?.securitySettings;
+          const forms = bundleData.siteSettings?.forms || [];
           const formConfig = formKey
             ? forms.find((f) => f.key === formKey)
             : undefined;
 
-          if (active && json.data?.services?.length) {
-            setDynamicServices(json.data.services.map((s) => s.title));
+          if (active && bundleData.services?.length) {
+            setDynamicServices(bundleData.services.map((s) => s.title));
           }
           if (active && formConfig) {
             setFormEnabled(formConfig.enabled);

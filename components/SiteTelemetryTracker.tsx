@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Megaphone, ShieldAlert, X } from 'lucide-react';
+import { fetchPublicBundleOnce } from '@/lib/public-bundle-client';
 
 interface PublicSiteBannerState {
   faviconUrl?: string;
@@ -30,6 +31,8 @@ export default function SiteTelemetryTracker() {
   const router = useRouter();
   const [siteState, setSiteState] = useState<PublicSiteBannerState | null>(null);
   const [cookieDismissed, setCookieDismissed] = useState(false);
+  const redirectsRef = useRef<RedirectEntry[]>([]);
+  const bundleAppliedRef = useRef(false);
 
   useEffect(() => {
     if (!pathname || pathname.startsWith('/admin')) return;
@@ -50,31 +53,72 @@ export default function SiteTelemetryTracker() {
   }, [pathname]);
 
   useEffect(() => {
-    if (pathname?.startsWith('/admin')) return;
-    let active = true;
-    fetch('/api/v1/public-bundle')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((res) => {
-        if (!active || !res?.data) return;
+    const handleWhatsAppClick = (e: MouseEvent) => {
+      if (window.location.pathname.startsWith('/admin')) return;
+      const anchor = (e.target as HTMLElement)?.closest('a');
+      if (!anchor) return;
+      const href = anchor.getAttribute('href') || '';
+      if (href.includes('wa.me') || href.includes('whatsapp.com')) {
+        const params = new URLSearchParams(window.location.search);
+        void fetch('/api/v1/analytics/track', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            eventType: 'whatsapp_click',
+            path: window.location.pathname,
+            source: 'whatsapp',
+            utmSource: params.get('utm_source') || '',
+            utmMedium: params.get('utm_medium') || '',
+            utmCampaign: params.get('utm_campaign') || '',
+          }),
+        }).catch(() => {});
+      }
+    };
 
-        // Check active CMS URL redirects
-        const redirects = (res.data.redirects || []) as RedirectEntry[];
-        if (pathname && redirects.length > 0) {
-          const normalized = pathname.replace(/\/+$/, '') || '/';
-          const match = redirects.find(
-            (r) => (r.fromPath.replace(/\/+$/, '') || '/') === normalized
-          );
-          if (match && match.toPath && match.toPath !== pathname) {
-            if (/^https?:\/\//.test(match.toPath)) {
-              window.location.replace(match.toPath);
-            } else {
-              router.replace(match.toPath);
-            }
-            return;
-          }
+    document.addEventListener('click', handleWhatsAppClick);
+    return () => {
+      document.removeEventListener('click', handleWhatsAppClick);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!pathname || pathname.startsWith('/admin')) return;
+
+    const applyRedirect = (redirects: RedirectEntry[], currentPath: string) => {
+      if (!currentPath || redirects.length === 0) return false;
+      const normalized = currentPath.replace(/\/+$/, '') || '/';
+      const match = redirects.find(
+        (r) => (r.fromPath.replace(/\/+$/, '') || '/') === normalized
+      );
+      if (match && match.toPath && match.toPath !== currentPath) {
+        if (/^https?:\/\//.test(match.toPath)) {
+          window.location.replace(match.toPath);
+        } else {
+          router.replace(match.toPath);
+        }
+        return true;
+      }
+      return false;
+    };
+
+    if (bundleAppliedRef.current) {
+      applyRedirect(redirectsRef.current, pathname);
+      return;
+    }
+
+    let active = true;
+    fetchPublicBundleOnce()
+      .then((d) => {
+        if (!active || !d) return;
+        bundleAppliedRef.current = true;
+
+        const redirects = (d.redirects || []) as RedirectEntry[];
+        redirectsRef.current = redirects;
+        if (applyRedirect(redirects, window.location.pathname)) {
+          return;
         }
 
-        const settings = res.data.siteSettings as PublicSiteBannerState | undefined;
+        const settings = d.siteSettings as PublicSiteBannerState | undefined;
         if (settings) {
           setSiteState(settings);
           if (settings.primaryColor) {
@@ -108,7 +152,7 @@ export default function SiteTelemetryTracker() {
           }
         }
 
-        const gaId = res.data.seoSettings?.googleAnalyticsId as string | undefined;
+        const gaId = d.seoSettings?.googleAnalyticsId as string | undefined;
         if (
           gaId &&
           /^(G|AW|UA)-[A-Z0-9-]+$/i.test(gaId.trim()) &&
@@ -128,31 +172,8 @@ export default function SiteTelemetryTracker() {
       })
       .catch(() => {});
 
-    const handleWhatsAppClick = (e: MouseEvent) => {
-      const anchor = (e.target as HTMLElement)?.closest('a');
-      if (!anchor) return;
-      const href = anchor.getAttribute('href') || '';
-      if (href.includes('wa.me') || href.includes('whatsapp.com')) {
-        const params = new URLSearchParams(window.location.search);
-        void fetch('/api/v1/analytics/track', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            eventType: 'whatsapp_click',
-            path: window.location.pathname,
-            source: 'whatsapp',
-            utmSource: params.get('utm_source') || '',
-            utmMedium: params.get('utm_medium') || '',
-            utmCampaign: params.get('utm_campaign') || '',
-          }),
-        }).catch(() => {});
-      }
-    };
-
-    document.addEventListener('click', handleWhatsAppClick);
     return () => {
       active = false;
-      document.removeEventListener('click', handleWhatsAppClick);
     };
   }, [pathname, router]);
 

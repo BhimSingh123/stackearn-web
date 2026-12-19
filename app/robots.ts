@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { getPublicNavigationAndFooter } from '@/lib/server/cms-public';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 3600;
 
 const BASE_URL = process.env.APP_URL || 'https://stackearn.com';
 

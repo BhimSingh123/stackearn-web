@@ -502,6 +502,30 @@ const EncryptedSecretSchema = new Schema(
   { timestamps: true, collection: 'encrypted_secrets' }
 );
 
+ServiceSchema.index({ status: 1, order: 1 });
+IndustrySchema.index({ status: 1, order: 1 });
+ProjectSchema.index({ status: 1, order: 1 });
+ProjectSchema.index({ status: 1, featured: 1, order: 1 });
+ProjectSchema.index({ status: 1, category: 1, order: 1 });
+BlogSchema.index({ status: 1, publishedAt: -1, createdAt: -1 });
+BlogSchema.index({ status: 1, category: 1, publishedAt: -1 });
+TeamMemberSchema.index({ status: 1, order: 1 });
+TestimonialSchema.index({ status: 1, order: 1 });
+LeadSchema.index({ status: 1, submittedAt: -1 });
+LeadSchema.index({ email: 1, submittedAt: -1 });
+LeadSchema.index({ phone: 1, submittedAt: -1 });
+LeadSchema.index({ assignedToId: 1, status: 1 });
+SessionSchema.index({ id: 1, userId: 1, active: 1 });
+SessionSchema.index({ userId: 1, createdAt: -1 });
+AuditLogSchema.index({ createdAt: -1 });
+AuditLogSchema.index({ action: 1, createdAt: -1 });
+AnalyticsEventSchema.index({ createdAt: -1 });
+AnalyticsEventSchema.index({ eventType: 1, createdAt: -1 });
+NotificationSchema.index({ read: 1, createdAt: -1 });
+AiLogSchema.index({ createdAt: -1 });
+EmailLogSchema.index({ idempotencyKey: 1, status: 1 });
+RedirectSchema.index({ active: 1, fromPath: 1 });
+
 export function getMongoModels() {
   return {
     Permission: getOrCreateModel('Permission', PermissionSchema),

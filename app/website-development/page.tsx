@@ -26,7 +26,7 @@ import QuoteForm from '@/components/QuoteForm';
 import { COMPANY_INFO } from '@/lib/stackearn-data';
 import { getPublishedPageBySlug } from '@/lib/server/cms-public';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
 
 const PAGE_URL = 'https://stackearn.com/website-development';
 const PAGE_TITLE =

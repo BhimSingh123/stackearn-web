@@ -30,7 +30,7 @@ import {
   repoRecordUserLogin,
   repoRevokeSessionWithScope,
 } from '@/lib/server/mongo-repo';
-import { checkRateLimit, getClientIp } from '@/lib/server/security';
+import { checkRateLimitAsync, getClientIp } from '@/lib/server/security';
 
 function setSessionCookie(response: NextResponse, token: string) {
   const isHttps =
@@ -186,7 +186,7 @@ export async function POST(
     }
 
     if (action === 'login') {
-      const rate = checkRateLimit(`login:${ip}`, 15, 5 * 60 * 1000);
+      const rate = await checkRateLimitAsync(`login:${ip}`, 15, 5 * 60 * 1000);
       if (!rate.allowed) {
         return apiError('Too many login attempts. Please wait 5 minutes.', 429);
       }

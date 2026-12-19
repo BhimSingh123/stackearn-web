@@ -82,6 +82,10 @@ export class ValidationRuleError extends Error {
   }
 }
 
+function escapeRegex(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 function isDuplicateKeyError(err: unknown): boolean {
   return Boolean(
     err &&
@@ -240,12 +244,12 @@ export async function repoGetPublicBundle() {
     models.PopupSettings.findOne({ key: 'main' }).lean(),
     models.Service.find({ status: 'published' })
       .sort({ order: 1 })
-      .select('title slug order')
+      .select('title slug order -_id')
       .lean(),
-    models.SiteSettings.findOne({ key: 'main' }).lean(),
-    models.SeoSettings.findOne({ key: 'main' }).lean(),
-    models.Redirect.find({ active: true }).lean(),
-    models.AiSettings.findOne({ key: 'main' }).lean(),
+    models.SiteSettings.findOne({ key: 'main' }).select('payload -_id').lean(),
+    models.SeoSettings.findOne({ key: 'main' }).select('payload -_id').lean(),
+    models.Redirect.find({ active: true }).select('fromPath toPath statusCode -_id').lean(),
+    models.AiSettings.findOne({ key: 'main' }).select('payload -_id').lean(),
   ]);
 
   const navClean = navDoc
@@ -397,10 +401,11 @@ export async function repoGetPublishedBlogs(): Promise<BlogRecord[]> {
       .sort((a, b) => (b.publishedAt || b.createdAt).localeCompare(a.publishedAt || a.createdAt));
   }
   await connectToMongo();
-  const docs = await getMongoModels().Blog.find({ status: 'published' }).lean();
-  return cleanMongoArray<BlogRecord>(docs).sort((a, b) =>
-    (b.publishedAt || b.createdAt).localeCompare(a.publishedAt || a.createdAt)
-  );
+  const docs = await getMongoModels()
+    .Blog.find({ status: 'published' })
+    .sort({ publishedAt: -1, createdAt: -1 })
+    .lean();
+  return cleanMongoArray<BlogRecord>(docs);
 }
 
 export async function repoGetPublishedBlogBySlug(slug: string): Promise<BlogRecord | undefined> {
@@ -1266,35 +1271,42 @@ export async function repoListBlogs(params: {
   category?: string;
   search?: string;
 }): Promise<BlogRecord[]> {
-  let items: BlogRecord[];
   if (!isMongoRequired()) {
     const db = await readDb();
-    items = [...db.blogs];
-  } else {
-    await connectToMongo();
-    const filter: Record<string, unknown> = {};
-    if (!params.isAdmin) filter.status = 'published';
-    else if (params.status && params.status !== 'all') filter.status = params.status;
-    const docs = await getMongoModels().Blog.find(filter).lean();
-    items = cleanMongoArray<BlogRecord>(docs);
+    let items = [...db.blogs].sort((a, b) =>
+      (b.publishedAt || b.createdAt).localeCompare(a.publishedAt || a.createdAt)
+    );
+    if (!params.isAdmin) items = items.filter((b) => b.status === 'published');
+    if (params.status && params.status !== 'all') items = items.filter((b) => b.status === params.status);
+    if (params.category && params.category !== 'all') {
+      const cat = params.category.toLowerCase();
+      items = items.filter((b) => b.category.toLowerCase() === cat);
+    }
+    if (params.search) {
+      const s = params.search.toLowerCase();
+      items = items.filter(
+        (b) => b.title.toLowerCase().includes(s) || b.excerpt.toLowerCase().includes(s)
+      );
+    }
+    return items;
   }
 
-  items.sort((a, b) =>
-    (b.publishedAt || b.createdAt).localeCompare(a.publishedAt || a.createdAt)
-  );
-  if (!params.isAdmin) items = items.filter((b) => b.status === 'published');
-  if (params.status && params.status !== 'all') items = items.filter((b) => b.status === params.status);
+  await connectToMongo();
+  const filter: Record<string, unknown> = {};
+  if (!params.isAdmin) filter.status = 'published';
+  else if (params.status && params.status !== 'all') filter.status = params.status;
   if (params.category && params.category !== 'all') {
-    const cat = params.category.toLowerCase();
-    items = items.filter((b) => b.category.toLowerCase() === cat);
+    filter.category = { $regex: `^${escapeRegex(params.category)}$`, $options: 'i' };
   }
   if (params.search) {
-    const s = params.search.toLowerCase();
-    items = items.filter(
-      (b) => b.title.toLowerCase().includes(s) || b.excerpt.toLowerCase().includes(s)
-    );
+    const rx = { $regex: escapeRegex(params.search), $options: 'i' };
+    filter.$or = [{ title: rx }, { excerpt: rx }];
   }
-  return items;
+  const docs = await getMongoModels()
+    .Blog.find(filter)
+    .sort({ publishedAt: -1, createdAt: -1 })
+    .lean();
+  return cleanMongoArray<BlogRecord>(docs);
 }
 
 export async function repoCreateBlog(record: BlogRecord): Promise<BlogRecord> {
@@ -2171,34 +2183,40 @@ export async function repoListAuditLogs(params: {
   action?: string;
   search?: string;
 }): Promise<AuditLogRecord[]> {
-  let logs: AuditLogRecord[];
   if (!isMongoRequired()) {
     const db = await readDb();
-    logs = [...db.auditLogs];
-  } else {
-    await connectToMongo();
-    const docs = await getMongoModels()
-      .AuditLog.find()
-      .sort({ createdAt: -1 })
-      .limit(500)
-      .lean();
-    logs = cleanMongoArray<AuditLogRecord>(docs);
+    let logs = [...db.auditLogs];
+    if (params.action) {
+      const af = params.action.toLowerCase();
+      logs = logs.filter((l) => l.action.toLowerCase().includes(af));
+    }
+    if (params.search) {
+      const s = params.search.toLowerCase();
+      logs = logs.filter(
+        (l) =>
+          l.actorEmail.toLowerCase().includes(s) ||
+          l.details.toLowerCase().includes(s) ||
+          l.resource.toLowerCase().includes(s)
+      );
+    }
+    return logs;
   }
 
+  await connectToMongo();
+  const filter: Record<string, unknown> = {};
   if (params.action) {
-    const af = params.action.toLowerCase();
-    logs = logs.filter((l) => l.action.toLowerCase().includes(af));
+    filter.action = { $regex: escapeRegex(params.action), $options: 'i' };
   }
   if (params.search) {
-    const s = params.search.toLowerCase();
-    logs = logs.filter(
-      (l) =>
-        l.actorEmail.toLowerCase().includes(s) ||
-        l.details.toLowerCase().includes(s) ||
-        l.resource.toLowerCase().includes(s)
-    );
+    const rx = { $regex: escapeRegex(params.search), $options: 'i' };
+    filter.$or = [{ actorEmail: rx }, { details: rx }, { resource: rx }];
   }
-  return logs;
+  const docs = await getMongoModels()
+    .AuditLog.find(filter)
+    .sort({ createdAt: -1 })
+    .limit(500)
+    .lean();
+  return cleanMongoArray<AuditLogRecord>(docs);
 }
 
 // ---------------------------------------------------------------------------
@@ -2353,59 +2371,131 @@ export async function repoListLeads(params: {
   source?: string;
   fromMs?: number | null;
   toMs?: number | null;
+  page?: number;
+  limit?: number;
+  exportAll?: boolean;
 }): Promise<{
   filtered: LeadRecord[];
   allTotal: number;
+  filteredTotal?: number;
   statusCounts: Record<string, number>;
 }> {
-  let allLeads: LeadRecord[];
   if (!isMongoRequired()) {
     const db = await readDb();
-    allLeads = [...db.leads];
-  } else {
-    await connectToMongo();
-    const docs = await getMongoModels().Lead.find().sort({ submittedAt: -1 }).lean();
-    allLeads = cleanMongoArray<LeadRecord>(docs);
+    const allLeads = [...db.leads];
+    let items = [...allLeads];
+    if (params.search) {
+      const s = params.search.toLowerCase();
+      items = items.filter(
+        (l) =>
+          l.fullName.toLowerCase().includes(s) ||
+          l.email.toLowerCase().includes(s) ||
+          l.phone.toLowerCase().includes(s) ||
+          l.leadId.toLowerCase().includes(s) ||
+          l.serviceRequired.toLowerCase().includes(s)
+      );
+    }
+    if (params.status && params.status !== 'All') {
+      items = items.filter((l) => l.status === params.status);
+    }
+    if (params.service && params.service !== 'all') {
+      const sv = params.service.toLowerCase();
+      items = items.filter((l) => l.serviceRequired.toLowerCase().includes(sv));
+    }
+    if (params.source && params.source !== 'all') {
+      const sr = params.source.toLowerCase();
+      items = items.filter((l) => l.leadSource.toLowerCase() === sr);
+    }
+    if (params.fromMs && !Number.isNaN(params.fromMs)) {
+      items = items.filter((l) => new Date(l.submittedAt).getTime() >= params.fromMs!);
+    }
+    if (params.toMs && !Number.isNaN(params.toMs)) {
+      items = items.filter((l) => new Date(l.submittedAt).getTime() <= params.toMs! + 86400000);
+    }
+
+    const statusCounts = LEAD_STATUSES.reduce<Record<string, number>>((acc, st) => {
+      acc[st] = allLeads.filter((l) => l.status === st).length;
+      return acc;
+    }, {});
+
+    return {
+      filtered: items,
+      allTotal: allLeads.length,
+      filteredTotal: items.length,
+      statusCounts,
+    };
   }
 
-  let items = [...allLeads];
+  await connectToMongo();
+  const { Lead } = getMongoModels();
+  const filter: Record<string, unknown> = {};
+
   if (params.search) {
-    const s = params.search.toLowerCase();
-    items = items.filter(
-      (l) =>
-        l.fullName.toLowerCase().includes(s) ||
-        l.email.toLowerCase().includes(s) ||
-        l.phone.toLowerCase().includes(s) ||
-        l.leadId.toLowerCase().includes(s) ||
-        l.serviceRequired.toLowerCase().includes(s)
-    );
+    const rx = { $regex: escapeRegex(params.search), $options: 'i' };
+    filter.$or = [
+      { fullName: rx },
+      { email: rx },
+      { phone: rx },
+      { leadId: rx },
+      { serviceRequired: rx },
+    ];
   }
   if (params.status && params.status !== 'All') {
-    items = items.filter((l) => l.status === params.status);
+    filter.status = params.status;
   }
   if (params.service && params.service !== 'all') {
-    const sv = params.service.toLowerCase();
-    items = items.filter((l) => l.serviceRequired.toLowerCase().includes(sv));
+    filter.serviceRequired = { $regex: escapeRegex(params.service), $options: 'i' };
   }
   if (params.source && params.source !== 'all') {
-    const sr = params.source.toLowerCase();
-    items = items.filter((l) => l.leadSource.toLowerCase() === sr);
+    filter.leadSource = { $regex: `^${escapeRegex(params.source)}$`, $options: 'i' };
   }
-  if (params.fromMs && !Number.isNaN(params.fromMs)) {
-    items = items.filter((l) => new Date(l.submittedAt).getTime() >= params.fromMs!);
-  }
-  if (params.toMs && !Number.isNaN(params.toMs)) {
-    items = items.filter((l) => new Date(l.submittedAt).getTime() <= params.toMs! + 86400000);
+  if (
+    (params.fromMs && !Number.isNaN(params.fromMs)) ||
+    (params.toMs && !Number.isNaN(params.toMs))
+  ) {
+    const range: Record<string, string> = {};
+    if (params.fromMs && !Number.isNaN(params.fromMs)) {
+      range.$gte = new Date(params.fromMs).toISOString();
+    }
+    if (params.toMs && !Number.isNaN(params.toMs)) {
+      range.$lte = new Date(params.toMs + 86400000).toISOString();
+    }
+    filter.submittedAt = range;
   }
 
+  const useDbPagination =
+    !params.exportAll &&
+    typeof params.page === 'number' &&
+    typeof params.limit === 'number' &&
+    params.page >= 1 &&
+    params.limit >= 1;
+
+  const query = Lead.find(filter).sort({ submittedAt: -1 });
+  if (useDbPagination) {
+    query.skip((params.page! - 1) * params.limit!).limit(params.limit!);
+  }
+
+  const [docs, filteredTotal, aggStatusRows] = await Promise.all([
+    query.lean(),
+    Lead.countDocuments(filter),
+    Lead.aggregate<{ _id: string; count: number }>([
+      { $group: { _id: '$status', count: { $sum: 1 } } },
+    ]),
+  ]);
+
+  const countMap = new Map(aggStatusRows.map((row) => [row._id, row.count]));
+  let allTotal = 0;
   const statusCounts = LEAD_STATUSES.reduce<Record<string, number>>((acc, st) => {
-    acc[st] = allLeads.filter((l) => l.status === st).length;
+    const c = countMap.get(st) ?? 0;
+    acc[st] = c;
+    allTotal += c;
     return acc;
   }, {});
 
   return {
-    filtered: items,
-    allTotal: allLeads.length,
+    filtered: cleanMongoArray<LeadRecord>(docs),
+    allTotal,
+    filteredTotal,
     statusCounts,
   };
 }
@@ -2963,15 +3053,22 @@ export async function repoGetAnalyticsCollections() {
     mediaCount,
     seoDoc,
   ] = await Promise.all([
-    m.Lead.find().sort({ submittedAt: -1 }).lean(),
-    m.AnalyticsEvent.find().sort({ createdAt: -1 }).limit(5000).lean(),
-    m.Project.find().select('status').lean(),
-    m.Service.find().select('status').lean(),
-    m.Blog.find().select('status').lean(),
-    m.Page.find().select('status').lean(),
+    m.Lead.find()
+      .sort({ submittedAt: -1 })
+      .select('id leadId fullName companyName email phone country serviceRequired estimatedBudget status leadSource submittedAt assignedToName -_id')
+      .lean(),
+    m.AnalyticsEvent.find()
+      .sort({ createdAt: -1 })
+      .limit(5000)
+      .select('eventType path source utmSource createdAt -_id')
+      .lean(),
+    m.Project.find().select('status -_id').lean(),
+    m.Service.find().select('status -_id').lean(),
+    m.Blog.find().select('status -_id').lean(),
+    m.Page.find().select('status -_id').lean(),
     m.User.countDocuments(),
     m.Media.countDocuments(),
-    m.SeoSettings.findOne({ key: 'main' }).lean(),
+    m.SeoSettings.findOne({ key: 'main' }).select('payload.googleAnalyticsId -_id').lean(),
   ]);
 
   return {

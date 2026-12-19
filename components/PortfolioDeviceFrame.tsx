@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import Image from 'next/image';
 import { createPortal } from 'react-dom';
 import {
   ChevronLeft,
@@ -148,13 +149,16 @@ export function ImageLightboxModal({
         </div>
 
         <div className="relative flex flex-1 items-center justify-center bg-[#071226] p-4 sm:p-6">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={current.src}
-            alt={current.alt}
-            referrerPolicy="no-referrer"
-            className="max-h-[68vh] w-auto max-w-full rounded-xl object-contain shadow-2xl"
-          />
+          <div className="relative h-[62vh] w-full max-w-3xl">
+            <Image
+              src={current.src}
+              alt={current.alt}
+              fill
+              sizes="(max-width: 1024px) 92vw, 820px"
+              referrerPolicy="no-referrer"
+              className="rounded-xl object-contain"
+            />
+          </div>
 
           {slides.length > 1 && (
             <>
@@ -194,11 +198,14 @@ export function ImageLightboxModal({
                     : 'border-white/15 opacity-70 hover:opacity-100'
                 }`}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <Image
                   src={slide.src}
                   alt={slide.alt}
-                  className="h-full w-full object-cover"
+                  fill
+                  sizes="48px"
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  className="object-cover"
                 />
               </button>
             ))}
@@ -308,14 +315,20 @@ export function ProjectFrameVisual({
                 }`}
               >
                 <div className="mx-auto mb-1 h-1 w-9 rounded-full bg-slate-700" />
-                <div className="aspect-[9/18] w-full overflow-hidden rounded-[15px] bg-[#0B1220]">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                <div className="relative aspect-[9/18] w-full overflow-hidden rounded-[15px] bg-[#0B1220]">
+                  <Image
                     src={currentSlide.src}
                     alt={currentSlide.alt}
-                    loading={size === 'hero' ? 'eager' : 'lazy'}
+                    fill
+                    sizes={
+                      size === 'hero'
+                        ? '(max-width: 640px) 172px, 196px'
+                        : '(max-width: 640px) 128px, 144px'
+                    }
+                    priority={size === 'hero'}
+                    loading={size === 'hero' ? undefined : 'lazy'}
                     referrerPolicy="no-referrer"
-                    className="h-full w-full object-contain"
+                    className="object-contain"
                   />
                 </div>
               </div>
@@ -330,14 +343,20 @@ export function ProjectFrameVisual({
                   }`}
                 >
                   <div className="mx-auto mb-1 h-1 w-8 rounded-full bg-slate-700" />
-                  <div className="aspect-[9/18] w-full overflow-hidden rounded-[13px] bg-[#0F172A]">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
+                  <div className="relative aspect-[9/18] w-full overflow-hidden rounded-[13px] bg-[#0F172A]">
+                    <Image
                       src={nextSlide.src}
                       alt={nextSlide.alt}
-                      loading={size === 'hero' ? 'eager' : 'lazy'}
+                      fill
+                      sizes={
+                        size === 'hero'
+                          ? '(max-width: 640px) 158px, 180px'
+                          : '(max-width: 640px) 106px, 118px'
+                      }
+                      priority={size === 'hero'}
+                      loading={size === 'hero' ? undefined : 'lazy'}
                       referrerPolicy="no-referrer"
-                      className="h-full w-full object-contain"
+                      className="object-contain"
                     />
                   </div>
                 </div>
@@ -368,13 +387,19 @@ export function ProjectFrameVisual({
 
                 {/* Browser Viewport */}
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#F8FBFF]">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <Image
                     src={currentSlide.src}
                     alt={currentSlide.alt}
-                    loading={size === 'hero' ? 'eager' : 'lazy'}
+                    fill
+                    sizes={
+                      size === 'hero'
+                        ? '(max-width: 1024px) 100vw, 50vw'
+                        : '(max-width: 640px) 92vw, 240px'
+                    }
+                    priority={size === 'hero'}
+                    loading={size === 'hero' ? undefined : 'lazy'}
                     referrerPolicy="no-referrer"
-                    className="h-full w-full object-cover object-top transition-transform duration-300 group-hover/frame:scale-[1.03]"
+                    className="object-cover object-top transition-transform duration-300 group-hover/frame:scale-[1.03]"
                   />
                 </div>
               </div>
@@ -397,13 +422,19 @@ export function ProjectFrameVisual({
                   <ZoomIn className="h-3.5 w-3.5 shrink-0 text-white/80 transition-opacity group-hover/frame:text-white" />
                 </div>
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#EEF4FC]">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <Image
                     src={currentSlide.src}
                     alt={currentSlide.alt}
-                    loading={size === 'hero' ? 'eager' : 'lazy'}
+                    fill
+                    sizes={
+                      size === 'hero'
+                        ? '(max-width: 1024px) 100vw, 50vw'
+                        : '(max-width: 640px) 92vw, 240px'
+                    }
+                    priority={size === 'hero'}
+                    loading={size === 'hero' ? undefined : 'lazy'}
                     referrerPolicy="no-referrer"
-                    className="h-full w-full object-contain p-1 transition-transform duration-300 group-hover/frame:scale-[1.02]"
+                    className="object-contain p-1 transition-transform duration-300 group-hover/frame:scale-[1.02]"
                   />
                 </div>
               </div>
@@ -489,13 +520,14 @@ export function ProjectGalleryGrid({
                 slide.isPortrait ? 'aspect-[3/4]' : 'aspect-video'
               }`}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <Image
                 src={slide.src}
                 alt={slide.alt}
+                fill
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                 loading="lazy"
                 referrerPolicy="no-referrer"
-                className="h-full w-full object-contain p-1.5 transition-transform duration-300 group-hover:scale-[1.03]"
+                className="object-contain p-1.5 transition-transform duration-300 group-hover:scale-[1.03]"
               />
               <span className="absolute right-2 top-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-[#1274C0] opacity-0 shadow-sm transition-opacity group-hover:opacity-100">
                 <ZoomIn className="h-3.5 w-3.5" />

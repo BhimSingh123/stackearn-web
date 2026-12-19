@@ -100,7 +100,7 @@ export async function PUT(req: NextRequest) {
       details: 'Updated StackEarn Gemini AI Assistant settings.',
     });
 
-    revalidatePublicSite(['/']);
+    await revalidatePublicSite(['/'], ['cms:public-bundle', 'cms:site']);
     return apiOk(updatedSettings);
   } catch (err) {
     return handleApiError(err, 'Unable to update AI settings.');

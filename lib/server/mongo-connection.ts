@@ -169,10 +169,13 @@ export async function connectToMongo(): Promise<typeof mongoose> {
   if (!globalForMongo.__stackearnMongoosePromise) {
     mongoose.set('bufferCommands', false);
     globalForMongo.__stackearnMongoosePromise = mongoose.connect(uri, {
-      maxPoolSize: 10,
-      minPoolSize: 1,
-      serverSelectionTimeoutMS: 8000,
-      socketTimeoutMS: 20000,
+      maxPoolSize: 5,
+      minPoolSize: 0,
+      maxIdleTimeMS: 10000,
+      serverSelectionTimeoutMS: 5000,
+      connectTimeoutMS: 5000,
+      socketTimeoutMS: 15000,
+      retryWrites: true,
       family: 4,
     });
   }

@@ -3,7 +3,7 @@ import { ArrowLeft, Compass } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 3600;
 
 export default function NotFoundPage() {
   return (

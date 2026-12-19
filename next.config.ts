@@ -8,8 +8,10 @@ const nextConfig: NextConfig = {
   typescript: {
     ignoreBuildErrors: false,
   },
-  // Allow access to remote image placeholder.
+  // Allow access to remote image placeholder and optimize with AVIF/WebP.
   images: {
+    formats: ['image/avif', 'image/webp'],
+    minimumCacheTTL: 2592000,
     remotePatterns: [
       {
         protocol: 'https',
@@ -18,6 +20,74 @@ const nextConfig: NextConfig = {
         pathname: '/**', // This allows any path under the hostname
       },
     ],
+  },
+  async headers() {
+    const privateNoStore = [
+      {
+        key: 'Cache-Control',
+        value: 'private, no-store, no-cache, must-revalidate',
+      },
+    ];
+    return [
+      {
+        source: '/images/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, stale-while-revalidate=86400',
+          },
+        ],
+      },
+      {
+        source: '/assets/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, stale-while-revalidate=86400',
+          },
+        ],
+      },
+      {
+        source: '/admin/:path*',
+        headers: privateNoStore,
+      },
+      {
+        source: '/api/v1/auth/:path*',
+        headers: privateNoStore,
+      },
+      {
+        source: '/api/v1/leads/:path*',
+        headers: privateNoStore,
+      },
+      {
+        source: '/api/v1/analytics/:path*',
+        headers: privateNoStore,
+      },
+      {
+        source: '/api/v1/ai/:path*',
+        headers: privateNoStore,
+      },
+      {
+        source: '/api/v1/media/:path*',
+        headers: privateNoStore,
+      },
+      {
+        source: '/api/v1/notifications/:path*',
+        headers: privateNoStore,
+      },
+      {
+        source: '/api/captcha',
+        headers: privateNoStore,
+      },
+      {
+        source: '/api/enquiries',
+        headers: privateNoStore,
+      },
+      {
+        source: '/api/assistant',
+        headers: privateNoStore,
+      },
+    ];
   },
   productionBrowserSourceMaps: false,
   outputFileTracingExcludes: {

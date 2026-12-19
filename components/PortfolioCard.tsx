@@ -1,4 +1,5 @@
 import React from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -127,10 +128,14 @@ function ProjectAppIcon({ project }: { project: PortfolioProject }) {
   if (project.iconUrl) {
     return (
       <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#DCE7F5] bg-white p-1 shadow-xs sm:h-13 sm:w-13">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
           src={project.iconUrl}
           alt={`${project.title} icon`}
+          width={52}
+          height={52}
+          sizes="52px"
+          loading="lazy"
+          referrerPolicy="no-referrer"
           className="h-full w-full rounded-lg object-contain"
         />
       </div>
@@ -291,10 +296,14 @@ export default function PortfolioCard({
         <div className="flex items-center gap-2.5">
           {project.iconUrl && (
             <div className="h-9 w-9 shrink-0 overflow-hidden rounded-lg border border-[#DCE7F5] bg-white p-0.5">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <Image
                 src={project.iconUrl}
                 alt={`${project.title} icon`}
+                width={36}
+                height={36}
+                sizes="36px"
+                loading="lazy"
+                referrerPolicy="no-referrer"
                 className="h-full w-full rounded object-contain"
               />
             </div>

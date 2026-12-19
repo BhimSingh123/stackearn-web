@@ -19,7 +19,7 @@ import {
   repoGetSecurityAndForms,
 } from './mongo-repo';
 import {
-  checkRateLimit,
+  checkRateLimitAsync,
   decryptSecret,
   getClientIp,
   isAllowedUpload,
@@ -39,7 +39,7 @@ export async function processPublicEnquiry(req: NextRequest): Promise<{
     const ip = getClientIp(req);
     const { siteSettings, turnstileSecretKey } = await repoGetSecurityAndForms();
     const rateLimit = siteSettings.securitySettings.rateLimitPer5Min || 20;
-    const rate = checkRateLimit(`lead:${ip}`, rateLimit, 5 * 60 * 1000);
+    const rate = await checkRateLimitAsync(`lead:${ip}`, rateLimit, 5 * 60 * 1000);
     if (!rate.allowed) {
       return {
         ok: false,

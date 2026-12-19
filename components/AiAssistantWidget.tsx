@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { COMPANY_INFO } from '@/lib/stackearn-data';
+import { fetchPublicBundleOnce } from '@/lib/public-bundle-client';
 
 interface ChatMessage {
   id: string;
@@ -48,19 +49,21 @@ export default function AiAssistantWidget() {
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const msgSeqRef = useRef(0);
+  const configLoadedRef = useRef(false);
 
   useEffect(() => {
-    if (pathname?.startsWith('/admin')) return;
+    if (pathname?.startsWith('/admin') || configLoadedRef.current) return;
     let active = true;
-    fetch('/api/v1/public-bundle')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((res) => {
-        if (!active || !res?.data?.aiSettings) return;
-        setAssistantEnabled(res.data.aiSettings.enabled !== false);
-        if (res.data.aiSettings.welcomeMessage) {
+    fetchPublicBundleOnce()
+      .then((d) => {
+        if (!active || !d?.aiSettings) return;
+        configLoadedRef.current = true;
+        setAssistantEnabled(d.aiSettings.enabled !== false);
+        if (d.aiSettings.welcomeMessage) {
+          const welcomeMsg = d.aiSettings.welcomeMessage;
           setMessages((prev) =>
             prev.length === 1 && prev[0].id === 'welcome'
-              ? [{ ...prev[0], content: res.data.aiSettings.welcomeMessage }]
+              ? [{ ...prev[0], content: welcomeMsg }]
               : prev
           );
         }

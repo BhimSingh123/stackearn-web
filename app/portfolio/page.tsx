@@ -12,7 +12,7 @@ import {
 } from '@/lib/server/cms-public';
 import { mapProjectRecordToPortfolio } from '@/lib/server/public-mappers';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getPublishedPageBySlug('portfolio');

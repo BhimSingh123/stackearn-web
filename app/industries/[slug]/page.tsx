@@ -23,7 +23,9 @@ import ServiceCard from '@/components/ServiceCard';
 import QuoteForm from '@/components/QuoteForm';
 import { COMPANY_INFO } from '@/lib/stackearn-data';
 import type { IndustryIconName } from '@/lib/industries-data';
+import { isMongoConfigured } from '@/lib/server/mongo-connection';
 import {
+  getPublishedIndustries,
   getPublishedIndustryBySlug,
   getPublishedProjects,
   getPublishedServices,
@@ -34,7 +36,18 @@ import {
   mapServiceRecordToItem,
 } from '@/lib/server/public-mappers';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
+export const dynamicParams = true;
+
+export async function generateStaticParams() {
+  if (!isMongoConfigured()) return [];
+  try {
+    const industries = await getPublishedIndustries();
+    return industries.map((ind) => ({ slug: ind.slug }));
+  } catch {
+    return [];
+  }
+}
 
 const INDUSTRY_ICONS: Record<
   IndustryIconName,

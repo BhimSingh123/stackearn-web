@@ -31,12 +31,15 @@ import {
 import {
   apiError,
   apiOk,
+  apiOkPublicCached,
+  buildPrivateHeaders,
   handleApiError,
   paginateList,
   parseSafeJson,
   revalidatePublicSite,
 } from '@/lib/server/api-helpers';
-import { getPublicNavigationAndFooter } from '@/lib/server/cms-public';
+import { CMS_TAGS, getPublicNavigationAndFooter } from '@/lib/server/cms-public';
+import { REDIS_CMS_KEYS } from '@/lib/server/redis-cache';
 import {
   repoCreateBlog,
   repoCreateIndustry,
@@ -84,16 +87,23 @@ export async function GET(
 
     if (resource === 'public-bundle') {
       const bundle = await getPublicNavigationAndFooter();
-      return apiOk(bundle);
+      return apiOkPublicCached(bundle);
     }
 
     const authCtx = await authenticateRequest(req);
     const isAdminSession = Boolean(authCtx);
+    const respondPublicOrAdmin = <T,>(
+      data: T,
+      meta?: { total?: number; page?: number; limit?: number; totalPages?: number }
+    ) =>
+      isAdminSession
+        ? apiOk(data, meta, 200, { Vary: 'Authorization, Cookie' })
+        : apiOkPublicCached(data, meta);
 
     switch (resource) {
       case 'pages': {
         const items = await repoListPages({ isAdmin: isAdminSession, search });
-        return apiOk(items);
+        return respondPublicOrAdmin(items);
       }
 
       case 'services': {
@@ -102,12 +112,12 @@ export async function GET(
           status,
           search,
         });
-        return apiOk(items);
+        return respondPublicOrAdmin(items);
       }
 
       case 'industries': {
         const items = await repoListIndustries({ isAdmin: isAdminSession, search });
-        return apiOk(items);
+        return respondPublicOrAdmin(items);
       }
 
       case 'projects': {
@@ -120,7 +130,7 @@ export async function GET(
           search,
         });
         const paged = paginateList(items, sp.get('page'), sp.get('limit'), 50);
-        return apiOk(paged.items, paged.meta);
+        return respondPublicOrAdmin(paged.items, paged.meta);
       }
 
       case 'blogs': {
@@ -131,33 +141,33 @@ export async function GET(
           search,
         });
         const paged = paginateList(items, sp.get('page'), sp.get('limit'), 30);
-        return apiOk(paged.items, paged.meta);
+        return respondPublicOrAdmin(paged.items, paged.meta);
       }
 
       case 'team': {
         const items = await repoListTeamMembers(isAdminSession);
-        return apiOk(items);
+        return respondPublicOrAdmin(items);
       }
 
       case 'testimonials': {
         const items = await repoListTestimonials(isAdminSession);
-        return apiOk(items);
+        return respondPublicOrAdmin(items);
       }
 
       case 'featured-app':
-        return apiOk(await repoGetSingleton('featuredApp'));
+        return respondPublicOrAdmin(await repoGetSingleton('featuredApp'));
 
       case 'footer':
-        return apiOk(await repoGetSingleton('footer'));
+        return respondPublicOrAdmin(await repoGetSingleton('footer'));
 
       case 'navigation':
-        return apiOk(await repoGetSingleton('navigation'));
+        return respondPublicOrAdmin(await repoGetSingleton('navigation'));
 
       case 'popups':
-        return apiOk(await repoGetSingleton('popup'));
+        return respondPublicOrAdmin(await repoGetSingleton('popup'));
 
       case 'seo':
-        return apiOk(await repoGetSeoBundle());
+        return respondPublicOrAdmin(await repoGetSeoBundle());
 
       case 'settings': {
         const auth = await requirePermission(req, 'settings:manage');
@@ -175,10 +185,10 @@ export async function GET(
           const safeExport = await repoExportSanitizedBackup();
           return new NextResponse(JSON.stringify(safeExport, null, 2), {
             status: 200,
-            headers: {
+            headers: buildPrivateHeaders({
               'Content-Type': 'application/json',
               'Content-Disposition': `attachment; filename="stackearn-cms-backup-${new Date().toISOString().slice(0, 10)}.json"`,
-            },
+            }),
           });
         }
         return apiOk(await repoGetSiteSettingsAdmin());
@@ -250,7 +260,11 @@ export async function POST(
           resourceId: created.id,
           details: `Created project "${created.title}" (${created.status})`,
         });
-        revalidatePublicSite(['/', '/portfolio', `/portfolio/${created.slug}`, '/sitemap.xml']);
+        await revalidatePublicSite(
+          ['/', '/portfolio', `/portfolio/${created.slug}`, '/sitemap.xml'],
+          [CMS_TAGS.projects],
+          [REDIS_CMS_KEYS.projects, `stackearn:cms:project:${created.slug}:v1`]
+        );
         return apiOk(created, undefined, 201);
       }
 
@@ -274,7 +288,11 @@ export async function POST(
           resourceId: created.id,
           details: `Created service "${created.title}"`,
         });
-        revalidatePublicSite(['/services', `/services/${created.slug}`]);
+        await revalidatePublicSite(
+          ['/', '/services', `/services/${created.slug}`, '/sitemap.xml'],
+          [CMS_TAGS.services, CMS_TAGS.publicBundle],
+          [REDIS_CMS_KEYS.services, REDIS_CMS_KEYS.publicBundle, `stackearn:cms:service:${created.slug}:v1`]
+        );
         return apiOk(created, undefined, 201);
       }
 
@@ -298,7 +316,11 @@ export async function POST(
           resourceId: created.id,
           details: `Created industry "${created.name}"`,
         });
-        revalidatePublicSite(['/industries', `/industries/${created.slug}`]);
+        await revalidatePublicSite(
+          ['/', '/industries', `/industries/${created.slug}`, '/sitemap.xml'],
+          [CMS_TAGS.industries],
+          [REDIS_CMS_KEYS.industries, `stackearn:cms:industry:${created.slug}:v1`]
+        );
         return apiOk(created, undefined, 201);
       }
 
@@ -325,7 +347,11 @@ export async function POST(
           resourceId: created.id,
           details: `Created blog "${created.title}" (${created.status})`,
         });
-        revalidatePublicSite(['/blog', `/blog/${created.slug}`]);
+        await revalidatePublicSite(
+          ['/', '/blog', `/blog/${created.slug}`, '/sitemap.xml'],
+          [CMS_TAGS.blogs],
+          [REDIS_CMS_KEYS.blogs, `stackearn:cms:blog:${created.slug}:v1`]
+        );
         return apiOk(created, undefined, 201);
       }
 
@@ -373,7 +399,11 @@ export async function POST(
           resourceId: created.id,
           details: `Created CMS page "/${created.slug}"`,
         });
-        revalidatePublicSite([`/${created.slug}`]);
+        await revalidatePublicSite(
+          [`/${created.slug}`],
+          [CMS_TAGS.pages],
+          [`stackearn:cms:page:${created.slug}:v1`]
+        );
         return apiOk(created, undefined, 201);
       }
 
@@ -397,7 +427,7 @@ export async function POST(
           resourceId: created.id,
           details: `Added team member "${created.name}"`,
         });
-        revalidatePublicSite(['/about']);
+        await revalidatePublicSite(['/about'], [CMS_TAGS.team], [REDIS_CMS_KEYS.team]);
         return apiOk(created, undefined, 201);
       }
 
@@ -421,7 +451,11 @@ export async function POST(
           resourceId: created.id,
           details: `Added testimonial from "${created.clientName}"`,
         });
-        revalidatePublicSite(['/']);
+        await revalidatePublicSite(
+          ['/'],
+          [CMS_TAGS.testimonials],
+          [REDIS_CMS_KEYS.testimonials]
+        );
         return apiOk(created, undefined, 201);
       }
 
@@ -448,6 +482,11 @@ export async function POST(
           resourceId: created.id,
           details: `Added ${created.statusCode} redirect ${created.fromPath} -> ${created.toPath}`,
         });
+        await revalidatePublicSite(
+          ['/'],
+          [CMS_TAGS.publicBundle, CMS_TAGS.site],
+          [REDIS_CMS_KEYS.publicBundle]
+        );
         return apiOk(created, undefined, 201);
       }
 
@@ -535,7 +574,11 @@ export async function PUT(
           resource: 'featured_apps',
           details: 'Updated Beego Live Featured App banner & links.',
         });
-        revalidatePublicSite(['/']);
+        await revalidatePublicSite(
+          ['/'],
+          [CMS_TAGS.publicBundle, CMS_TAGS.site],
+          [REDIS_CMS_KEYS.publicBundle]
+        );
         return apiOk(updated);
       }
 
@@ -548,7 +591,11 @@ export async function PUT(
           resource: 'footer_settings',
           details: 'Updated global footer navigation and company details.',
         });
-        revalidatePublicSite(['/']);
+        await revalidatePublicSite(
+          ['/'],
+          [CMS_TAGS.publicBundle, CMS_TAGS.site],
+          [REDIS_CMS_KEYS.publicBundle]
+        );
         return apiOk(updated);
       }
 
@@ -561,7 +608,11 @@ export async function PUT(
           resource: 'navigation',
           details: 'Updated header navigation links and mega-menu settings.',
         });
-        revalidatePublicSite(['/']);
+        await revalidatePublicSite(
+          ['/'],
+          [CMS_TAGS.publicBundle, CMS_TAGS.site],
+          [REDIS_CMS_KEYS.publicBundle]
+        );
         return apiOk(updated);
       }
 
@@ -574,7 +625,11 @@ export async function PUT(
           resource: 'popup_settings',
           details: 'Updated homepage promotional popup settings.',
         });
-        revalidatePublicSite(['/']);
+        await revalidatePublicSite(
+          ['/'],
+          [CMS_TAGS.publicBundle, CMS_TAGS.site],
+          [REDIS_CMS_KEYS.publicBundle]
+        );
         return apiOk(updated);
       }
 
@@ -587,7 +642,11 @@ export async function PUT(
           resource: 'seo_settings',
           details: 'Updated global SEO defaults & tracking identifiers.',
         });
-        revalidatePublicSite(['/', '/sitemap.xml', '/robots.txt']);
+        await revalidatePublicSite(
+          ['/', '/sitemap.xml', '/robots.txt'],
+          [CMS_TAGS.publicBundle, CMS_TAGS.site],
+          [REDIS_CMS_KEYS.publicBundle]
+        );
         return apiOk(updated);
       }
 
@@ -622,7 +681,11 @@ export async function PUT(
           resource: 'site_settings',
           details: 'Updated global website, forms, email, or security settings.',
         });
-        revalidatePublicSite(['/']);
+        await revalidatePublicSite(
+          ['/'],
+          [CMS_TAGS.publicBundle, CMS_TAGS.site],
+          [REDIS_CMS_KEYS.publicBundle]
+        );
         return apiOk(updated);
       }
 

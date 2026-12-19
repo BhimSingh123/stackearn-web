@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import BrandLogo from './BrandLogo';
 import { COMPANY_INFO } from '@/lib/stackearn-data';
+import { fetchPublicBundleOnce } from '@/lib/public-bundle-client';
 
 let dismissedDuringVisit = false;
 
@@ -73,11 +74,10 @@ export default function PromoOfferModal() {
     let cancelled = false;
     let timerId: number | undefined;
 
-    fetch('/api/v1/public-bundle', { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((res) => {
+    fetchPublicBundleOnce()
+      .then((d) => {
         if (cancelled) return;
-        const cfg = res?.data?.popup as DynamicPopupState | undefined;
+        const cfg = d?.popup as DynamicPopupState | undefined;
         if (cfg && cfg.enabled === false) return;
         if (cfg) setPopupCfg(cfg);
         timerId = window.setTimeout(() => {

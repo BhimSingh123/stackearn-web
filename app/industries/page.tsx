@@ -20,7 +20,7 @@ import {
 } from '@/lib/server/cms-public';
 import { mapIndustryRecordToItem } from '@/lib/server/public-mappers';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
 
 const INDUSTRY_ICONS: Record<
   IndustryIconName,
