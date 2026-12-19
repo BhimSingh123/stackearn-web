@@ -42,7 +42,7 @@ export default async function BlogPage() {
         '@type': 'ListItem',
         position: 1,
         name: 'Home',
-        item: 'https://stackearn.com/',
+        item: 'https://stackearn.com/blog',
       },
       {
         '@type': 'ListItem',
